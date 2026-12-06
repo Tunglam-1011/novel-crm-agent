@@ -1,22 +1,78 @@
+/* HookLab 钩子工坊 · front-end controller */
+
 const VISUAL_STYLES = ["Q版古风漫画", "日系黑白", "国潮插画", "现代都市漫"];
+const PANEL_OPTIONS = [3, 4, 5];
+
+const STAGE_ICONS = {
+  acquisition:
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>',
+  recall:
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+  conversion:
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>',
+};
+
+const ICON_CHECK =
+  '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+const ICON_COPY =
+  '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const ICON_OK =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>';
+const ICON_WARN =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
+
+const EXTRA_LABELS = {
+  estimated_duration: "预计时长",
+  opening_3s_hook: "前 3 秒钩子",
+  cover_line: "封面大字",
+  interaction_question: "评论区互动问题",
+  topic_tag: "话题标签",
+  highlight_quote: "金句摘录",
+  deep_link_tip: "落地页跳转",
+  send_timing: "建议发送时段",
+  benefit_hook: "回流福利",
+  compliance_suffix: "合规后缀",
+  button_text: "主按钮",
+  secondary_button: "次按钮",
+  next_chapter_preview: "下章预告",
+  action_prompt: "行动按钮",
+};
 
 const state = {
   metadata: null,
   health: null,
   isDemoMode: false,
+  view: "source",
   crmStage: "acquisition",
   selectedChannels: new Set(),
   visualStyle: "Q版古风漫画",
+  panelCount: 4,
+  activeSampleId: null,
   analysis: null,
   selectedClimaxIds: new Set(),
   selectedHookId: null,
+  hookEdits: {},
   comicResult: null,
   copyResult: null,
+  comicBusy: false,
+  copyBusy: false,
+  activePane: "comic",
   activeCopyChannelId: null,
-  copyPreviewStage: "acquisition",
   expandedPanelPrompts: new Set(),
   llmOverride: loadStoredConfig(),
 };
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Utilities ---------- */
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function loadStoredConfig() {
   try {
@@ -32,36 +88,45 @@ function saveStoredConfig(cfg) {
   try {
     sessionStorage.setItem("novel_crm_llm_override", JSON.stringify(cfg));
   } catch {
-    // ignore storage errors
+    /* storage may be unavailable */
   }
 }
 
 function getEffectiveLLMOverride() {
   const { base_url, model, api_key } = state.llmOverride || {};
   if (!base_url && !model && !api_key) return null;
-  return {
-    base_url: base_url || null,
-    model: model || null,
-    api_key: api_key || null,
-  };
+  return { base_url: base_url || null, model: model || null, api_key: api_key || null };
 }
 
 function showToast(msg) {
-  const el = document.getElementById("toast");
+  const el = $("toast");
   el.textContent = msg;
   el.classList.remove("hidden");
-  clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => el.classList.add("hidden"), 2600);
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "";
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.add("hidden"), 2400);
 }
 
 function showError(title, message) {
-  document.getElementById("error-title").textContent = title;
-  document.getElementById("error-message").textContent = message;
-  document.getElementById("error-banner").classList.remove("hidden");
+  $("error-title").textContent = title;
+  $("error-message").textContent = message;
+  $("error-banner").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function hideError() {
-  document.getElementById("error-banner").classList.add("hidden");
+  $("error-banner").classList.add("hidden");
+}
+
+function setBusy(text) {
+  if (text) {
+    $("busy-text").textContent = text;
+    $("busy").classList.remove("hidden");
+  } else {
+    $("busy").classList.add("hidden");
+  }
 }
 
 async function copyText(text, label = "内容") {
@@ -73,188 +138,6 @@ async function copyText(text, label = "内容") {
   }
 }
 
-function updateCharCounter() {
-  const len = document.getElementById("novel-text").value.trim().length;
-  document.getElementById("text-char-count").textContent = `${len} 字`;
-}
-
-function setWorkflowStatus(text, dotClass = "idle", activeNode = 1, doneUpTo = 0) {
-  document.getElementById("workflow-status-text").textContent = text;
-  const dot = document.querySelector("#workflow-status-pill .status-dot");
-  dot.className = `status-dot ${dotClass}`;
-
-  document.querySelectorAll("#workflow-nodes .wf-node").forEach((node) => {
-    const num = Number(node.dataset.node);
-    node.classList.remove("active", "done");
-    if (num <= doneUpTo) node.classList.add("done");
-    else if (num === activeNode) node.classList.add("active");
-  });
-
-  document.querySelectorAll("#pipeline-steps .p-step").forEach((step) => {
-    const num = Number(step.dataset.step);
-    step.classList.remove("active", "done");
-    if (num <= doneUpTo - 1) step.classList.add("done");
-    else if (num === Math.max(1, activeNode - 1)) step.classList.add("active");
-  });
-}
-
-function updateModeBadge(mode, modelUsed) {
-  const badge = document.getElementById("mode-badge");
-  const meta = document.getElementById("pipeline-meta");
-  if (mode === "mock_preview") {
-    badge.textContent = "离线演示预览（未调用大模型）";
-    badge.classList.remove("hidden");
-    meta.textContent = "当前产出为内置演示数据，配置 API Key 后可切换实时生成";
-  } else if (mode === "live") {
-    badge.classList.add("hidden");
-    meta.textContent = `实时模型生成 · ${modelUsed}`;
-  }
-}
-
-function refreshLLMStatusPill() {
-  const dot = document.getElementById("llm-dot");
-  const txt = document.getElementById("llm-status-text");
-  const hasSessionKey = Boolean(
-    (state.llmOverride?.api_key || "").trim() ||
-    (state.llmOverride?.base_url || "").includes("localhost") ||
-    (state.llmOverride?.base_url || "").includes("127.0.0.1")
-  );
-  const configured = hasSessionKey || Boolean(state.health?.llm_configured);
-  const modelName = (state.llmOverride?.model || "").trim() || state.health?.default_model || "未命名模型";
-
-  if (configured) {
-    dot.className = "status-dot ok";
-    txt.textContent = `模型就绪: ${modelName}`;
-  } else {
-    dot.className = "status-dot warn";
-    txt.textContent = "未配置 API Key · 点此设置";
-  }
-}
-
-function renderSampleButtons() {
-  const container = document.getElementById("sample-buttons");
-  container.innerHTML = "";
-  (state.metadata?.sample_novels || []).forEach((sample, index) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip sample-chip" + (index === 0 ? " active" : "");
-    btn.textContent = sample.label;
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".sample-chip").forEach((c) => c.classList.remove("active"));
-      btn.classList.add("active");
-      fillSampleNovel(sample);
-    });
-    container.appendChild(btn);
-  });
-}
-
-function fillSampleNovel(sample) {
-  document.getElementById("novel-title").value = sample.title;
-  document.getElementById("novel-text").value = sample.text;
-  document.getElementById("genre-select").value = sample.genre;
-  document.getElementById("audience-select").value = sample.target_audience;
-  document.getElementById("format-select").value = sample.content_format;
-  state.visualStyle = sample.visual_style;
-  renderStyleChips();
-  updateCharCounter();
-}
-
-function renderCRMStages() {
-  const container = document.getElementById("crm-stage-cards");
-  const switcher = document.getElementById("copy-stage-switcher");
-  container.innerHTML = "";
-  switcher.innerHTML = "";
-
-  (state.metadata?.crm_stages || []).forEach((stage) => {
-    const cardBtn = document.createElement("button");
-    cardBtn.type = "button";
-    cardBtn.className = "stage-card-btn" + (state.crmStage === stage.stage_id ? " active" : "");
-    cardBtn.innerHTML = `<div class="st-name">${stage.stage_label}</div><div class="st-sub">${stage.default_channels.length} 个核心渠道</div>`;
-    cardBtn.addEventListener("click", () => selectCRMStage(stage.stage_id));
-    container.appendChild(cardBtn);
-
-    const swChip = document.createElement("button");
-    swChip.type = "button";
-    swChip.className = "chip" + (state.copyPreviewStage === stage.stage_id ? " active" : "");
-    swChip.textContent = stage.stage_label;
-    swChip.addEventListener("click", () => {
-      state.copyPreviewStage = stage.stage_id;
-      document.querySelectorAll("#copy-stage-switcher .chip").forEach((c) => c.classList.remove("active"));
-      swChip.classList.add("active");
-    });
-    switcher.appendChild(swChip);
-  });
-}
-
-function selectCRMStage(stageId, resetChannels = true) {
-  state.crmStage = stageId;
-  state.copyPreviewStage = stageId;
-  if (resetChannels) {
-    const spec = (state.metadata?.crm_stages || []).find((s) => s.stage_id === stageId);
-    state.selectedChannels = new Set(spec ? spec.default_channels : []);
-  }
-  renderCRMStages();
-  renderChannelChips();
-}
-
-function renderChannelChips() {
-  const container = document.getElementById("channel-chips");
-  container.innerHTML = "";
-  const allChannels = state.metadata?.channels || [];
-  const stageChannels = allChannels.filter((c) => c.stage === state.crmStage);
-
-  stageChannels.forEach((ch) => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip" + (state.selectedChannels.has(ch.channel_id) ? " active" : "");
-    chip.textContent = ch.channel_name;
-    chip.title = ch.description;
-    chip.addEventListener("click", () => {
-      if (state.selectedChannels.has(ch.channel_id)) {
-        if (state.selectedChannels.size === 1) {
-          showToast("每个阶段至少保留 1 个投放渠道");
-          return;
-        }
-        state.selectedChannels.delete(ch.channel_id);
-      } else {
-        state.selectedChannels.add(ch.channel_id);
-      }
-      renderChannelChips();
-    });
-    container.appendChild(chip);
-  });
-}
-
-function renderStyleChips() {
-  const container = document.getElementById("style-chips");
-  container.innerHTML = "";
-  VISUAL_STYLES.forEach((style) => {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = "chip" + (state.visualStyle === style ? " active" : "");
-    chip.textContent = style;
-    chip.addEventListener("click", () => {
-      state.visualStyle = style;
-      renderStyleChips();
-    });
-    container.appendChild(chip);
-  });
-}
-
-function collectInputPayload() {
-  return {
-    novel_text: document.getElementById("novel-text").value.trim(),
-    novel_title: document.getElementById("novel-title").value.trim() || null,
-    genre: document.getElementById("genre-select").value,
-    target_audience: document.getElementById("audience-select").value,
-    crm_stage: state.crmStage,
-    visual_style: state.visualStyle,
-    panel_count: Number(document.getElementById("panel-count-select").value),
-    content_format: document.getElementById("format-select").value,
-    llm_override: getEffectiveLLMOverride(),
-  };
-}
-
 async function apiPost(url, body) {
   const res = await fetch(url, {
     method: "POST",
@@ -263,669 +146,932 @@ async function apiPost(url, body) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const msg = data.detail || `请求失败（HTTP ${res.status}）`;
+    let msg = data.detail || `请求失败（HTTP ${res.status}）`;
+    if (Array.isArray(msg)) msg = msg.map((d) => d.msg || JSON.stringify(d)).join("；");
     throw new Error(msg);
   }
   return data;
 }
 
-async function runStage1(useDemo) {
+function stageSpec(stageId) {
+  return (state.metadata?.crm_stages || []).find((s) => s.stage_id === stageId);
+}
+
+function channelSpec(channelId) {
+  return (state.metadata?.channels || []).find((c) => c.channel_id === channelId);
+}
+
+/* ---------- Navigation ---------- */
+function canEnter(view) {
+  if (view === "source") return true;
+  if (view === "plan") return Boolean(state.analysis);
+  if (view === "output") return Boolean(state.comicResult || state.copyResult || state.comicBusy || state.copyBusy);
+  return false;
+}
+
+function goTo(view) {
+  if (!canEnter(view)) return;
+  state.view = view;
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("is-active", v.id === `view-${view}`));
+  refreshStepper();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function refreshStepper() {
+  const order = ["source", "plan", "output"];
+  const currentIdx = order.indexOf(state.view);
+  document.querySelectorAll(".step").forEach((btn) => {
+    const v = btn.dataset.view;
+    const idx = order.indexOf(v);
+    btn.disabled = !canEnter(v);
+    btn.classList.toggle("is-current", v === state.view);
+    btn.classList.toggle("is-done", idx < currentIdx && canEnter(v));
+  });
+}
+
+function updateModeChip(mode) {
+  $("mode-chip").classList.toggle("hidden", mode !== "mock_preview");
+}
+
+function refreshLLMStatus() {
+  const o = state.llmOverride || {};
+  const local = (o.base_url || "").includes("localhost") || (o.base_url || "").includes("127.0.0.1");
+  const configured = Boolean((o.api_key || "").trim() || local || state.health?.llm_configured);
+  const model = (o.model || "").trim() || state.health?.default_model || "未命名模型";
+  $("llm-dot").className = `dot ${configured ? "dot-ok" : "dot-warn"}`;
+  $("llm-status-text").textContent = configured ? model : "未配置 API Key";
+}
+
+/* ---------- Source view ---------- */
+function renderSampleTabs() {
+  const box = $("sample-tabs");
+  box.innerHTML = "";
+  (state.metadata?.sample_novels || []).forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.role = "tab";
+    b.className = "sample-tab" + (s.id === state.activeSampleId ? " is-on" : "");
+    b.textContent = s.label;
+    b.addEventListener("click", () => fillSample(s));
+    box.appendChild(b);
+  });
+}
+
+function fillSample(sample) {
+  state.activeSampleId = sample.id;
+  $("novel-title").value = sample.title;
+  $("novel-text").value = sample.text;
+  $("genre-select").value = sample.genre;
+  $("audience-select").value = sample.target_audience;
+  $("format-select").value = sample.content_format;
+  state.visualStyle = sample.visual_style;
+  renderSampleTabs();
+  renderStyleSeg();
+  updateCharCount();
+}
+
+function updateCharCount() {
+  $("text-char-count").textContent = `${$("novel-text").value.trim().length} 字`;
+}
+
+function renderJourney() {
+  const box = $("journey");
+  box.innerHTML = "";
+  (state.metadata?.crm_stages || []).forEach((s) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "radio");
+    b.setAttribute("aria-checked", String(s.stage_id === state.crmStage));
+    b.className = "j-node" + (s.stage_id === state.crmStage ? " is-on" : "");
+    b.innerHTML = `<span class="j-dot">${STAGE_ICONS[s.stage_id] || ""}</span>
+      <span class="j-name">${escapeHtml(s.stage_label)}</span>
+      <span class="j-sub">${s.default_channels.length} 个渠道</span>`;
+    b.addEventListener("click", () => selectStage(s.stage_id));
+    box.appendChild(b);
+  });
+
+  const spec = stageSpec(state.crmStage);
+  $("journey-detail").innerHTML = spec
+    ? `<div><b>对谁说：</b>${escapeHtml(spec.target_segment)}</div>
+       <div><b>怎么选钩子：</b>${escapeHtml(spec.hook_selection_rule)}</div>
+       <div><b>漫画停在哪：</b>${escapeHtml(spec.comic_breakpoint_rule)}</div>`
+    : "";
+}
+
+function selectStage(stageId) {
+  state.crmStage = stageId;
+  const spec = stageSpec(stageId);
+  state.selectedChannels = new Set(spec ? spec.default_channels : []);
+  renderJourney();
+  renderChannelChips();
+}
+
+function renderChannelChips() {
+  const box = $("channel-chips");
+  box.innerHTML = "";
+  (state.metadata?.channels || [])
+    .filter((c) => c.stage === state.crmStage)
+    .forEach((ch) => {
+      const on = state.selectedChannels.has(ch.channel_id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (on ? " is-on" : "");
+      b.title = ch.description;
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `${on ? `<span class="tick">${ICON_CHECK}</span>` : ""}${escapeHtml(ch.channel_name)}`;
+      b.addEventListener("click", () => {
+        if (on && state.selectedChannels.size === 1) {
+          showToast("至少保留 1 个渠道");
+          return;
+        }
+        on ? state.selectedChannels.delete(ch.channel_id) : state.selectedChannels.add(ch.channel_id);
+        renderChannelChips();
+      });
+      box.appendChild(b);
+    });
+}
+
+function renderSeg(boxId, options, current, onPick, labelFn = (x) => x) {
+  const box = $(boxId);
+  box.innerHTML = "";
+  options.forEach((opt) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = opt === current ? "is-on" : "";
+    b.textContent = labelFn(opt);
+    b.addEventListener("click", () => onPick(opt));
+    box.appendChild(b);
+  });
+}
+
+function renderStyleSeg() {
+  renderSeg("style-seg", VISUAL_STYLES, state.visualStyle, (v) => {
+    state.visualStyle = v;
+    renderStyleSeg();
+  });
+}
+
+function renderPanelSeg() {
+  renderSeg(
+    "panel-seg",
+    PANEL_OPTIONS,
+    state.panelCount,
+    (v) => {
+      state.panelCount = v;
+      renderPanelSeg();
+    },
+    (v) => `${v} 格`
+  );
+}
+
+function collectInput() {
+  return {
+    novel_text: $("novel-text").value.trim(),
+    novel_title: $("novel-title").value.trim() || null,
+    genre: $("genre-select").value,
+    target_audience: $("audience-select").value,
+    crm_stage: state.crmStage,
+    visual_style: state.visualStyle,
+    panel_count: state.panelCount,
+    content_format: $("format-select").value,
+    llm_override: getEffectiveLLMOverride(),
+  };
+}
+
+/* ---------- Stage 1 ---------- */
+async function runAnalyze(useDemo) {
   hideError();
-  const payload = collectInputPayload();
+  const payload = collectInput();
   if (payload.novel_text.length < 50) {
-    showError("输入字数不足", "请至少粘贴 50 字的小说样章后再解析，或点击上方预设样章按钮一键填充。");
+    showError("字数不足", "请至少输入 50 字的小说片段，或点上方样章一键填充。");
     return;
   }
-
   state.isDemoMode = useDemo;
-  const btnLive = document.getElementById("btn-analyze-live");
-  const btnDemo = document.getElementById("btn-analyze-demo");
-  btnLive.disabled = true;
-  btnDemo.disabled = true;
-  btnLive.textContent = useDemo ? "载入演示解析中..." : "正在解析小说与爽点...";
-  setWorkflowStatus("第一步解析中", "running", 2, 1);
-
+  setBusy(useDemo ? "载入离线演示数据" : "正在读小说、排爽点");
   try {
-    const endpoint = useDemo ? "/api/demo/analyze" : "/api/analyze";
-    const data = await apiPost(endpoint, payload);
+    const data = await apiPost(useDemo ? "/api/demo/analyze" : "/api/analyze", payload);
     state.analysis = data;
     state.comicResult = null;
     state.copyResult = null;
-    document.getElementById("comic-card").classList.add("hidden");
-    document.getElementById("copy-card").classList.add("hidden");
-    document.getElementById("empty-state-card").classList.add("hidden");
-
-    const recommended = data.climaxes.filter((c) => c.recommended_for_stage).map((c) => c.id);
-    state.selectedClimaxIds = new Set(recommended.length ? recommended : [data.climaxes[0].id]);
+    state.hookEdits = {};
+    state.expandedPanelPrompts.clear();
+    $("comic-content").classList.add("hidden");
+    $("comic-empty").textContent = "还没有生成漫画分镜。回到策划页点击“只做漫画”或“同时生成”。";
+    $("comic-empty").classList.remove("hidden");
+    $("copy-content").classList.add("hidden");
+    $("copy-empty").textContent = "还没有生成 CRM 文案。回到策划页点击“只做文案”或“同时生成”。";
+    $("copy-empty").classList.remove("hidden");
+    setTrackDot("comic", "idle");
+    setTrackDot("copy", "idle");
+    const rec = data.climaxes.filter((c) => c.recommended_for_stage).map((c) => c.id);
+    state.selectedClimaxIds = new Set(rec.length ? rec : [data.climaxes[0].id]);
     state.selectedHookId = data.hook_plans[0]?.id || null;
-
-    renderStage1Result();
-    updateModeBadge(data.mode, data.model_used);
-    setWorkflowStatus("等待人工确认钩子", "running", 4, 3);
-    document.getElementById("stage1-card").scrollIntoView({ behavior: "smooth", block: "start" });
+    updateModeChip(data.mode);
+    renderPlan();
+    goTo("plan");
   } catch (err) {
-    showError("第一步解析失败", err.message);
-    setWorkflowStatus("解析出错", "warn", 2, 1);
+    showError("解析失败", err.message);
   } finally {
-    btnLive.disabled = false;
-    btnDemo.disabled = false;
-    btnLive.textContent = "第一步：解析小说并策划爽点钩子";
+    setBusy(null);
   }
 }
 
-function renderStage1Result() {
-  const data = state.analysis;
-  if (!data) return;
+function roleClass(role) {
+  if ((role || "").includes("主角")) return "r-hero";
+  if ((role || "").includes("反派")) return "r-villain";
+  return "r-side";
+}
 
-  document.getElementById("stage1-card").classList.remove("hidden");
-  document.getElementById("stage1-title").textContent = `《${data.inferred_title}》· 爽点与钩子确认台`;
-  document.getElementById("stage1-model-tag").textContent =
-    data.mode === "mock_preview" ? "离线演示数据" : `模型: ${data.model_used}`;
-  document.getElementById("stage1-summary").textContent = data.chapter_summary;
-  document.getElementById("stage1-conflict").textContent = data.core_conflict;
+function renderPlan() {
+  const d = state.analysis;
+  if (!d) return;
+  $("plan-heading").textContent = `《${d.inferred_title}》`;
+  $("plan-summary").textContent = d.chapter_summary;
+  $("plan-conflict").textContent = d.core_conflict;
+  $("plan-model-tag").textContent = d.mode === "mock_preview" ? "离线演示" : d.model_used;
+  const spec = stageSpec(d.crm_stage);
+  $("hook-stage-tag").textContent = spec ? `面向 ${spec.stage_label}` : d.crm_stage;
 
-  const stageSpec = (state.metadata?.crm_stages || []).find((s) => s.stage_id === data.crm_stage);
-  document.getElementById("hook-crm-badge").textContent = stageSpec
-    ? `当前阶段：${stageSpec.stage_label}`
-    : data.crm_stage;
-
-  // Characters
-  const charGrid = document.getElementById("characters-grid");
-  charGrid.innerHTML = "";
-  data.characters.forEach((ch) => {
-    const div = document.createElement("div");
-    div.className = "char-card";
-    div.innerHTML = `
-      <div class="char-head">
-        <span class="char-name">${escapeHtml(ch.name)}</span>
-        <span class="role-pill">${escapeHtml(ch.role)}</span>
-      </div>
-      <div class="char-detail"><strong>特质：</strong>${escapeHtml(ch.traits)}</div>
-      <div class="char-detail"><strong>关系：</strong>${escapeHtml(ch.relationship)}</div>
-    `;
-    charGrid.appendChild(div);
-  });
-
-  // Climaxes
-  const climaxList = document.getElementById("climaxes-list");
-  climaxList.innerHTML = "";
-  data.climaxes.forEach((climax) => {
-    const selected = state.selectedClimaxIds.has(climax.id);
-    const item = document.createElement("div");
-    item.className = "climax-item" + (selected ? " selected" : "");
-    item.innerHTML = `
-      <input type="checkbox" ${selected ? "checked" : ""} aria-label="选择爽点 ${escapeHtml(climax.title)}" />
-      <div class="climax-score">${climax.score} 分</div>
-      <div>
-        <div class="climax-title-row">
-          <span class="climax-title">${escapeHtml(climax.title)}</span>
-          <span class="pill-tag">${escapeHtml(climax.category)}</span>
-          ${climax.recommended_for_stage ? '<span class="pill-tag hot">契合本阶段</span>' : ""}
+  $("cast-list").innerHTML = d.characters
+    .map(
+      (c) => `<li>
+        <span class="avatar ${roleClass(c.role)}">${escapeHtml((c.name || "?").slice(0, 1))}</span>
+        <div>
+          <div class="cast-name">${escapeHtml(c.name)}<span class="cast-role">${escapeHtml(c.role)}</span></div>
+          <div class="cast-line">${escapeHtml(c.traits)}</div>
+          <div class="cast-line">${escapeHtml(c.relationship)}</div>
         </div>
-        <div class="climax-quote">“${escapeHtml(climax.source_quote)}”</div>
-        <div class="climax-reason">${escapeHtml(climax.reason)}</div>
+      </li>`
+    )
+    .join("");
+
+  renderClimaxBoard();
+  renderHooks();
+}
+
+function renderClimaxBoard() {
+  const d = state.analysis;
+  const board = $("climax-board");
+  board.innerHTML = "";
+  d.climaxes.forEach((c) => {
+    const on = state.selectedClimaxIds.has(c.id);
+    const li = document.createElement("li");
+    li.className = "heat-item" + (on ? " is-on" : "");
+    li.setAttribute("role", "checkbox");
+    li.setAttribute("aria-checked", String(on));
+    li.tabIndex = 0;
+    li.innerHTML = `
+      <span class="check">${ICON_CHECK}</span>
+      <div>
+        <div class="heat-title">${escapeHtml(c.title)}
+          <span class="heat-cat">${escapeHtml(c.category)}</span>
+          ${c.recommended_for_stage ? '<span class="heat-fit">契合本阶段</span>' : ""}
+        </div>
+        <div class="heat-bar"><span style="width:${Math.max(4, Math.min(100, c.score))}%"></span></div>
+        <div class="heat-quote">“${escapeHtml(c.source_quote)}”</div>
+        <div class="heat-reason">${escapeHtml(c.reason)}</div>
       </div>
-    `;
-    item.addEventListener("click", (e) => {
-      if (e.target.tagName !== "INPUT") {
-        const box = item.querySelector("input");
-        box.checked = !box.checked;
-      }
-      if (state.selectedClimaxIds.has(climax.id)) {
+      <div class="heat-score">${c.score}<small> 分</small></div>`;
+    const toggle = () => {
+      if (state.selectedClimaxIds.has(c.id)) {
         if (state.selectedClimaxIds.size === 1) {
-          item.querySelector("input").checked = true;
-          showToast("请至少保留 1 个爽点");
+          showToast("至少保留 1 个爽点");
           return;
         }
-        state.selectedClimaxIds.delete(climax.id);
+        state.selectedClimaxIds.delete(c.id);
       } else {
-        state.selectedClimaxIds.add(climax.id);
+        state.selectedClimaxIds.add(c.id);
       }
-      item.classList.toggle("selected", state.selectedClimaxIds.has(climax.id));
+      renderClimaxBoard();
+    };
+    li.addEventListener("click", toggle);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        toggle();
+      }
     });
-    climaxList.appendChild(item);
+    board.appendChild(li);
   });
-
-  // Hook Plans
-  renderHookPlans();
 }
 
-function renderHookPlans() {
-  const data = state.analysis;
-  if (!data) return;
-  const grid = document.getElementById("hook-plans-list");
-  grid.innerHTML = "";
+function stashHookEdits() {
+  if (!state.selectedHookId) return;
+  state.hookEdits[state.selectedHookId] = {
+    opening_hook: $("edit-opening-hook").value,
+    escalation: $("edit-escalation").value,
+    cliffhanger: $("edit-cliffhanger").value,
+  };
+}
 
-  data.hook_plans.forEach((plan) => {
-    const active = plan.id === state.selectedHookId;
-    const card = document.createElement("div");
-    card.className = "hook-plan-card" + (active ? " active" : "");
-    card.innerHTML = `
-      <div class="hook-plan-title">${escapeHtml(plan.name)}</div>
-      <div class="hook-plan-angle">${escapeHtml(plan.angle)}</div>
-      <div class="hook-plan-fit">${escapeHtml(plan.why_fit_crm)}</div>
-    `;
-    card.addEventListener("click", () => {
-      state.selectedHookId = plan.id;
-      renderHookPlans();
+function renderHooks() {
+  const d = state.analysis;
+  const tabs = $("hook-tabs");
+  tabs.innerHTML = "";
+  d.hook_plans.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.className = "hook-tab" + (p.id === state.selectedHookId ? " is-on" : "");
+    b.innerHTML = `<div class="hook-tab-name">${i === 0 ? "推荐 · " : ""}${escapeHtml(p.name)}</div>
+      <div class="hook-tab-angle">${escapeHtml(p.angle)}</div>`;
+    b.addEventListener("click", () => {
+      stashHookEdits();
+      state.selectedHookId = p.id;
+      renderHooks();
     });
-    grid.appendChild(card);
+    tabs.appendChild(b);
   });
 
-  const currentHook = data.hook_plans.find((p) => p.id === state.selectedHookId) || data.hook_plans[0];
-  if (currentHook) {
-    document.getElementById("edit-opening-hook").value = currentHook.opening_hook;
-    document.getElementById("edit-escalation").value = currentHook.escalation;
-    document.getElementById("edit-cliffhanger").value = currentHook.cliffhanger;
+  const cur = d.hook_plans.find((p) => p.id === state.selectedHookId) || d.hook_plans[0];
+  if (!cur) return;
+  const edit = state.hookEdits[cur.id] || {};
+  $("hook-fit").textContent = cur.why_fit_crm;
+  $("edit-opening-hook").value = edit.opening_hook ?? cur.opening_hook;
+  $("edit-escalation").value = edit.escalation ?? cur.escalation;
+  $("edit-cliffhanger").value = edit.cliffhanger ?? cur.cliffhanger;
+}
+
+function confirmedHookAndClimaxes() {
+  const d = state.analysis;
+  const base = d.hook_plans.find((p) => p.id === state.selectedHookId) || d.hook_plans[0];
+  const hook = {
+    ...base,
+    opening_hook: $("edit-opening-hook").value.trim() || base.opening_hook,
+    escalation: $("edit-escalation").value.trim() || base.escalation,
+    cliffhanger: $("edit-cliffhanger").value.trim() || base.cliffhanger,
+  };
+  return { hook, climaxes: d.climaxes.filter((c) => state.selectedClimaxIds.has(c.id)) };
+}
+
+/* ---------- Stage 2 ---------- */
+function setTrackDot(track, status) {
+  const cls = { idle: "dot-idle", run: "dot-run", ok: "dot-ok", err: "dot-warn" }[status];
+  $(`${track}-state-dot`).className = `dot ${cls}`;
+}
+
+function setPane(pane) {
+  state.activePane = pane;
+  document.querySelectorAll(".out-tab").forEach((t) => {
+    const on = t.dataset.pane === pane;
+    t.classList.toggle("is-on", on);
+    t.setAttribute("aria-selected", String(on));
+  });
+  $("pane-comic").classList.toggle("is-on", pane === "comic");
+  $("pane-copy").classList.toggle("is-on", pane === "copy");
+}
+
+function buildComicRequest(extra = {}) {
+  const input = collectInput();
+  const { hook, climaxes } = confirmedHookAndClimaxes();
+  return {
+    novel_text: input.novel_text,
+    novel_title: state.analysis.inferred_title,
+    genre: input.genre,
+    target_audience: input.target_audience,
+    crm_stage: state.analysis.crm_stage,
+    visual_style: input.visual_style,
+    panel_count: input.panel_count,
+    content_format: input.content_format,
+    characters: state.analysis.characters,
+    selected_hook: hook,
+    selected_climaxes: climaxes,
+    llm_override: input.llm_override,
+    ...extra,
+  };
+}
+
+function buildCopyRequest(stageId) {
+  const input = collectInput();
+  const { hook, climaxes } = confirmedHookAndClimaxes();
+  const channels =
+    stageId === state.crmStage ? Array.from(state.selectedChannels) : stageSpec(stageId)?.default_channels || [];
+  return {
+    novel_text: input.novel_text,
+    novel_title: state.analysis.inferred_title,
+    genre: input.genre,
+    target_audience: input.target_audience,
+    crm_stage: stageId,
+    channels,
+    content_format: input.content_format,
+    core_conflict: state.analysis.core_conflict,
+    selected_hook: hook,
+    selected_climaxes: climaxes,
+    llm_override: input.llm_override,
+  };
+}
+
+async function runComic() {
+  state.comicBusy = true;
+  setTrackDot("comic", "run");
+  $("comic-empty").textContent = "正在生成角色设定与分镜脚本…";
+  if (!state.comicResult) $("comic-empty").classList.remove("hidden");
+  try {
+    const res = await apiPost(state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic", buildComicRequest());
+    state.comicResult = res;
+    state.expandedPanelPrompts.clear();
+    renderComic();
+    setTrackDot("comic", "ok");
+  } catch (err) {
+    setTrackDot("comic", "err");
+    $("comic-empty").textContent = "漫画分镜生成失败，可在策划页重试。";
+    showError("漫画分镜生成失败", err.message);
+  } finally {
+    state.comicBusy = false;
+    refreshStepper();
   }
 }
 
-function getConfirmedHookAndClimaxes() {
-  const data = state.analysis;
-  const baseHook = data.hook_plans.find((p) => p.id === state.selectedHookId) || data.hook_plans[0];
-  const editedHook = {
-    ...baseHook,
-    opening_hook: document.getElementById("edit-opening-hook").value.trim() || baseHook.opening_hook,
-    escalation: document.getElementById("edit-escalation").value.trim() || baseHook.escalation,
-    cliffhanger: document.getElementById("edit-cliffhanger").value.trim() || baseHook.cliffhanger,
-  };
-  const selectedClimaxes = data.climaxes.filter((c) => state.selectedClimaxIds.has(c.id));
-  return { editedHook, selectedClimaxes };
+async function runCopy(stageId) {
+  state.copyBusy = true;
+  setTrackDot("copy", "run");
+  $("copy-empty").textContent = "正在按 CRM 阶段撰写各渠道文案…";
+  if (!state.copyResult) $("copy-empty").classList.remove("hidden");
+  $("copy-content").classList.toggle("is-loading", true);
+  try {
+    const res = await apiPost(state.isDemoMode ? "/api/demo/copy" : "/api/generate/copy", buildCopyRequest(stageId));
+    state.copyResult = res;
+    state.activeCopyChannelId = res.channel_copies[0]?.channel_id || null;
+    renderCopy();
+    setTrackDot("copy", "ok");
+  } catch (err) {
+    setTrackDot("copy", "err");
+    $("copy-empty").textContent = "文案生成失败，可在策划页重试。";
+    showError("CRM 文案生成失败", err.message);
+  } finally {
+    state.copyBusy = false;
+    $("copy-content").classList.toggle("is-loading", false);
+    refreshStepper();
+  }
 }
 
-async function runStage2Tracks(runComic = true, runCopy = true, overrideCopyStage = null) {
+async function runTracks(doComic, doCopy, copyStage = null) {
   if (!state.analysis) return;
   hideError();
+  stashHookEdits();
+  const btns = [$("btn-run-both"), $("btn-run-comic-only"), $("btn-run-copy-only")];
+  btns.forEach((b) => (b.disabled = true));
+  if (doComic) state.comicBusy = true;
+  if (doCopy) state.copyBusy = true;
+  setPane(doComic ? "comic" : "copy");
+  goTo("output");
 
-  const { editedHook, selectedClimaxes } = getConfirmedHookAndClimaxes();
-  const baseInput = collectInputPayload();
-  const targetCopyStage = overrideCopyStage || state.crmStage;
-  const copyChannels =
-    targetCopyStage === state.crmStage
-      ? Array.from(state.selectedChannels)
-      : (state.metadata?.crm_stages || []).find((s) => s.stage_id === targetCopyStage)?.default_channels || [];
-
-  const bothBtn = document.getElementById("btn-run-both");
-  const comicBtn = document.getElementById("btn-run-comic-only");
-  const copyBtn = document.getElementById("btn-run-copy-only");
-  [bothBtn, comicBtn, copyBtn].forEach((b) => (b.disabled = true));
-  setWorkflowStatus("双轨生成中...", "running", runComic ? 5 : 6, 4);
-
-  const tasks = [];
-  if (runComic) {
-    const comicReq = {
-      novel_text: baseInput.novel_text,
-      novel_title: state.analysis.inferred_title,
-      genre: baseInput.genre,
-      target_audience: baseInput.target_audience,
-      crm_stage: state.crmStage,
-      visual_style: baseInput.visual_style,
-      panel_count: baseInput.panel_count,
-      content_format: baseInput.content_format,
-      characters: state.analysis.characters,
-      selected_hook: editedHook,
-      selected_climaxes: selectedClimaxes,
-      llm_override: baseInput.llm_override,
-    };
-    const ep = state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic";
-    tasks.push(
-      apiPost(ep, comicReq).then((res) => {
-        state.comicResult = res;
-        state.expandedPanelPrompts.clear();
-        renderComicTrack();
-      })
-    );
-  }
-
-  if (runCopy) {
-    const copyReq = {
-      novel_text: baseInput.novel_text,
-      novel_title: state.analysis.inferred_title,
-      genre: baseInput.genre,
-      target_audience: baseInput.target_audience,
-      crm_stage: targetCopyStage,
-      channels: copyChannels,
-      content_format: baseInput.content_format,
-      core_conflict: state.analysis.core_conflict,
-      selected_hook: editedHook,
-      selected_climaxes: selectedClimaxes,
-      llm_override: baseInput.llm_override,
-    };
-    const ep = state.isDemoMode ? "/api/demo/copy" : "/api/generate/copy";
-    tasks.push(
-      apiPost(ep, copyReq).then((res) => {
-        state.copyResult = res;
-        state.copyPreviewStage = res.crm_stage;
-        state.activeCopyChannelId = res.channel_copies[0]?.channel_id || null;
-        renderCRMStages();
-        renderCopyTrack();
-      })
-    );
-  }
-
-  try {
-    await Promise.all(tasks);
-    const hasComic = Boolean(state.comicResult);
-    const hasCopy = Boolean(state.copyResult);
-    if (hasComic && hasCopy) {
-      setWorkflowStatus("双轨产出已完成", "ok", 7, 7);
-    } else if (hasComic) {
-      setWorkflowStatus("漫画分镜已生成（可继续生成文案）", "ok", 6, 5);
-    } else {
-      setWorkflowStatus("CRM 文案已生成（可继续生成漫画）", "ok", 5, 4);
-    }
-    showToast("生成完成");
-  } catch (err) {
-    showError("第二阶段生成失败", err.message);
-    setWorkflowStatus("生成出错", "warn", 5, 3);
-  } finally {
-    [bothBtn, comicBtn, copyBtn].forEach((b) => (b.disabled = false));
-  }
+  const jobs = [];
+  if (doComic) jobs.push(runComic());
+  if (doCopy) jobs.push(runCopy(copyStage || state.analysis.crm_stage));
+  await Promise.all(jobs);
+  btns.forEach((b) => (b.disabled = false));
+  if (state.comicResult || state.copyResult) showToast("生成完成");
 }
 
-async function rewriteSinglePanel(panelIndex) {
-  if (!state.analysis || !state.comicResult) return;
+async function rewritePanel(idx) {
+  if (!state.comicResult) return;
   hideError();
-  const { editedHook, selectedClimaxes } = getConfirmedHookAndClimaxes();
-  const baseInput = collectInputPayload();
-  const payload = {
-    novel_text: baseInput.novel_text,
-    novel_title: state.analysis.inferred_title,
-    genre: baseInput.genre,
-    target_audience: baseInput.target_audience,
-    crm_stage: state.crmStage,
-    visual_style: baseInput.visual_style,
-    panel_count: state.comicResult.panels.length,
-    content_format: baseInput.content_format,
-    characters: state.analysis.characters,
-    selected_hook: editedHook,
-    selected_climaxes: selectedClimaxes,
-    single_panel_index: panelIndex,
-    existing_character_lock: state.comicResult.character_lock,
-    existing_panels: state.comicResult.panels,
-    llm_override: baseInput.llm_override,
-  };
-  const ep = state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic";
-  showToast(`正在重写第 ${panelIndex} 格分镜...`);
+  setBusy(`正在重写第 ${idx} 格`);
   try {
-    const res = await apiPost(ep, payload);
-    state.comicResult = res;
-    state.expandedPanelPrompts.add(panelIndex);
-    renderComicTrack();
-    showToast(`第 ${panelIndex} 格分镜已更新`);
+    const req = buildComicRequest({
+      panel_count: state.comicResult.panels.length,
+      single_panel_index: idx,
+      existing_character_lock: state.comicResult.character_lock,
+      existing_panels: state.comicResult.panels,
+    });
+    state.comicResult = await apiPost(state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic", req);
+    state.expandedPanelPrompts.add(idx);
+    renderComic();
+    showToast(`第 ${idx} 格已更新`);
   } catch (err) {
     showError("单格重写失败", err.message);
+  } finally {
+    setBusy(null);
   }
 }
 
-function renderComicTrack() {
-  const data = state.comicResult;
-  if (!data) return;
+/* ---------- Comic render ---------- */
+const COLOR_WORDS = [
+  [/正红|大红|朱|红/, "#c8283c"],
+  [/金|鎏金/, "#d4a32a"],
+  [/橙|烛/, "#ef8a2f"],
+  [/玄|黑|墨/, "#1b1c22"],
+  [/雪|霜|白/, "#eef0f4"],
+  [/炭|灰/, "#4c505b"],
+  [/青/, "#2f8088"],
+  [/蓝/, "#2f5fbf"],
+  [/粉/, "#f2a5b8"],
+  [/紫/, "#7a52c0"],
+  [/绿/, "#2f8f5b"],
+];
 
-  document.getElementById("comic-card").classList.remove("hidden");
-  document.getElementById("comic-title").textContent = `${data.comic_title} · ${data.panels.length} 格漫画脚本`;
-  document.getElementById("comic-arc-summary").textContent = data.story_arc_summary;
-  document.getElementById("comic-consistency-strategy").textContent = data.consistency_strategy;
+function paletteSwatches(text) {
+  const parts = String(text || "").split(/[+＋、，,\/]/).map((s) => s.trim()).filter(Boolean);
+  return parts
+    .slice(0, 4)
+    .map((p) => {
+      const hit = COLOR_WORDS.find(([re]) => re.test(p));
+      const color = hit ? hit[1] : `hsl(${[...p].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 360} 45% 55%)`;
+      return `<span title="${escapeHtml(p)}" style="background:${color}"></span>`;
+    })
+    .join("");
+}
 
-  // Character Locks
-  const lockGrid = document.getElementById("character-lock-grid");
-  lockGrid.innerHTML = "";
-  data.character_lock.forEach((lock) => {
-    const card = document.createElement("div");
-    card.className = "lock-card";
-    card.innerHTML = `
-      <div class="char-head">
-        <span class="char-name">${escapeHtml(lock.character_name)}</span>
-        <span class="role-pill">${escapeHtml(lock.role)} · ${escapeHtml(lock.color_palette)}</span>
+function renderComic() {
+  const d = state.comicResult;
+  if (!d) return;
+  $("comic-empty").classList.add("hidden");
+  $("comic-content").classList.remove("hidden");
+  $("comic-title").textContent = `${d.comic_title} · ${d.panels.length} 格`;
+  $("comic-arc").textContent = d.story_arc_summary;
+  $("comic-consistency").textContent = d.consistency_strategy;
+
+  $("lock-cards").innerHTML = d.character_lock
+    .map(
+      (l) => `<article class="lock-card">
+        <div class="lock-top">
+          <span class="avatar ${roleClass(l.role)}">${escapeHtml((l.character_name || "?").slice(0, 1))}</span>
+          <div><div class="cast-name">${escapeHtml(l.character_name)}</div><div class="cast-role">${escapeHtml(l.role)} · ${escapeHtml(l.color_palette)}</div></div>
+          <div class="swatches">${paletteSwatches(l.color_palette)}</div>
+        </div>
+        <dl class="lock-attr"><dt>五官</dt><dd>${escapeHtml(l.appearance)}</dd></dl>
+        <dl class="lock-attr"><dt>服饰</dt><dd>${escapeHtml(l.outfit)}</dd></dl>
+        <dl class="lock-attr"><dt>发饰</dt><dd>${escapeHtml(l.hairstyle_accessories)}</dd></dl>
+        <div class="anchor">${escapeHtml(l.fixed_prompt_anchor)}</div>
+      </article>`
+    )
+    .join("");
+
+  const page = $("comic-page");
+  page.innerHTML = "";
+  d.panels.forEach((p) => {
+    const ref =
+      p.phase2_spec?.reference_panel_index == null ? "定妆参考格" : `参考第 ${p.phase2_spec.reference_panel_index} 格生图`;
+    const open = state.expandedPanelPrompts.has(p.panel_index);
+    const el = document.createElement("article");
+    el.className = "frame";
+    el.innerHTML = `
+      <div class="frame-art">
+        <span class="frame-no">${String(p.panel_index).padStart(2, "0")}</span>
+        <span class="frame-shot">${escapeHtml(p.shot_type)}</span>
+        <div class="frame-action">${escapeHtml(p.action_description)}</div>
+        <span class="frame-ref">PHASE 2 · ${ref}</span>
       </div>
-      <div class="lock-row"><strong>五官神态：</strong>${escapeHtml(lock.appearance)}</div>
-      <div class="lock-row"><strong>服饰锁定：</strong>${escapeHtml(lock.outfit)}</div>
-      <div class="lock-row"><strong>发饰发型：</strong>${escapeHtml(lock.hairstyle_accessories)}</div>
-      <div class="anchor-box">${escapeHtml(lock.fixed_prompt_anchor)}</div>
-    `;
-    lockGrid.appendChild(card);
-  });
-
-  // Storyboard Panels
-  const panelsGrid = document.getElementById("panels-grid");
-  panelsGrid.innerHTML = "";
-  data.panels.forEach((panel) => {
-    const refLabel =
-      panel.phase2_spec?.reference_panel_index == null
-        ? "第 1 格 · 首格定妆参考位"
-        : `引用格 0${panel.phase2_spec.reference_panel_index} 一致性生图`;
-
-    const card = document.createElement("div");
-    card.className = "panel-card";
-    card.innerHTML = `
-      <div class="panel-slot-visual">
-        <div class="panel-slot-top">
-          <span class="panel-num">格 0${panel.panel_index}</span>
-          <span class="phase2-ref-badge">${refLabel}</span>
+      <div class="frame-caption">${escapeHtml(p.dialogue_caption)}</div>
+      <div class="frame-meta">
+        <div class="frame-title-row">
+          <span class="frame-title">${escapeHtml(p.title)}</span>
         </div>
-        <div class="panel-wireframe-hint">
-          Phase 2 生图与拼版渲染槽位（已预留无文字约束 Prompt 与字幕层）
-        </div>
-      </div>
-      <div class="panel-body">
-        <div class="panel-title-row">
-          <div class="panel-title">${escapeHtml(panel.title)}</div>
-          <span class="pill-tag">${escapeHtml(panel.hook_role)}</span>
-        </div>
-        <div class="panel-meta-row">
-          <span class="pill-tag">${escapeHtml(panel.shot_type)}</span>
-          <span class="pill-tag">${escapeHtml(panel.emotion)}</span>
-        </div>
-        <p class="panel-action">${escapeHtml(panel.action_description)}</p>
-        <div class="caption-preview">
-          <span>Phase 2 程序叠字台词</span>
-          ${escapeHtml(panel.dialogue_caption)}
-        </div>
-        <details class="prompt-details" ${state.expandedPanelPrompts.has(panel.panel_index) ? "open" : ""}>
-          <summary>查看生图 Prompt 与 Negative Prompt</summary>
-          <pre class="prompt-pre">${escapeHtml(panel.image_prompt)}</pre>
-          <div class="sub-label">Negative Prompt</div>
-          <pre class="prompt-pre">${escapeHtml(panel.negative_prompt)}</pre>
-          <div class="panel-footer-actions">
-            <button type="button" class="mini-btn copy-prompt-btn">复制生图 Prompt</button>
-            <button type="button" class="mini-btn rewrite-panel-btn">单格重写脚本</button>
+        <div class="frame-tags"><span>${escapeHtml(p.hook_role)}</span><span class="emo">${escapeHtml(p.emotion)}</span></div>
+        <details ${open ? "open" : ""}>
+          <summary>生图 Prompt</summary>
+          <div class="prompt-box">${escapeHtml(p.image_prompt)}</div>
+          <div class="prompt-box neg">Negative: ${escapeHtml(p.negative_prompt)}</div>
+          <div class="frame-actions">
+            <button type="button" class="btn btn-ghost btn-sm js-copy">复制 Prompt</button>
+            <button type="button" class="btn btn-ghost btn-sm js-rewrite">重写这一格</button>
           </div>
         </details>
-      </div>
-    `;
-    card.querySelector(".prompt-details").addEventListener("toggle", (e) => {
-      if (e.target.open) state.expandedPanelPrompts.add(panel.panel_index);
-      else state.expandedPanelPrompts.delete(panel.panel_index);
+      </div>`;
+    el.querySelector("details").addEventListener("toggle", (e) => {
+      e.target.open ? state.expandedPanelPrompts.add(p.panel_index) : state.expandedPanelPrompts.delete(p.panel_index);
     });
-    card.querySelector(".copy-prompt-btn").addEventListener("click", () => {
-      copyText(panel.image_prompt, `第 ${panel.panel_index} 格 Prompt`);
-    });
-    card.querySelector(".rewrite-panel-btn").addEventListener("click", () => {
-      rewriteSinglePanel(panel.panel_index);
-    });
-    panelsGrid.appendChild(card);
+    el.querySelector(".js-copy").addEventListener("click", () => copyText(p.image_prompt, `第 ${p.panel_index} 格 Prompt`));
+    el.querySelector(".js-rewrite").addEventListener("click", () => rewritePanel(p.panel_index));
+    page.appendChild(el);
   });
 }
 
-function renderCopyTrack() {
-  const data = state.copyResult;
-  if (!data) return;
+/* ---------- Copy render ---------- */
+function renderCopy() {
+  const d = state.copyResult;
+  if (!d) return;
+  $("copy-empty").classList.add("hidden");
+  $("copy-content").classList.remove("hidden");
 
-  document.getElementById("copy-card").classList.remove("hidden");
-  document.getElementById("copy-strategy-rationale").textContent = data.strategy_rationale;
+  renderSeg(
+    "copy-stage-seg",
+    (state.metadata?.crm_stages || []).map((s) => s.stage_id),
+    d.crm_stage,
+    (sid) => {
+      if (state.copyBusy || sid === d.crm_stage) return;
+      selectStage(sid);
+      runCopy(sid);
+    },
+    (sid) => stageSpec(sid)?.stage_label || sid
+  );
 
-  const ctaWrap = document.getElementById("copy-cta-framework");
-  ctaWrap.innerHTML = "";
-  (data.cta_framework || []).forEach((step, idx) => {
-    const span = document.createElement("span");
-    span.className = "cta-step-pill";
-    span.textContent = `${idx + 1}. ${step}`;
-    ctaWrap.appendChild(span);
-  });
+  $("copy-rationale").textContent = d.strategy_rationale;
+  $("copy-cta").innerHTML = (d.cta_framework || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
 
-  const tabs = document.getElementById("copy-channel-tabs");
-  tabs.innerHTML = "";
-  data.channel_copies.forEach((item) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "channel-tab" + (item.channel_id === state.activeCopyChannelId ? " active" : "");
-    btn.textContent = item.channel_name;
-    btn.addEventListener("click", () => {
-      state.activeCopyChannelId = item.channel_id;
-      renderCopyTrack();
+  const nav = $("channel-nav");
+  nav.innerHTML = "";
+  d.channel_copies.forEach((c) => {
+    const ok = c.compliance?.passed !== false;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ch-item" + (c.channel_id === state.activeCopyChannelId ? " is-on" : "");
+    b.innerHTML = `${escapeHtml(c.channel_name)}<span class="dot ${ok ? "dot-ok" : "dot-warn"}" title="${ok ? "校验通过" : "有提醒"}"></span>`;
+    b.addEventListener("click", () => {
+      state.activeCopyChannelId = c.channel_id;
+      renderCopy();
     });
-    tabs.appendChild(btn);
+    nav.appendChild(b);
   });
 
-  const activeItem =
-    data.channel_copies.find((c) => c.channel_id === state.activeCopyChannelId) || data.channel_copies[0];
-  renderActiveCopyPanel(activeItem);
+  const item = d.channel_copies.find((c) => c.channel_id === state.activeCopyChannelId) || d.channel_copies[0];
+  renderDevice(item);
+  renderCopyFields(item);
 }
 
-function renderActiveCopyPanel(item) {
-  const panel = document.getElementById("copy-channel-panel");
+function nowClock() {
+  const t = new Date();
+  return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
+}
+
+function renderDevice(item) {
+  const dev = $("device");
   if (!item) {
-    panel.innerHTML = "";
+    dev.innerHTML = "";
     return;
   }
+  const t = escapeHtml(item.title);
+  const b = escapeHtml(item.body);
+  const tags = escapeHtml((item.hashtags || []).join(" "));
+  const ex = item.extra_fields || {};
+  const book = escapeHtml(state.analysis?.inferred_title || "");
+  const excerpt = escapeHtml(($("novel-text").value || "").slice(0, 220));
+  let html;
 
+  switch (item.channel_id) {
+    case "douyin":
+      html = `<div class="screen scr-video">
+        <div class="v-hook"><mark>前3秒</mark> ${escapeHtml(ex.opening_3s_hook || item.title)}</div>
+        <div class="v-side"><i></i>12.4w<i></i>8392<i></i>分享</div>
+        <div class="v-user">@小说推文局</div>
+        <div class="v-text">${t}</div>
+        <div class="v-tags">${tags}</div>
+      </div>`;
+      break;
+    case "xiaohongshu":
+      html = `<div class="screen scr-note">
+        <div class="note-cover">${escapeHtml(ex.cover_line || item.title)}</div>
+        <div class="note-card"><div class="note-title">${t}</div><div class="note-body">${b}</div><div class="note-tags">${tags}</div></div>
+      </div>`;
+      break;
+    case "app_push":
+      html = `<div class="screen scr-lock">
+        <div class="lock-time">${nowClock()}</div>
+        <div class="lock-date">${escapeHtml(ex.send_timing || "睡前阅读高峰")}</div>
+        <div class="notif"><div class="notif-head"><i></i>小说 App<span>现在</span></div>
+          <div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
+      </div>`;
+      break;
+    case "sms_community":
+      html = `<div class="screen scr-sms">
+        <div class="sms-top"><i></i><small>小说平台服务号</small></div>
+        <div class="sms-thread"><div class="sms-stamp">今天 ${nowClock()}</div>
+          <div class="bubble title">${t}</div><div class="bubble">${b}</div></div>
+      </div>`;
+      break;
+    case "in_app_modal":
+      html = `<div class="screen scr-modal">
+        <div class="read-text">${excerpt}</div>
+        <div class="modal-shade"><div class="inapp">
+          <span class="inapp-badge">追更提醒</span>
+          <div class="inapp-title">${t}</div>
+          <div class="inapp-body">${b}</div>
+          <div class="inapp-btn">${escapeHtml(ex.button_text || item.cta)}</div>
+          <div class="inapp-sub">${escapeHtml(ex.secondary_button || "稍后再说")}</div>
+        </div></div>
+      </div>`;
+      break;
+    case "chapter_end_guide":
+      html = `<div class="screen scr-read">
+        <div class="read-text">${excerpt}</div>
+        <div class="read-end">本 章 完</div>
+        <div class="read-card"><div class="read-card-title">${t}</div><div class="read-card-body">${b}</div>
+          <div class="read-cta">${escapeHtml(ex.action_prompt || item.cta)}</div></div>
+      </div>`;
+      break;
+    default:
+      html = `<div class="screen scr-feed"><div class="feed-card">
+        <div class="feed-head"><i></i><div><b>书单研究所</b><small>刚刚 · 来自 ${book ? `《${book}》推文` : "推文"}</small></div></div>
+        <div class="feed-title">${t}</div><div class="feed-body">${b}</div><div class="feed-tags">${tags}</div>
+      </div></div>`;
+  }
+  dev.innerHTML = html;
+}
+
+function renderCopyFields(item) {
+  const box = $("copy-fields");
+  if (!item) {
+    box.innerHTML = "";
+    return;
+  }
   const comp = item.compliance || { passed: true, char_counts: {}, warnings: [] };
-  const countsText = Object.entries(comp.char_counts || {})
-    .map(([k, v]) => `${k}: ${v}`)
-    .join(" · ");
+  const spec = channelSpec(item.channel_id);
+  const counts = comp.char_counts || {};
+  const countHtml = [
+    counts.title_chars != null ? `标题 ${counts.title_chars}${spec?.title_max_chars ? `/${spec.title_max_chars}` : ""}` : "",
+    counts.body_chars != null ? `正文 ${counts.body_chars}${spec?.body_max_chars ? `/${spec.body_max_chars}` : ""}` : "",
+    counts.button_chars != null ? `按钮 ${counts.button_chars}/8` : "",
+  ]
+    .filter(Boolean)
+    .map((s) => `<span>${s}</span>`)
+    .join("");
 
-  const complianceHtml = comp.passed
-    ? `<div class="compliance-bar pass"><strong>字数与广告合规检查通过</strong><span class="mono-meta">${escapeHtml(countsText)}</span></div>`
-    : `<div class="compliance-bar warn"><strong>合规/字数提醒：${escapeHtml(comp.warnings.join("；"))}</strong><span class="mono-meta">${escapeHtml(countsText)}</span></div>`;
+  const verdict = comp.passed
+    ? `<div class="verdict ok">${ICON_OK}<span>字数与广告用语校验通过</span><span class="verdict-counts">${countHtml}</span></div>`
+    : `<div class="verdict warn">${ICON_WARN}<span>${escapeHtml(comp.warnings.join("；"))}</span><span class="verdict-counts">${countHtml}</span></div>`;
 
-  const extraEntries = Object.entries(item.extra_fields || {});
-  const extraHtml = extraEntries.length
-    ? `<div class="extra-grid">${extraEntries
-        .map(
-          ([k, v]) =>
-            `<div class="extra-box"><div class="sub-label">${escapeHtml(k)}</div><div>${escapeHtml(v)}</div></div>`
-        )
-        .join("")}</div>`
-    : "";
-
-  const hashtagsStr = (item.hashtags || []).join(" ");
-
-  panel.innerHTML = `
-    ${complianceHtml}
-    <div class="copy-field-box">
-      <div class="copy-field-head">
-        <span class="sub-label">标题 / 推送主题</span>
-        <button type="button" class="mini-btn" id="copy-title-btn">复制标题</button>
-      </div>
-      <div class="copy-field-text"><strong>${escapeHtml(item.title)}</strong></div>
+  const extras = Object.entries(item.extra_fields || {});
+  box.innerHTML = `
+    ${verdict}
+    <div class="field-card">
+      <div class="field-card-head"><span class="setting-label">标题</span><button type="button" class="copy-btn" data-copy="title">${ICON_COPY}复制</button></div>
+      <div class="field-card-text title">${escapeHtml(item.title)}</div>
     </div>
-    <div class="copy-field-box">
-      <div class="copy-field-head">
-        <span class="sub-label">正文 / 口播 / 触达内容</span>
-        <button type="button" class="mini-btn" id="copy-body-btn">复制正文</button>
-      </div>
-      <div class="copy-field-text">${escapeHtml(item.body)}</div>
+    <div class="field-card">
+      <div class="field-card-head"><span class="setting-label">正文</span><button type="button" class="copy-btn" data-copy="body">${ICON_COPY}复制</button></div>
+      <div class="field-card-text">${escapeHtml(item.body)}</div>
+      ${item.hashtags?.length ? `<div class="hashtags">${item.hashtags.map((h) => `<span>${escapeHtml(h)}</span>`).join("")}</div>` : ""}
     </div>
-    <div class="copy-field-box">
-      <div class="copy-field-head">
-        <span class="sub-label">CTA 行动引导与标签</span>
-        <button type="button" class="mini-btn" id="copy-all-btn">复制整条渠道文案</button>
-      </div>
-      <div class="copy-field-text">${escapeHtml(item.cta)}${hashtagsStr ? `\n${escapeHtml(hashtagsStr)}` : ""}</div>
-      ${extraHtml}
+    <div class="field-card">
+      <div class="field-card-head"><span class="setting-label">行动引导 CTA</span><button type="button" class="copy-btn" data-copy="all">${ICON_COPY}复制整条</button></div>
+      <div class="field-card-text">${escapeHtml(item.cta)}</div>
     </div>
-  `;
+    ${extras.length ? `<div class="extras">${extras.map(([k, v]) => `<div class="extra"><b>${escapeHtml(EXTRA_LABELS[k] || k)}</b>${escapeHtml(v)}</div>`).join("")}</div>` : ""}`;
 
-  panel.querySelector("#copy-title-btn").addEventListener("click", () => copyText(item.title, "标题"));
-  panel.querySelector("#copy-body-btn").addEventListener("click", () => copyText(item.body, "正文"));
-  panel.querySelector("#copy-all-btn").addEventListener("click", () => {
-    const full = [item.title, "", item.body, "", `CTA：${item.cta}`, hashtagsStr].filter(Boolean).join("\n");
-    copyText(full, `${item.channel_name}完整文案`);
+  const full = [item.title, "", item.body, "", `CTA：${item.cta}`, (item.hashtags || []).join(" ")].filter(Boolean).join("\n");
+  box.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.copy;
+      if (k === "title") copyText(item.title, "标题");
+      else if (k === "body") copyText(item.body, "正文");
+      else copyText(full, `${item.channel_name}整条文案`);
+    });
   });
 }
 
-function downloadFile(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
+/* ---------- Export ---------- */
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = name;
   a.click();
   URL.revokeObjectURL(url);
 }
 
-function exportComicJson() {
+function exportComic() {
   if (!state.comicResult) return;
-  downloadFile(
-    `phase2-storyboard-${Date.now()}.json`,
-    JSON.stringify(state.comicResult, null, 2),
-    "application/json"
-  );
-  showToast("已导出 Phase 2 分镜 JSON");
+  download(`phase2-storyboard-${Date.now()}.json`, JSON.stringify(state.comicResult, null, 2), "application/json");
+  showToast("已导出 Phase 2 JSON");
 }
 
-function exportCopyMarkdown() {
-  if (!state.copyResult) return;
+function exportCopy() {
   const r = state.copyResult;
-  const lines = [
-    `# CRM 阶段文案导出（${r.stage_label}）`,
-    "",
-    `- 模式：${r.mode}`,
-    `- 模型：${r.model_used}`,
-    `- 策略依据：${r.strategy_rationale}`,
-    "",
-  ];
-  r.channel_copies.forEach((ch) => {
-    lines.push(`## ${ch.channel_name}`);
-    lines.push(`**标题**：${ch.title}`);
-    lines.push("");
-    lines.push(ch.body);
-    lines.push("");
-    lines.push(`**CTA**：${ch.cta}`);
-    if (ch.hashtags?.length) lines.push(`**标签**：${ch.hashtags.join(" ")}`);
+  if (!r) return;
+  const lines = [`# CRM 文案 · ${r.stage_label}`, "", `- 模式：${r.mode}`, `- 模型：${r.model_used}`, `- 策略：${r.strategy_rationale}`, ""];
+  r.channel_copies.forEach((c) => {
+    lines.push(`## ${c.channel_name}`, `**标题**：${c.title}`, "", c.body, "", `**CTA**：${c.cta}`);
+    if (c.hashtags?.length) lines.push(`**标签**：${c.hashtags.join(" ")}`);
     lines.push("");
   });
-  downloadFile(`crm-copy-${r.crm_stage}-${Date.now()}.md`, lines.join("\n"), "text/markdown");
-  showToast("已导出文案 Markdown");
+  download(`crm-copy-${r.crm_stage}-${Date.now()}.md`, lines.join("\n"), "text/markdown");
+  showToast("已导出 Markdown");
 }
 
-function openConfigModal() {
-  const modal = document.getElementById("config-modal");
-  document.getElementById("cfg-base-url").value =
-    state.llmOverride?.base_url || state.health?.default_base_url || "";
-  document.getElementById("cfg-model").value =
-    state.llmOverride?.model || state.health?.default_model || "";
-  document.getElementById("cfg-api-key").value = state.llmOverride?.api_key || "";
-  document.getElementById("cfg-test-result").classList.add("hidden");
-  modal.classList.remove("hidden");
+/* ---------- Config modal ---------- */
+function openConfig() {
+  $("cfg-base-url").value = state.llmOverride?.base_url || state.health?.default_base_url || "";
+  $("cfg-model").value = state.llmOverride?.model || state.health?.default_model || "";
+  $("cfg-api-key").value = state.llmOverride?.api_key || "";
+  $("cfg-test-result").classList.add("hidden");
+  $("config-modal").classList.remove("hidden");
 }
 
-function closeConfigModal() {
-  document.getElementById("config-modal").classList.add("hidden");
+function closeConfig() {
+  $("config-modal").classList.add("hidden");
 }
 
-function readConfigModalValues() {
+function readConfig() {
   return {
-    base_url: document.getElementById("cfg-base-url").value.trim(),
-    model: document.getElementById("cfg-model").value.trim(),
-    api_key: document.getElementById("cfg-api-key").value.trim(),
+    base_url: $("cfg-base-url").value.trim(),
+    model: $("cfg-model").value.trim(),
+    api_key: $("cfg-api-key").value.trim(),
   };
 }
 
-async function testConfigConnection() {
-  const feedback = document.getElementById("cfg-test-result");
-  const cfg = readConfigModalValues();
-  feedback.className = "cfg-feedback";
-  feedback.textContent = "正在发起最小连通性测试...";
-  feedback.classList.remove("hidden");
-
+async function testConfig() {
+  const box = $("cfg-test-result");
+  const cfg = readConfig();
+  box.className = "cfg-result pending";
+  box.textContent = "正在测试连接…";
   try {
     const res = await apiPost("/api/config/test", {
-      llm_override: {
-        base_url: cfg.base_url || null,
-        model: cfg.model || null,
-        api_key: cfg.api_key || null,
-      },
+      llm_override: { base_url: cfg.base_url || null, model: cfg.model || null, api_key: cfg.api_key || null },
     });
-    feedback.className = "cfg-feedback ok";
-    feedback.textContent = `连接成功！模型 ${res.model} 返回：${res.reply}`;
+    box.className = "cfg-result ok";
+    box.textContent = `连接成功，${res.model} 返回：${res.reply}`;
   } catch (err) {
-    feedback.className = "cfg-feedback err";
-    feedback.textContent = `连接失败：${err.message}`;
+    box.className = "cfg-result err";
+    box.textContent = `连接失败：${err.message}`;
   }
 }
 
-function escapeHtml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-async function initApp() {
+/* ---------- Init ---------- */
+async function init() {
   try {
-    const [healthRes, metaRes] = await Promise.all([fetch("/api/health"), fetch("/api/metadata")]);
-    state.health = await healthRes.json();
-    state.metadata = await metaRes.json();
-  } catch (err) {
-    showError("初始化失败", "无法加载后端元数据，请确认 FastAPI 服务正在运行。");
+    const [h, m] = await Promise.all([fetch("/api/health"), fetch("/api/metadata")]);
+    state.health = await h.json();
+    state.metadata = await m.json();
+  } catch {
+    showError("初始化失败", "无法连接后端服务，请确认 FastAPI 已启动。");
     return;
   }
 
-  refreshLLMStatusPill();
-  renderSampleButtons();
-  selectCRMStage("acquisition", true);
-  renderStyleChips();
+  refreshLLMStatus();
+  selectStage("acquisition");
+  renderStyleSeg();
+  renderPanelSeg();
+  const first = state.metadata?.sample_novels?.[0];
+  if (first) fillSample(first);
+  else renderSampleTabs();
+  refreshStepper();
 
-  if (state.metadata?.sample_novels?.length) {
-    fillSampleNovel(state.metadata.sample_novels[0]);
-  }
-
-  // Wire events
-  document.getElementById("novel-text").addEventListener("input", updateCharCounter);
-  document.getElementById("txt-upload").addEventListener("change", (e) => {
+  $("novel-text").addEventListener("input", () => {
+    updateCharCount();
+    if (state.activeSampleId) {
+      state.activeSampleId = null;
+      renderSampleTabs();
+    }
+  });
+  $("txt-upload").addEventListener("change", (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      document.getElementById("novel-text").value = String(reader.result || "");
-      if (!document.getElementById("novel-title").value.trim()) {
-        document.getElementById("novel-title").value = file.name.replace(/\.txt$/i, "");
-      }
-      updateCharCounter();
-      showToast(`已导入文件 ${file.name}`);
+      $("novel-text").value = String(reader.result || "");
+      $("novel-title").value = file.name.replace(/\.txt$/i, "");
+      state.activeSampleId = null;
+      renderSampleTabs();
+      updateCharCount();
+      showToast(`已导入 ${file.name}`);
     };
     reader.readAsText(file, "utf-8");
+    e.target.value = "";
   });
 
-  document.getElementById("btn-analyze-live").addEventListener("click", () => runStage1(false));
-  document.getElementById("btn-analyze-demo").addEventListener("click", () => runStage1(true));
-  document.getElementById("btn-run-both").addEventListener("click", () => runStage2Tracks(true, true));
-  document.getElementById("btn-run-comic-only").addEventListener("click", () => runStage2Tracks(true, false));
-  document.getElementById("btn-run-copy-only").addEventListener("click", () => runStage2Tracks(false, true));
-  document.getElementById("btn-regen-comic").addEventListener("click", () => runStage2Tracks(true, false));
-  document.getElementById("btn-regen-copy").addEventListener("click", () =>
-    runStage2Tracks(false, true, state.copyResult?.crm_stage || state.crmStage)
-  );
-  document.getElementById("btn-switch-stage-regen").addEventListener("click", () => {
-    selectCRMStage(state.copyPreviewStage, true);
-    runStage2Tracks(false, true, state.copyPreviewStage);
+  document.querySelectorAll(".step").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.view)));
+  document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.goto)));
+  document.querySelectorAll(".out-tab").forEach((b) => b.addEventListener("click", () => setPane(b.dataset.pane)));
+
+  $("btn-analyze-live").addEventListener("click", () => runAnalyze(false));
+  $("btn-analyze-demo").addEventListener("click", () => runAnalyze(true));
+  $("btn-run-both").addEventListener("click", () => runTracks(true, true));
+  $("btn-run-comic-only").addEventListener("click", () => runTracks(true, false));
+  $("btn-run-copy-only").addEventListener("click", () => runTracks(false, true));
+  $("btn-regen-comic").addEventListener("click", () => {
+    if (!state.comicBusy) runComic();
   });
+  $("btn-regen-copy").addEventListener("click", () => {
+    if (!state.copyBusy) runCopy(state.copyResult?.crm_stage || state.crmStage);
+  });
+  $("btn-export-comic").addEventListener("click", exportComic);
+  $("btn-export-copy").addEventListener("click", exportCopy);
 
-  document.getElementById("btn-export-comic").addEventListener("click", exportComicJson);
-  document.getElementById("btn-export-copy").addEventListener("click", exportCopyMarkdown);
-
-  document.getElementById("open-config-btn").addEventListener("click", openConfigModal);
-  document.getElementById("close-config-btn").addEventListener("click", closeConfigModal);
-  document.getElementById("error-open-config").addEventListener("click", openConfigModal);
-  document.getElementById("error-use-demo").addEventListener("click", () => {
+  $("open-config-btn").addEventListener("click", openConfig);
+  $("close-config-btn").addEventListener("click", closeConfig);
+  $("config-modal").addEventListener("click", (e) => {
+    if (e.target.id === "config-modal") closeConfig();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeConfig();
+  });
+  $("error-open-config").addEventListener("click", openConfig);
+  $("error-use-demo").addEventListener("click", () => {
     hideError();
-    runStage1(true);
+    goTo("source");
+    runAnalyze(true);
   });
-  document.getElementById("error-close").addEventListener("click", hideError);
-
-  document.querySelectorAll(".preset-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.getElementById("cfg-base-url").value = btn.dataset.url;
-      document.getElementById("cfg-model").value = btn.dataset.model;
-    });
+  $("error-close").addEventListener("click", hideError);
+  document.querySelectorAll(".preset").forEach((b) =>
+    b.addEventListener("click", () => {
+      $("cfg-base-url").value = b.dataset.url;
+      $("cfg-model").value = b.dataset.model;
+    })
+  );
+  $("btn-test-cfg").addEventListener("click", testConfig);
+  $("btn-save-cfg").addEventListener("click", () => {
+    saveStoredConfig(readConfig());
+    refreshLLMStatus();
+    closeConfig();
+    showToast("已保存到当前标签页");
   });
-
-  document.getElementById("btn-test-cfg").addEventListener("click", testConfigConnection);
-  document.getElementById("btn-save-cfg").addEventListener("click", () => {
-    saveStoredConfig(readConfigModalValues());
-    refreshLLMStatusPill();
-    closeConfigModal();
-    showToast("模型配置已保存到当前浏览器会话");
-  });
-  document.getElementById("btn-clear-cfg").addEventListener("click", () => {
+  $("btn-clear-cfg").addEventListener("click", () => {
     saveStoredConfig({ base_url: "", model: "", api_key: "" });
-    refreshLLMStatusPill();
-    closeConfigModal();
-    showToast("已清空会话配置，回退使用服务端 .env");
+    refreshLLMStatus();
+    closeConfig();
+    showToast("已清空，改用服务端 .env");
   });
 }
 
-document.addEventListener("DOMContentLoaded", initApp);
+document.addEventListener("DOMContentLoaded", init);
