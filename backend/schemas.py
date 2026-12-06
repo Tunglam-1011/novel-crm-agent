@@ -1,0 +1,257 @@
+"""Pydantic schemas for Stage 1 analysis and Stage 2 dual-track generation."""
+
+from __future__ import annotations
+
+from typing import Dict, List, Literal, Optional
+from pydantic import BaseModel, Field
+
+from backend.crm_rules import CRMStage
+
+
+class LLMOverride(BaseModel):
+    """Optional per-request LLM endpoint override (never persisted on server)."""
+
+    base_url: Optional[str] = None
+    api_key: Optional[str] = None
+    model: Optional[str] = None
+
+
+class NovelInputRequest(BaseModel):
+    """Input payload for Stage 1 novel understanding and hook planning."""
+
+    novel_text: str = Field(..., min_length=50, max_length=30000)
+    novel_title: Optional[str] = Field(default=None, max_length=120)
+    genre: str = Field(default="古言 · 重生复仇", max_length=60)
+    target_audience: str = Field(default="18-30 女性", max_length=60)
+    crm_stage: CRMStage = Field(default="acquisition")
+    visual_style: str = Field(default="Q版古风漫画", max_length=60)
+    panel_count: int = Field(default=4, ge=3, le=6)
+    content_format: str = Field(default="30 秒短视频", max_length=60)
+    llm_override: Optional[LLMOverride] = None
+
+
+class CharacterProfile(BaseModel):
+    """Structured character extracted from the novel excerpt."""
+
+    name: str
+    role: str = Field(..., description="主角 / 反派 / 关键配角")
+    traits: str
+    relationship: str
+
+
+class ClimaxCandidate(BaseModel):
+    """Ranked plot climax or hook candidate extracted from source text."""
+
+    id: str
+    title: str
+    category: str = Field(..., description="信息差 / 打脸爽点 / 情绪峰值 / 悬念反转")
+    score: int = Field(..., ge=1, le=100)
+    source_quote: str
+    reason: str
+    recommended_for_stage: bool = True
+
+
+class HookPlan(BaseModel):
+    """Three-beat CRM-tailored hook plan for operator selection and editing."""
+
+    id: str
+    name: str
+    angle: str
+    opening_hook: str
+    escalation: str
+    cliffhanger: str
+    why_fit_crm: str
+    selected_climax_ids: List[str] = Field(default_factory=list)
+
+
+class AnalyzeResponse(BaseModel):
+    """Output of Stage 1: human-in-the-loop confirmation gate payload."""
+
+    mode: Literal["live", "mock_preview"] = "live"
+    model_used: str
+    crm_stage: CRMStage
+    inferred_title: str
+    chapter_summary: str
+    core_conflict: str
+    characters: List[CharacterProfile] = Field(..., min_length=1)
+    climaxes: List[ClimaxCandidate] = Field(..., min_length=1)
+    hook_plans: List[HookPlan] = Field(..., min_length=1)
+
+
+class CharacterVisualLock(BaseModel):
+    """Locked character appearance spec shared across all comic panels and Phase 2."""
+
+    character_name: str
+    role: str
+    appearance: str
+    outfit: str
+    hairstyle_accessories: str
+    color_palette: str
+    fixed_prompt_anchor: str
+
+
+class Phase2ImageSlot(BaseModel):
+    """Interface contract reserved for Phase 2 image generation and stitching."""
+
+    status: Literal["ready_for_phase2"] = "ready_for_phase2"
+    reference_panel_index: Optional[int] = None
+    image_url: Optional[str] = None
+    overlay_text: str
+
+
+class StoryboardPanel(BaseModel):
+    """Single comic panel specification and Phase 2 generation prompt."""
+
+    panel_index: int = Field(..., ge=1)
+    title: str
+    hook_role: str
+    shot_type: str
+    emotion: str
+    action_description: str
+    dialogue_caption: str
+    image_prompt: str
+    negative_prompt: str
+    phase2_spec: Phase2ImageSlot
+
+
+class GenerateComicRequest(BaseModel):
+    """Input payload for Track A comic storyboard generation (or single-panel rewrite)."""
+
+    novel_text: str = Field(..., min_length=50, max_length=30000)
+    novel_title: str = Field(..., min_length=1, max_length=120)
+    genre: str
+    target_audience: str
+    crm_stage: CRMStage
+    visual_style: str
+    panel_count: int = Field(default=4, ge=3, le=6)
+    content_format: str
+    characters: List[CharacterProfile]
+    selected_hook: HookPlan
+    selected_climaxes: List[ClimaxCandidate]
+    single_panel_index: Optional[int] = Field(default=None, ge=1, le=6)
+    existing_character_lock: Optional[List[CharacterVisualLock]] = None
+    existing_panels: Optional[List[StoryboardPanel]] = None
+    llm_override: Optional[LLMOverride] = None
+
+
+class GenerateComicResponse(BaseModel):
+    """Output of Track A: character visual locks, storyboard panels, and Phase 2 contract."""
+
+    mode: Literal["live", "mock_preview"] = "live"
+    model_used: str
+    comic_title: str
+    story_arc_summary: str
+    consistency_strategy: str
+    character_lock: List[CharacterVisualLock] = Field(..., min_length=1)
+    panels: List[StoryboardPanel] = Field(..., min_length=1)
+
+
+class ComplianceReport(BaseModel):
+    """Deterministic post-generation validation report for a channel copy item."""
+
+    passed: bool
+    char_counts: Dict[str, int] = Field(default_factory=dict)
+    warnings: List[str] = Field(default_factory=list)
+
+
+class ChannelCopyItem(BaseModel):
+    """Structured copy output for one CRM distribution channel."""
+
+    channel_id: str
+    channel_name: str
+    title: str
+    body: str
+    hashtags: List[str] = Field(default_factory=list)
+    cta: str
+    extra_fields: Dict[str, str] = Field(default_factory=dict)
+    compliance: Optional[ComplianceReport] = None
+
+
+class GenerateCopyRequest(BaseModel):
+    """Input payload for Track B CRM multi-channel copy generation."""
+
+    novel_text: str = Field(..., min_length=50, max_length=30000)
+    novel_title: str = Field(..., min_length=1, max_length=120)
+    genre: str
+    target_audience: str
+    crm_stage: CRMStage
+    channels: List[str] = Field(default_factory=list)
+    content_format: str
+    core_conflict: str
+    selected_hook: HookPlan
+    selected_climaxes: List[ClimaxCandidate]
+    llm_override: Optional[LLMOverride] = None
+
+
+class GenerateCopyResponse(BaseModel):
+    """Output of Track B: stage-aligned copy across selected CRM channels."""
+
+    mode: Literal["live", "mock_preview"] = "live"
+    model_used: str
+    crm_stage: CRMStage
+    stage_label: str
+    strategy_rationale: str
+    cta_framework: List[str] = Field(default_factory=list)
+    channel_copies: List[ChannelCopyItem] = Field(..., min_length=1)
+
+
+class ConfigTestRequest(BaseModel):
+    """Connectivity check request for an OpenAI-compatible model endpoint."""
+
+    llm_override: Optional[LLMOverride] = None
+
+
+class AnalyzeLLMOutput(BaseModel):
+    """Structured JSON contract expected from the LLM in Stage 1."""
+
+    inferred_title: str
+    chapter_summary: str
+    core_conflict: str
+    characters: List[CharacterProfile] = Field(..., min_length=1)
+    climaxes: List[ClimaxCandidate] = Field(..., min_length=1)
+    hook_plans: List[HookPlan] = Field(..., min_length=1)
+
+
+class PanelLLMOutput(BaseModel):
+    """Structured JSON contract expected from the LLM per storyboard panel."""
+
+    panel_index: int = Field(..., ge=1)
+    title: str
+    hook_role: str
+    shot_type: str
+    emotion: str
+    action_description: str
+    dialogue_caption: str
+    image_prompt: str
+    negative_prompt: str = "text, watermark, speech bubble, logo, signature, blurry, extra limbs, deformed hands"
+
+
+class ComicLLMOutput(BaseModel):
+    """Structured JSON contract expected from the LLM in Track A."""
+
+    comic_title: str
+    story_arc_summary: str
+    consistency_strategy: str
+    character_lock: List[CharacterVisualLock] = Field(..., min_length=1)
+    panels: List[PanelLLMOutput] = Field(..., min_length=1)
+
+
+class ChannelCopyLLMOutput(BaseModel):
+    """Structured JSON contract expected from the LLM per CRM channel."""
+
+    channel_id: str
+    channel_name: Optional[str] = None
+    title: str
+    body: str
+    hashtags: List[str] = Field(default_factory=list)
+    cta: str
+    extra_fields: Dict[str, str] = Field(default_factory=dict)
+
+
+class CopyLLMOutput(BaseModel):
+    """Structured JSON contract expected from the LLM in Track B."""
+
+    strategy_rationale: str
+    cta_framework: List[str] = Field(default_factory=list)
+    channel_copies: List[ChannelCopyLLMOutput] = Field(..., min_length=1)
+

@@ -1,0 +1,98 @@
+"""Unit tests for JSON extraction, structured validation, fallback, and repair retries."""
+
+import asyncio
+from types import SimpleNamespace
+import httpx
+from openai import BadRequestError
+import pytest
+
+from backend.config import LLMSettings
+from backend.llm_client import MissingAPIKeyError, extract_json_text, generate_structured
+from backend.schemas import PanelLLMOutput
+
+
+class _FakeCompletions:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self.calls = []
+
+    async def create(self, **kwargs):
+        self.calls.append(kwargs)
+        next_item = self._responses.pop(0)
+        if isinstance(next_item, Exception):
+            raise next_item
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=next_item))]
+        )
+
+
+def _fake_factory(completions):
+    def _build(_settings):
+        return SimpleNamespace(chat=SimpleNamespace(completions=completions))
+
+    return _build
+
+
+def test_extract_json_strips_think_and_markdown_fences():
+    raw = (
+        "<think>先分析一下 JSON 结构 {ignore: this}</think>\n"
+        "```json\n"
+        '{"panel_index": 1, "title": "测试{标题}", "hook_role": "开场", '
+        '"shot_type": "中景", "emotion": "冷冽", "action_description": "推门而入", '
+        '"dialogue_caption": "他说：\\"来了\\"", "image_prompt": "q版, 无文字"}\n'
+        "```\n说明文字。"
+    )
+    extracted = extract_json_text(raw)
+    assert extracted.startswith("{")
+    assert extracted.endswith("}")
+    assert '"panel_index": 1' in extracted
+
+
+def test_generate_structured_missing_key_raises():
+    settings = LLMSettings(
+        base_url="https://api.deepseek.com/v1",
+        api_key="your_api_key_here",
+        model="deepseek-chat",
+        temperature=0.6,
+        timeout_seconds=30.0,
+    )
+    with pytest.raises(MissingAPIKeyError):
+        asyncio.run(generate_structured("sys", "usr", PanelLLMOutput, settings))
+
+
+def test_generate_structured_fallback_and_repair_retry():
+    settings = LLMSettings(
+        base_url="https://api.deepseek.com/v1",
+        api_key="sk-test-123",
+        model="deepseek-chat",
+        temperature=0.6,
+        timeout_seconds=30.0,
+    )
+    req = httpx.Request("POST", "https://api.deepseek.com/v1/chat/completions")
+    resp = httpx.Response(400, request=req)
+    bad_req_err = BadRequestError("response_format json_object is unsupported", response=resp, body=None)
+
+    invalid_json_first = '{"panel_index": 1, "title": "缺字段"}'
+    valid_json_second = (
+        '{"panel_index": 1, "title": "红烛惊醒", "hook_role": "开场信息差", '
+        '"shot_type": "中景", "emotion": "冷冽", "action_description": "睁眼看穿茶汤", '
+        '"dialogue_caption": "这一世我绝不喝这杯茶", "image_prompt": "chibi ancient, no text"}'
+    )
+    completions = _FakeCompletions([bad_req_err, invalid_json_first, valid_json_second])
+
+    result = asyncio.run(
+        generate_structured(
+            "sys",
+            "usr",
+            PanelLLMOutput,
+            settings,
+            client_factory=_fake_factory(completions),
+        )
+    )
+
+    assert result.panel_index == 1
+    assert result.title == "红烛惊醒"
+    # Call 1 failed on response_format, Call 2 fell back without response_format, Call 3 repaired JSON
+    assert len(completions.calls) == 3
+    assert "response_format" in completions.calls[0]
+    assert "response_format" not in completions.calls[1]

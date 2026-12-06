@@ -1,0 +1,198 @@
+"""OpenAI-compatible async LLM client with JSON extraction, Pydantic validation, and repair retry."""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Callable, Optional, Type, TypeVar
+
+from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI, BadRequestError
+from pydantic import BaseModel, ValidationError
+
+from backend.config import LLMSettings
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class LLMClientError(Exception):
+    """Domain exception mapped to clean HTTP error responses."""
+
+    def __init__(self, message: str, status_code: int = 502) -> None:
+        super().__init__(message)
+        self.message = message
+        self.status_code = status_code
+
+
+class MissingAPIKeyError(LLMClientError):
+    """Raised when live model invocation is requested without a configured API key."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "未检测到有效的大模型 API Key。请在项目根目录配置 .env，或点击右上角“模型配置”填入兼容 OpenAI 协议的 Key，也可先点击“载入离线演示流程”体验界面。",
+            status_code=400,
+        )
+
+
+def extract_json_text(raw_text: str) -> str:
+    """Strip reasoning tags/markdown fences and extract the primary JSON object."""
+    cleaned = re.sub(r"<think>.*?</think>", "", raw_text or "", flags=re.DOTALL).strip()
+
+    fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", cleaned, flags=re.DOTALL | re.IGNORECASE)
+    if fence_match:
+        return fence_match.group(1).strip()
+
+    start = cleaned.find("{")
+    if start == -1:
+        raise ValueError("模型返回内容中未找到 JSON 对象。")
+
+    depth = 0
+    in_string = False
+    escaped = False
+    for idx in range(start, len(cleaned)):
+        ch = cleaned[idx]
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and in_string:
+            escaped = True
+            continue
+        if ch == '"':
+            in_string = not in_string
+            continue
+        if not in_string:
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+                if depth == 0:
+                    return cleaned[start : idx + 1]
+
+    end = cleaned.rfind("}")
+    if end > start:
+        return cleaned[start : end + 1]
+    raise ValueError("模型返回的 JSON 大括号未闭合。")
+
+
+def parse_and_validate(raw_text: str, response_model: Type[T]) -> T:
+    """Extract JSON from raw LLM output and validate it against a Pydantic model."""
+    json_str = extract_json_text(raw_text)
+    payload = json.loads(json_str)
+    return response_model.model_validate(payload)
+
+
+ClientFactory = Callable[[LLMSettings], Any]
+
+
+def _default_client_factory(settings: LLMSettings) -> AsyncOpenAI:
+    return AsyncOpenAI(
+        api_key=settings.api_key,
+        base_url=settings.base_url,
+        timeout=settings.timeout_seconds,
+        max_retries=1,
+    )
+
+
+async def _request_completion(
+    client: Any,
+    settings: LLMSettings,
+    messages: list[dict[str, str]],
+    temperature: float,
+) -> str:
+    """Execute chat completion with automatic fallback if json_object response_format is unsupported."""
+    kwargs: dict[str, Any] = {
+        "model": settings.model,
+        "messages": messages,
+        "temperature": temperature,
+        "response_format": {"type": "json_object"},
+    }
+    try:
+        response = await client.chat.completions.create(**kwargs)
+    except BadRequestError as exc:
+        err_lower = str(exc).lower()
+        if "response_format" in err_lower or "json_object" in err_lower or "unsupported" in err_lower:
+            kwargs.pop("response_format", None)
+            response = await client.chat.completions.create(**kwargs)
+        else:
+            raise LLMClientError(f"模型请求参数被拒绝：{exc}", status_code=400) from exc
+    except APITimeoutError as exc:
+        raise LLMClientError("模型响应超时，请稍后重试或调大超时配置。", status_code=504) from exc
+    except APIConnectionError as exc:
+        raise LLMClientError(f"无法连接到模型服务（{settings.base_url}），请检查网络或代理设置。", status_code=502) from exc
+    except APIStatusError as exc:
+        raise LLMClientError(f"模型服务返回错误（HTTP {exc.status_code}）：{exc.message}", status_code=502) from exc
+
+    if not response.choices:
+        raise LLMClientError("模型未返回任何候选内容。", status_code=502)
+    content = response.choices[0].message.content
+    if not content:
+        raise LLMClientError("模型返回内容为空。", status_code=502)
+    return content
+
+
+async def generate_structured(
+    system_prompt: str,
+    user_prompt: str,
+    response_model: Type[T],
+    settings: LLMSettings,
+    temperature: Optional[float] = None,
+    client_factory: ClientFactory = _default_client_factory,
+) -> T:
+    """Call OpenAI-compatible model and validate structured JSON output with 1 auto-repair retry."""
+    if not settings.is_configured:
+        raise MissingAPIKeyError()
+
+    client = client_factory(settings)
+    chosen_temp = settings.temperature if temperature is None else temperature
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+
+    raw_output = await _request_completion(client, settings, messages, chosen_temp)
+    try:
+        return parse_and_validate(raw_output, response_model)
+    except (ValueError, json.JSONDecodeError, ValidationError) as first_err:
+        repair_prompt = (
+            "你上一次返回的 JSON 无法通过结构校验，错误如下：\n"
+            f"{first_err}\n\n"
+            "请严格修复上述字段类型或缺失键，仅输出一个合法的纯 JSON 对象，不要包含 markdown 代码块或任何解释。"
+        )
+        repair_messages = [
+            *messages,
+            {"role": "assistant", "content": raw_output},
+            {"role": "user", "content": repair_prompt},
+        ]
+        repaired_output = await _request_completion(client, settings, repair_messages, 0.2)
+        try:
+            return parse_and_validate(repaired_output, response_model)
+        except (ValueError, json.JSONDecodeError, ValidationError) as second_err:
+            raise LLMClientError(
+                f"模型连续两次未返回符合要求的 JSON 结构：{second_err}",
+                status_code=502,
+            ) from second_err
+
+
+async def test_connection(
+    settings: LLMSettings,
+    client_factory: ClientFactory = _default_client_factory,
+) -> str:
+    """Perform a minimal connectivity verification call against the configured provider."""
+    if not settings.is_configured:
+        raise MissingAPIKeyError()
+
+    client = client_factory(settings)
+    try:
+        response = await client.chat.completions.create(
+            model=settings.model,
+            messages=[{"role": "user", "content": "请只回复 OK"}],
+            max_tokens=16,
+            temperature=0,
+        )
+        text = (response.choices[0].message.content or "").strip() if response.choices else ""
+        return text or "OK"
+    except APITimeoutError as exc:
+        raise LLMClientError("连接测试超时，请检查 API 地址或网络。", status_code=504) from exc
+    except APIConnectionError as exc:
+        raise LLMClientError(f"无法连接 {settings.base_url}，请检查 URL 或本地代理。", status_code=502) from exc
+    except APIStatusError as exc:
+        raise LLMClientError(f"模型接口校验失败（HTTP {exc.status_code}）：{exc.message}", status_code=400) from exc

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小说 CRM 内容营销 Agent · Phase 1</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge" aria-hidden="true">番</div>
+      <div class="brand-title-wrap">
+        <span class="brand-title">小说 CRM 内容营销 Agent</span>
+        <span class="brand-sub">Phase 1 · 实时可运行版</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button type="button" id="open-config-btn" class="pill-btn">
+        <span id="llm-dot" class="status-dot warn"></span>
+        <span id="llm-status-text">检查模型配置中</span>
+      </button>
+      <div id="mode-badge" class="status-pill neutral hidden">离线演示预览</div>
+      <div id="workflow-status-pill" class="status-pill">
+        <span class="status-dot idle"></span>
+        <span id="workflow-status-text">待输入分析</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout-shell">
+    <aside class="sidebar">
+      <section class="sidebar-section">
+        <div class="section-eyebrow">输入 / INPUT</div>
+
+        <div class="field-group">
+          <div class="field-header">
+            <label for="novel-text">小说样章（粘贴 / 上传 / 演示填充）</label>
+            <span id="text-char-count" class="mono-meta">0 字</span>
+          </div>
+          <div class="sample-bar">
+            <div id="sample-buttons" class="chip-row"></div>
+            <label class="upload-chip" for="txt-upload">
+              上传 .txt
+              <input type="file" id="txt-upload" accept=".txt,text/plain" hidden />
+            </label>
+          </div>
+          <input
+            type="text"
+            id="novel-title"
+            class="text-input"
+            placeholder="书名（选填，留空则由模型自动拟定）"
+          />
+          <textarea
+            id="novel-text"
+            class="textarea-input"
+            rows="7"
+            placeholder="粘贴小说片段或免费试读章节（建议 200-3000 字）..."
+          ></textarea>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="field-group">
+            <label for="genre-select">小说题材</label>
+            <select id="genre-select" class="select-input">
+              <option value="古言 · 重生复仇">古言 · 重生复仇</option>
+              <option value="都市 · 逆袭打脸">都市 · 逆袭打脸</option>
+              <option value="悬疑 · 反转">悬疑 · 反转</option>
+              <option value="玄幻 · 升级流">玄幻 · 升级流</option>
+              <option value="现言 · 甜宠拉扯">现言 · 甜宠拉扯</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="audience-select">目标客群</label>
+            <select id="audience-select" class="select-input">
+              <option value="18-30 女性">18-30 女性</option>
+              <option value="25-40 女性">25-40 女性</option>
+              <option value="18-30 男性">18-30 男性</option>
+              <option value="25-40 男性">25-40 男性</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>CRM 触达阶段（决定钩子选点与文案渠道）</label>
+          <div id="crm-stage-cards" class="stage-selector"></div>
+        </div>
+
+        <div class="field-group">
+          <label>投放渠道（随阶段自动映射，可微调）</label>
+          <div id="channel-chips" class="chip-row"></div>
+        </div>
+
+        <div class="field-group">
+          <label>漫画风格（Phase 1 生成脚本与锁定描述）</label>
+          <div id="style-chips" class="chip-row"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="field-group">
+            <label for="panel-count-select">分镜格数</label>
+            <select id="panel-count-select" class="select-input">
+              <option value="3">3 格（极速）</option>
+              <option value="4" selected>4 格（推荐）</option>
+              <option value="5">5 格（细腻）</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="format-select">内容形态</label>
+            <select id="format-select" class="select-input">
+              <option value="30 秒短视频" selected>30 秒短视频</option>
+              <option value="60 秒口播">60 秒口播</option>
+              <option value="纯图文">纯图文</option>
+              <option value="站内互动卡片">站内互动卡片</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="btn-analyze-live" class="primary-btn">
+          第一步：解析小说并策划爽点钩子
+        </button>
+        <button type="button" id="btn-analyze-demo" class="secondary-btn">
+          载入离线演示流程（免 API Key）
+        </button>
+        <p class="sidebar-hint">
+          提示：第一步先提取爽点与钩子方案供人工挑选，确认后再并行生成漫画脚本与 CRM 文案。
+        </p>
+      </section>
+
+      <section class="sidebar-section workflow-box">
+        <div class="section-eyebrow">工作流节点 / WORKFLOW</div>
+        <ol id="workflow-nodes" class="workflow-list">
+          <li data-node="1" class="wf-node active"><span class="wf-idx">1</span>输入小说与 CRM 阶段</li>
+          <li data-node="2" class="wf-node"><span class="wf-idx">2</span>文本理解（人物/关系/冲突）</li>
+          <li data-node="3" class="wf-node"><span class="wf-idx">3</span>爽点识别与打分排序</li>
+          <li data-node="4" class="wf-node"><span class="wf-idx">4</span>人工确认与钩子微调</li>
+          <li data-node="5" class="wf-node"><span class="wf-idx">5</span>漫画轨：角色锁定与分镜脚本</li>
+          <li data-node="6" class="wf-node"><span class="wf-idx">6</span>文案轨：CRM 分层渠道适配</li>
+          <li data-node="7" class="wf-node"><span class="wf-idx">7</span>字数合规校验与结果导出</li>
+        </ol>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <section class="card pipeline-card">
+        <div class="card-header-row">
+          <h2 class="card-title">运行流水线</h2>
+          <div id="pipeline-meta" class="muted-meta">等待执行第一步解析</div>
+        </div>
+        <div id="pipeline-steps" class="pipeline-track">
+          <div class="p-step active" data-step="1">
+            <div class="p-circle">1</div>
+            <div class="p-label">文本理解</div>
+            <div class="p-sub">人物与核心冲突</div>
+          </div>
+          <div class="p-step" data-step="2">
+            <div class="p-circle">2</div>
+            <div class="p-label">爽点排序</div>
+            <div class="p-sub">高能片段打分</div>
+          </div>
+          <div class="p-step" data-step="3">
+            <div class="p-circle">3</div>
+            <div class="p-label">人工确认</div>
+            <div class="p-sub">选点与钩子微调</div>
+          </div>
+          <div class="p-step" data-step="4">
+            <div class="p-circle">4</div>
+            <div class="p-label">漫画分镜</div>
+            <div class="p-sub">Phase 2 就绪接口</div>
+          </div>
+          <div class="p-step" data-step="5">
+            <div class="p-circle">5</div>
+            <div class="p-label">CRM 文案</div>
+            <div class="p-sub">分阶段渠道适配</div>
+          </div>
+          <div class="p-step" data-step="6">
+            <div class="p-circle">6</div>
+            <div class="p-label">合规导出</div>
+            <div class="p-sub">字数与规范校验</div>
+          </div>
+        </div>
+      </section>
+
+      <div id="error-banner" class="alert-banner hidden">
+        <div class="alert-content">
+          <strong id="error-title">操作提示</strong>
+          <p id="error-message"></p>
+        </div>
+        <div class="alert-actions">
+          <button type="button" id="error-open-config" class="mini-btn">打开模型配置</button>
+          <button type="button" id="error-use-demo" class="mini-btn accent">改用离线演示预览</button>
+          <button type="button" id="error-close" class="mini-btn">关闭</button>
+        </div>
+      </div>
+
+      <section id="empty-state-card" class="card welcome-card">
+        <div class="welcome-eyebrow">两步确认 + 双轨并行架构</div>
+        <h3>先让 Agent 读懂小说并排出爽点，确认钩子后再同步产出漫画脚本与 CRM 文案</h3>
+        <p class="welcome-desc">
+          相比静态单页演示，当前版本已接通真实 OpenAI 兼容大模型，并将“漫画分镜”与“CRM 分层文案”拆分为两条独立轨道。
+          你可以在左侧点击样章快速填充，或直接粘贴任意小说片段开始运行；若暂未准备 API Key，也可点击“载入离线演示流程”完整体验交互链路。
+        </p>
+        <div class="welcome-grid">
+          <div class="welcome-item">
+            <div class="w-tag">Step 1 · 人工确认门</div>
+            <div class="w-title">爽点筛选与钩子改写</div>
+            <div class="w-text">先检视人物关系与爽点得分，选定并微调开场、升级与悬念断点，避免下游算力浪费。</div>
+          </div>
+          <div class="welcome-item">
+            <div class="w-tag">Track A · 漫画轨</div>
+            <div class="w-title">角色锁定 + Phase 2 接口</div>
+            <div class="w-text">输出固定外貌锚点与无文字约束生图 Prompt，支持单格脚本重写，直连 Phase 2 生图与拼版。</div>
+          </div>
+          <div class="welcome-item">
+            <div class="w-tag">Track B · 文案轨</div>
+            <div class="w-title">三阶段 CRM 渠道分化</div>
+            <div class="w-text">区分公域拉新、沉睡召回与追更转化，内置 App Push 字数红线与广告词校验。</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="stage1-card" class="card hidden">
+        <div class="card-header-row">
+          <div>
+            <span class="badge-tag">STEP 1 · 人工确认台</span>
+            <h2 id="stage1-title" class="card-title inline-title">小说理解与钩子策划</h2>
+          </div>
+          <span id="stage1-model-tag" class="mono-meta"></span>
+        </div>
+
+        <div class="summary-banner">
+          <div class="summary-block">
+            <div class="sub-label">片段梗概</div>
+            <p id="stage1-summary"></p>
+          </div>
+          <div class="summary-block">
+            <div class="sub-label">核心矛盾</div>
+            <p id="stage1-conflict" class="strong-ink"></p>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h3>人物关系图谱</h3>
+          </div>
+          <div id="characters-grid" class="characters-grid"></div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h3>候选爽点打分榜（勾选参与后续生成的爽点）</h3>
+            <span class="muted-meta">按传播力与当前 CRM 阶段契合度排序</span>
+          </div>
+          <div id="climaxes-list" class="climaxes-list"></div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h3>CRM 定制钩子方案（选择并支持直接微调文案）</h3>
+            <span id="hook-crm-badge" class="pill-tag"></span>
+          </div>
+          <div id="hook-plans-list" class="hook-plans-grid"></div>
+
+          <div class="hook-editor">
+            <div class="editor-title">当前确认的钩子脚本（可直接修改后再生成双轨产出）</div>
+            <div class="editor-grid">
+              <div class="field-group">
+                <label for="edit-opening-hook">开场钩子（第 1 格 / 前 3 秒）</label>
+                <input type="text" id="edit-opening-hook" class="text-input" />
+              </div>
+              <div class="field-group">
+                <label for="edit-escalation">中段升级（反杀 / 冲突推进）</label>
+                <input type="text" id="edit-escalation" class="text-input" />
+              </div>
+              <div class="field-group">
+                <label for="edit-cliffhanger">尾段断点（强悬念 / 留白位置）</label>
+                <input type="text" id="edit-cliffhanger" class="text-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="confirm-bar">
+          <button type="button" id="btn-run-both" class="primary-btn wide-btn">
+            确认方案，并行生成双轨产出（漫画分镜 + CRM 文案）
+          </button>
+          <div class="split-btn-group">
+            <button type="button" id="btn-run-comic-only" class="secondary-btn">仅生成漫画分镜轨</button>
+            <button type="button" id="btn-run-copy-only" class="secondary-btn">仅生成 CRM 文案轨</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="comic-card" class="card hidden">
+        <div class="card-header-row">
+          <div>
+            <span class="badge-tag">TRACK A · 漫画分镜轨</span>
+            <h2 id="comic-title" class="card-title inline-title">漫画分镜与 Phase 2 接口</h2>
+          </div>
+          <div class="action-row">
+            <button type="button" id="btn-regen-comic" class="mini-btn">重生成全部分镜</button>
+            <button type="button" id="btn-export-comic" class="mini-btn">导出 Phase 2 JSON</button>
+          </div>
+        </div>
+
+        <p id="comic-arc-summary" class="lead-desc"></p>
+
+        <div class="callout-dashed">
+          <strong>角色一致性与 Phase 2 生图策略：</strong>
+          <span id="comic-consistency-strategy"></span>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h3>角色外观锁定表（character_lock）</h3>
+            <span class="muted-meta">固化服饰、发饰与英文锚点词，跨格生图不走样</span>
+          </div>
+          <div id="character-lock-grid" class="lock-grid"></div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-section-header">
+            <h3>分镜脚本与 Phase 2 预留槽位</h3>
+            <span class="muted-meta">提示词含无文字约束，台词在 Phase 2 由程序精准叠放</span>
+          </div>
+          <div id="panels-grid" class="panels-grid"></div>
+        </div>
+      </section>
+
+      <section id="copy-card" class="card hidden">
+        <div class="card-header-row">
+          <div>
+            <span class="badge-tag">TRACK B · CRM 文案轨</span>
+            <h2 class="card-title inline-title">CRM 分层多渠道文案</h2>
+          </div>
+          <div class="action-row">
+            <button type="button" id="btn-regen-copy" class="mini-btn">重生成当前阶段文案</button>
+            <button type="button" id="btn-export-copy" class="mini-btn">导出文案 Markdown</button>
+          </div>
+        </div>
+
+        <div class="stage-switch-bar">
+          <div class="switch-label">快速切换 CRM 阶段对比产出（无需重跑第一步）：</div>
+          <div id="copy-stage-switcher" class="chip-row"></div>
+          <button type="button" id="btn-switch-stage-regen" class="mini-btn accent">按所选阶段重生成文案</button>
+        </div>
+
+        <div class="callout-soft">
+          <div>
+            <div class="sub-label">当前阶段策略依据</div>
+            <p id="copy-strategy-rationale"></p>
+          </div>
+          <div class="cta-steps-wrap">
+            <div class="sub-label">CTA 分层结构</div>
+            <div id="copy-cta-framework" class="cta-flow"></div>
+          </div>
+        </div>
+
+        <div id="copy-channel-tabs" class="channel-tabs"></div>
+        <div id="copy-channel-panel" class="channel-panel"></div>
+      </section>
+
+      <section class="card architecture-card">
+        <div class="card-header-row">
+          <h2 class="card-title">Phase 1 系统边界与 Phase 2 衔接说明</h2>
+          <span class="muted-meta">模块化前后端分离</span>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-box">
+            <div class="arch-title">已落地能力（Phase 1）</div>
+            <p>支持真实 OpenAI 兼容模型调用与 Pydantic 结构化校验、CRM 三阶段人群策略映射、人工确认爽点与钩子、单格分镜重写、角色外观锚点锁定，以及字数与广告词合规检查。</p>
+          </div>
+          <div class="arch-box">
+            <div class="arch-title">预留扩展接口（Phase 2）</div>
+            <p>分镜 JSON 中每格已预留 <code>phase2_spec</code>（含 <code>reference_panel_index</code> 与 <code>overlay_text</code>），Phase 2 可直接读取第 1 格定妆参考图批量生图，并由后端叠字拼版输出长图。</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="config-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="config-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="config-modal-title">大模型 API 配置（OpenAI 兼容协议）</h3>
+        <button type="button" id="close-config-btn" class="mini-btn">关闭</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">
+          支持 DeepSeek、通义千问、火山方舟豆包、Kimi、Gemini 兼容接口或本地 Ollama。
+          此处填写的 Key 仅保存在当前浏览器会话（sessionStorage）并随请求转发，不会写入服务端磁盘。你也可以直接配置项目根目录的 <code>.env</code> 文件。
+        </p>
+
+        <div class="preset-row">
+          <span class="sub-label">常用预设：</span>
+          <button type="button" class="preset-btn" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+          <button type="button" class="preset-btn" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">通义千问</button>
+          <button type="button" class="preset-btn" data-url="https://ark.cn-beijing.volces.com/api/v3" data-model="doubao-1-5-pro-32k">豆包方舟</button>
+          <button type="button" class="preset-btn" data-url="https://api.moonshot.cn/v1" data-model="moonshot-v1-8k">Kimi</button>
+          <button type="button" class="preset-btn" data-url="http://127.0.0.1:11434/v1" data-model="qwen2.5:7b">本地 Ollama</button>
+        </div>
+
+        <div class="field-group">
+          <label for="cfg-base-url">Base URL</label>
+          <input type="text" id="cfg-base-url" class="text-input" placeholder="https://api.deepseek.com/v1" />
+        </div>
+        <div class="field-group">
+          <label for="cfg-model">Model 名称</label>
+          <input type="text" id="cfg-model" class="text-input" placeholder="deepseek-chat" />
+        </div>
+        <div class="field-group">
+          <label for="cfg-api-key">API Key（留空则回退读取服务端 .env）</label>
+          <input type="password" id="cfg-api-key" class="text-input" placeholder="sk-..." />
+        </div>
+
+        <div id="cfg-test-result" class="cfg-feedback hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-clear-cfg" class="mini-btn">清空会话配置</button>
+        <div class="action-row">
+          <button type="button" id="btn-test-cfg" class="secondary-btn compact">测试连接</button>
+          <button type="button" id="btn-save-cfg" class="primary-btn compact">保存并应用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

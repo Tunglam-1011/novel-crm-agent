@@ -1,0 +1,297 @@
+"""End-to-end FastAPI endpoint tests for offline preview and mocked live pipelines."""
+
+from fastapi.testclient import TestClient
+
+from backend.main import app
+from backend.sample_data import SAMPLE_NOVELS
+from backend.schemas import (
+    AnalyzeLLMOutput,
+    ChannelCopyLLMOutput,
+    CharacterProfile,
+    CharacterVisualLock,
+    ClimaxCandidate,
+    ComicLLMOutput,
+    CopyLLMOutput,
+    HookPlan,
+    PanelLLMOutput,
+)
+
+client = TestClient(app)
+
+
+def test_root_and_metadata_endpoints():
+    root_res = client.get("/")
+    assert root_res.status_code == 200
+    assert "小说 CRM 内容营销 Agent" in root_res.text
+
+    health_res = client.get("/api/health")
+    assert health_res.status_code == 200
+    health = health_res.json()
+    assert health["status"] == "ok"
+    assert "api_key" not in health
+
+    meta_res = client.get("/api/metadata")
+    assert meta_res.status_code == 200
+    meta = meta_res.json()
+    assert len(meta["crm_stages"]) == 3
+    assert len(meta["channels"]) == 7
+    assert len(meta["sample_novels"]) == 3
+
+
+def test_live_analyze_without_key_returns_400(monkeypatch):
+    monkeypatch.setenv("LLM_API_KEY", "")
+    monkeypatch.setenv("LLM_BASE_URL", "https://api.deepseek.com/v1")
+
+    res = client.post(
+        "/api/analyze",
+        json={
+            "novel_text": SAMPLE_NOVELS[0]["text"],
+            "crm_stage": "acquisition",
+        },
+    )
+    assert res.status_code == 400
+    assert "API Key" in res.json()["detail"]
+
+
+def test_demo_two_step_and_dual_track_all_crm_stages():
+    sample = SAMPLE_NOVELS[0]
+
+    # Step 1: Analyze
+    analyze_res = client.post(
+        "/api/demo/analyze",
+        json={
+            "novel_text": sample["text"],
+            "novel_title": sample["title"],
+            "genre": sample["genre"],
+            "target_audience": sample["target_audience"],
+            "crm_stage": "acquisition",
+            "panel_count": 4,
+        },
+    )
+    assert analyze_res.status_code == 200
+    analysis = analyze_res.json()
+    assert analysis["mode"] == "mock_preview"
+    assert len(analysis["climaxes"]) >= 3
+    assert len(analysis["hook_plans"]) >= 1
+
+    selected_hook = analysis["hook_plans"][0]
+    selected_climaxes = analysis["climaxes"][:2]
+
+    # Track A: Full Comic Storyboard + Single Panel Rewrite
+    comic_req = {
+        "novel_text": sample["text"],
+        "novel_title": analysis["inferred_title"],
+        "genre": sample["genre"],
+        "target_audience": sample["target_audience"],
+        "crm_stage": "acquisition",
+        "visual_style": "Q版古风漫画",
+        "panel_count": 4,
+        "content_format": "30 秒短视频",
+        "characters": analysis["characters"],
+        "selected_hook": selected_hook,
+        "selected_climaxes": selected_climaxes,
+    }
+    comic_res = client.post("/api/demo/comic", json=comic_req)
+    assert comic_res.status_code == 200
+    comic = comic_res.json()
+    assert len(comic["panels"]) == 4
+    assert comic["panels"][0]["phase2_spec"]["reference_panel_index"] is None
+    assert comic["panels"][1]["phase2_spec"]["reference_panel_index"] == 1
+    assert comic["panels"][3]["phase2_spec"]["status"] == "ready_for_phase2"
+
+    # Single-panel rewrite keeps others intact
+    rewrite_req = {
+        **comic_req,
+        "single_panel_index": 2,
+        "existing_character_lock": comic["character_lock"],
+        "existing_panels": comic["panels"],
+    }
+    rewrite_res = client.post("/api/demo/comic", json=rewrite_req)
+    assert rewrite_res.status_code == 200
+    rewritten = rewrite_res.json()
+    assert "已精修" in rewritten["panels"][1]["title"]
+    assert rewritten["panels"][0]["title"] == comic["panels"][0]["title"]
+
+    # Track B: Test all 3 CRM stages return distinct stage-specific channels & pass compliance
+    expected_channels = {
+        "acquisition": ["douyin", "xiaohongshu", "weibo"],
+        "recall": ["app_push", "sms_community"],
+        "conversion": ["in_app_modal", "chapter_end_guide"],
+    }
+    for sample_item in SAMPLE_NOVELS:
+        s_analyze = client.post(
+            "/api/demo/analyze",
+            json={
+                "novel_text": sample_item["text"],
+                "novel_title": sample_item["title"],
+                "genre": sample_item["genre"],
+                "target_audience": sample_item["target_audience"],
+                "crm_stage": "acquisition",
+                "panel_count": 4,
+            },
+        )
+        assert s_analyze.status_code == 200
+        s_data = s_analyze.json()
+        for stage, expected in expected_channels.items():
+            copy_res = client.post(
+                "/api/demo/copy",
+                json={
+                    "novel_text": sample_item["text"],
+                    "novel_title": s_data["inferred_title"],
+                    "genre": sample_item["genre"],
+                    "target_audience": sample_item["target_audience"],
+                    "crm_stage": stage,
+                    "channels": [],
+                    "content_format": sample_item["content_format"],
+                    "core_conflict": s_data["core_conflict"],
+                    "selected_hook": s_data["hook_plans"][0],
+                    "selected_climaxes": s_data["climaxes"][:2],
+                },
+            )
+            assert copy_res.status_code == 200
+            copy_data = copy_res.json()
+            assert [c["channel_id"] for c in copy_data["channel_copies"]] == expected
+            for item in copy_data["channel_copies"]:
+                assert item["compliance"]["passed"] is True, f"{sample_item['id']}/{stage}/{item['channel_id']} failed: {item['compliance']}"
+
+
+def test_live_endpoints_with_mocked_llm_client(monkeypatch):
+    async def fake_generate_structured(system_prompt, user_prompt, response_model, settings, **kwargs):
+        if response_model is AnalyzeLLMOutput:
+            return AnalyzeLLMOutput(
+                inferred_title="测试书名",
+                chapter_summary="摘要",
+                core_conflict="核心矛盾",
+                characters=[CharacterProfile(name="林舟", role="主角", traits="冷静", relationship="对抗总监")],
+                climaxes=[
+                    ClimaxCandidate(
+                        id="c1",
+                        title="十秒报警",
+                        category="打脸爽点",
+                        score=95,
+                        source_quote="大屏变红",
+                        reason="爽感强",
+                        recommended_for_stage=True,
+                    )
+                ],
+                hook_plans=[
+                    HookPlan(
+                        id="h1",
+                        name="方案一",
+                        angle="反杀",
+                        opening_hook="开场",
+                        escalation="升级",
+                        cliffhanger="断章",
+                        why_fit_crm="匹配召回",
+                        selected_climax_ids=["c1"],
+                    )
+                ],
+            )
+        if response_model is ComicLLMOutput:
+            return ComicLLMOutput(
+                comic_title="测试条漫",
+                story_arc_summary="三格反转",
+                consistency_strategy="第1格参考",
+                character_lock=[
+                    CharacterVisualLock(
+                        character_name="林舟",
+                        role="主角",
+                        appearance="冷峻",
+                        outfit="深灰西装",
+                        hairstyle_accessories="银框眼镜",
+                        color_palette="灰黑",
+                        fixed_prompt_anchor="charcoal suit glasses",
+                    )
+                ],
+                panels=[
+                    PanelLLMOutput(
+                        panel_index=i,
+                        title=f"格{i}",
+                        hook_role="钩子",
+                        shot_type="中景",
+                        emotion="冷静",
+                        action_description="动作描述",
+                        dialogue_caption=f"台词{i}",
+                        image_prompt="prompt no text 无文字",
+                    )
+                    for i in range(1, 4)
+                ],
+            )
+        if response_model is CopyLLMOutput:
+            return CopyLLMOutput(
+                strategy_rationale="召回策略",
+                cta_framework=["回顾", "福利", "点击"],
+                channel_copies=[
+                    ChannelCopyLLMOutput(
+                        channel_id="app_push",
+                        channel_name="App Push",
+                        title="别走！反杀刚开始",
+                        body="限免券到账，快看他如何翻盘",
+                        hashtags=[],
+                        cta="点此直达",
+                        extra_fields={"deep_link_tip": "跳第2章"},
+                    )
+                ],
+            )
+        raise AssertionError(f"Unexpected model {response_model}")
+
+    async def fake_test_connection(settings):
+        return "OK"
+
+    monkeypatch.setattr("backend.main.generate_structured", fake_generate_structured)
+    monkeypatch.setattr("backend.main.test_connection", fake_test_connection)
+
+    override = {"base_url": "https://api.deepseek.com/v1", "api_key": "sk-live-test", "model": "deepseek-chat"}
+
+    cfg_res = client.post("/api/config/test", json={"llm_override": override})
+    assert cfg_res.status_code == 200
+    assert cfg_res.json()["ok"] is True
+
+    a_res = client.post(
+        "/api/analyze",
+        json={"novel_text": SAMPLE_NOVELS[1]["text"], "crm_stage": "recall", "panel_count": 3, "llm_override": override},
+    )
+    assert a_res.status_code == 200
+    a_data = a_res.json()
+    assert a_data["mode"] == "live"
+
+    c_res = client.post(
+        "/api/generate/comic",
+        json={
+            "novel_text": SAMPLE_NOVELS[1]["text"],
+            "novel_title": a_data["inferred_title"],
+            "genre": "都市 · 逆袭打脸",
+            "target_audience": "18-30 男性",
+            "crm_stage": "recall",
+            "visual_style": "现代都市漫",
+            "panel_count": 3,
+            "content_format": "60 秒口播",
+            "characters": a_data["characters"],
+            "selected_hook": a_data["hook_plans"][0],
+            "selected_climaxes": a_data["climaxes"],
+            "llm_override": override,
+        },
+    )
+    assert c_res.status_code == 200
+    assert len(c_res.json()["panels"]) == 3
+
+    cp_res = client.post(
+        "/api/generate/copy",
+        json={
+            "novel_text": SAMPLE_NOVELS[1]["text"],
+            "novel_title": a_data["inferred_title"],
+            "genre": "都市 · 逆袭打脸",
+            "target_audience": "18-30 男性",
+            "crm_stage": "recall",
+            "channels": ["app_push"],
+            "content_format": "60 秒口播",
+            "core_conflict": a_data["core_conflict"],
+            "selected_hook": a_data["hook_plans"][0],
+            "selected_climaxes": a_data["climaxes"],
+            "llm_override": override,
+        },
+    )
+    assert cp_res.status_code == 200
+    cp_data = cp_res.json()
+    assert cp_data["mode"] == "live"
+    assert cp_data["channel_copies"][0]["compliance"]["passed"] is True

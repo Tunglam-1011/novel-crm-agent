@@ -1,0 +1,77 @@
+"""Prompt builder for Stage 1: novel understanding, climax ranking, and CRM hook planning."""
+
+from __future__ import annotations
+
+from backend.crm_rules import get_stage_spec
+from backend.schemas import NovelInputRequest
+
+
+def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
+    """Return (system_prompt, user_prompt) for Stage 1 analysis."""
+    stage_spec = get_stage_spec(req.crm_stage)
+
+    system_prompt = (
+        "你是资深网文平台 CRM 内容策划总监，擅长拆解中文网络小说的人物关系、情绪爽点、"
+        "悬念断章，并针对不同生命周期客群定制转化钩子。"
+        "你必须严格输出一个合法 JSON 对象，禁止输出任何 Markdown 代码块以外的解释文字。"
+    )
+
+    user_prompt = f"""请深度解析以下小说片段，并结合当前的 CRM 触达阶段，提取人物冲突、候选爽点（打分排序）与 2 到 3 套可由运营人员确认微调的钩子切入方案。
+
+【配置参数】
+- 小说标题（若未指定请根据正文拟定吸睛书名）：{req.novel_title or "待模型拟定"}
+- 题材类型：{req.genre}
+- 目标客群：{req.target_audience}
+- 当前 CRM 触达阶段：{stage_spec.stage_label}（{stage_spec.stage_id}）
+- 阶段目标人群特征：{stage_spec.target_segment} — {stage_spec.user_mindset}
+- 本阶段钩子筛选准则：{stage_spec.hook_selection_rule}
+- 计划条漫格数与内容形态：{req.panel_count} 格 / {req.content_format}
+
+【小说正文】
+{req.novel_text}
+
+【输出 JSON Schema 要求】
+请严格按照以下键名输出合法 JSON：
+{{
+  "inferred_title": "字符串，小说书名或推广主标题（若输入已提供可沿用或润色）",
+  "chapter_summary": "字符串，80-130字概括该片段核心事件与节奏走向",
+  "core_conflict": "字符串，一句话点破主角与反派/环境之间的核心矛盾",
+  "characters": [
+    {{
+      "name": "人物姓名",
+      "role": "主角 / 反派 / 关键配角",
+      "traits": "性格标签与核心能力或伪装",
+      "relationship": "与其他核心人物的关系张力"
+    }}
+  ],
+  "climaxes": [
+    {{
+      "id": "climax_1",
+      "title": "爽点短标题（10-18字）",
+      "category": "信息差 / 打脸爽点 / 情绪峰值 / 悬念反转 四选一",
+      "score": 95,
+      "source_quote": "直接摘录原文中体现该爽点的1-2句关键原文",
+      "reason": "为什么这一幕具有强情绪或传播力",
+      "recommended_for_stage": true
+    }}
+  ],
+  "hook_plans": [
+    {{
+      "id": "hook_1",
+      "name": "方案名称（如：开局信息差反杀流）",
+      "angle": "切入视角（15字以内）",
+      "opening_hook": "开场钩子（用于第1格和文案前3秒，建立信息差或悬念）",
+      "escalation": "中段情绪升级（推动反杀、打脸或对峙升级）",
+      "cliffhanger": "尾段停顿断点（停在最吊胃口的一秒，不剧透结局）",
+      "why_fit_crm": "解释为什么这套切入角度契合当前【{stage_spec.stage_label}】人群心理",
+      "selected_climax_ids": ["climax_1", "climax_2"]
+    }}
+  ]
+}}
+
+要求：
+1. climaxes 按 score 从高到低输出 4 到 5 个候选，分数范围 60-99。
+2. hook_plans 输出 2 到 3 个不同侧重点的方案，第一套设为最契合【{stage_spec.stage_label}】的首推方案。
+3. 所有内容必须忠实于输入的小说文本，禁止编造原文不存在的人物或剧情。"""
+
+    return system_prompt, user_prompt
