@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.local
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated runtime artifacts (Phase 2 images / exports)
+outputs/
+*.png
+*.jpg
+*.jpeg
+*.webp
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
