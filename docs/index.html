@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>阅策 CRM · 小说内容运营工作台</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">阅策 CRM</span>
+        <span class="brand-sub">小说分镜与用户触达工作台</span>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="流程步骤">
+      <button type="button" class="step is-current" data-view="source">
+        <span class="step-no">01</span><span class="step-name">素材</span>
+      </button>
+      <span class="step-line" aria-hidden="true"></span>
+      <button type="button" class="step" data-view="plan" disabled>
+        <span class="step-no">02</span><span class="step-name">策划</span>
+      </button>
+      <span class="step-line" aria-hidden="true"></span>
+      <button type="button" class="step" data-view="output" disabled>
+        <span class="step-no">03</span><span class="step-name">产出</span>
+      </button>
+    </nav>
+
+    <div class="appbar-right">
+      <span id="mode-chip" class="mode-chip hidden">离线演示数据</span>
+      <button type="button" id="open-config-btn" class="model-btn">
+        <span id="llm-dot" class="dot dot-warn"></span>
+        <span id="llm-status-text">检查模型中</span>
+      </button>
+    </div>
+  </header>
+
+  <div id="error-banner" class="banner hidden" role="alert">
+    <div class="banner-text">
+      <strong id="error-title">出错了</strong>
+      <span id="error-message"></span>
+    </div>
+    <div class="banner-actions">
+      <button type="button" id="error-open-config" class="btn btn-ghost btn-sm">模型配置</button>
+      <button type="button" id="error-use-demo" class="btn btn-ink btn-sm">改用离线演示</button>
+      <button type="button" id="error-close" class="icon-btn" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main class="stage">
+    <!-- ============ VIEW 1 · SOURCE ============ -->
+    <section id="view-source" class="view is-active" aria-labelledby="source-heading">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Step 01 · 样章与投放目标</p>
+          <h1 id="source-heading" class="display">导入小说样章，选定读者与渠道</h1>
+        </div>
+        <p class="view-lede">贴入试读章节并选定目标读者。系统先梳理人物矛盾与爽点供你筛选，确认后再生成分镜脚本和对应渠道文案。</p>
+      </div>
+
+      <div class="source-grid">
+        <article class="manuscript">
+          <div class="ms-toolbar">
+            <div id="sample-tabs" class="sample-tabs" role="tablist" aria-label="演示样章"></div>
+            <label class="upload-link" for="txt-upload">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+              上传 TXT
+              <input type="file" id="txt-upload" accept=".txt,text/plain" hidden />
+            </label>
+          </div>
+          <input type="text" id="novel-title" class="ms-title" placeholder="书名（选填，留空由模型拟定）" />
+          <textarea id="novel-text" class="ms-body" placeholder="在这里粘贴小说片段或免费试读章节，建议 200 到 3000 字"></textarea>
+          <div class="ms-foot">
+            <span id="text-char-count" class="num">0 字</span>
+            <span class="ms-hint">至少 50 字</span>
+          </div>
+        </article>
+
+        <aside class="settings">
+          <div class="setting-block">
+            <div class="setting-label">读者阶段</div>
+            <div id="journey" class="journey" role="radiogroup" aria-label="CRM 触达阶段"></div>
+            <div id="journey-detail" class="journey-detail"></div>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label">投放渠道</div>
+            <div id="channel-chips" class="chips"></div>
+          </div>
+
+          <div class="setting-row">
+            <label class="field">
+              <span class="setting-label">题材</span>
+              <select id="genre-select" class="select">
+                <option value="古言 · 重生复仇">古言 · 重生复仇</option>
+                <option value="都市 · 逆袭打脸">都市 · 逆袭打脸</option>
+                <option value="悬疑 · 反转">悬疑 · 反转</option>
+                <option value="玄幻 · 升级流">玄幻 · 升级流</option>
+                <option value="现言 · 甜宠拉扯">现言 · 甜宠拉扯</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="setting-label">目标客群</span>
+              <select id="audience-select" class="select">
+                <option value="18-30 女性">18-30 女性</option>
+                <option value="25-40 女性">25-40 女性</option>
+                <option value="18-30 男性">18-30 男性</option>
+                <option value="25-40 男性">25-40 男性</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="setting-block">
+            <div class="setting-label">漫画风格</div>
+            <div id="style-seg" class="seg"></div>
+          </div>
+
+          <div class="setting-row">
+            <div class="field">
+              <span class="setting-label">分镜格数</span>
+              <div id="panel-seg" class="seg seg-compact"></div>
+            </div>
+            <label class="field">
+              <span class="setting-label">内容形态</span>
+              <select id="format-select" class="select">
+                <option value="30 秒短视频">30 秒短视频</option>
+                <option value="60 秒口播">60 秒口播</option>
+                <option value="纯图文">纯图文</option>
+                <option value="站内互动卡片">站内互动卡片</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button type="button" id="btn-analyze-live" class="btn btn-primary btn-lg">
+              拆解剧情与爽点
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <button type="button" id="btn-analyze-demo" class="btn btn-ghost">未接模型？先看演示效果</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ VIEW 2 · PLAN ============ -->
+    <section id="view-plan" class="view" aria-labelledby="plan-heading">
+      <div class="plan-hero">
+        <div class="plan-hero-main">
+          <p class="eyebrow">Step 02 · 筛选爽点与切入点 <span id="plan-model-tag" class="tag-soft"></span></p>
+          <h1 id="plan-heading" class="display"></h1>
+          <p id="plan-summary" class="plan-summary"></p>
+        </div>
+        <blockquote class="conflict">
+          <span class="conflict-label">核心矛盾</span>
+          <p id="plan-conflict"></p>
+        </blockquote>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-col">
+          <section class="panel-block">
+            <header class="block-head">
+              <h2>登场人物</h2>
+            </header>
+            <ul id="cast-list" class="cast"></ul>
+          </section>
+
+          <section class="panel-block">
+            <header class="block-head">
+              <h2>剧情看点排序</h2>
+              <span class="block-note">勾选写进分镜和文案的片段</span>
+            </header>
+            <ol id="climax-board" class="heat"></ol>
+          </section>
+        </div>
+
+        <div class="plan-col">
+          <section class="panel-block hook-block">
+            <header class="block-head">
+              <h2>切入方案</h2>
+              <span id="hook-stage-tag" class="tag-indigo"></span>
+            </header>
+            <div id="hook-tabs" class="hook-tabs" role="tablist"></div>
+            <p id="hook-fit" class="hook-fit"></p>
+
+            <ol class="beats">
+              <li class="beat">
+                <span class="beat-mark">开场</span>
+                <div class="beat-body">
+                  <label for="edit-opening-hook">开头直接抛出矛盾或反差场景</label>
+                  <textarea id="edit-opening-hook" rows="2" class="beat-input"></textarea>
+                </div>
+              </li>
+              <li class="beat">
+                <span class="beat-mark">升级</span>
+                <div class="beat-body">
+                  <label for="edit-escalation">中段冲突推进与局势反转</label>
+                  <textarea id="edit-escalation" rows="2" class="beat-input"></textarea>
+                </div>
+              </li>
+              <li class="beat beat-end">
+                <span class="beat-mark">断点</span>
+                <div class="beat-body">
+                  <label for="edit-cliffhanger">结尾悬念收口，留白引导看下文</label>
+                  <textarea id="edit-cliffhanger" rows="2" class="beat-input"></textarea>
+                </div>
+              </li>
+            </ol>
+          </section>
+        </div>
+      </div>
+
+      <div class="dock">
+        <button type="button" class="btn btn-ghost" data-goto="source">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          修改素材
+        </button>
+        <div class="dock-right">
+          <button type="button" id="btn-run-comic-only" class="btn btn-ghost">只生成分镜</button>
+          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">只生成文案</button>
+          <button type="button" id="btn-run-both" class="btn btn-primary">确认方案，生成分镜与文案</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW 3 · OUTPUT ============ -->
+    <section id="view-output" class="view" aria-labelledby="output-heading">
+      <div class="output-head">
+        <div>
+          <p class="eyebrow">Step 03 · 成品查看</p>
+          <h1 id="output-heading" class="display">分镜脚本与渠道文案</h1>
+        </div>
+        <div class="out-switch" role="tablist" aria-label="产出类型">
+          <button type="button" class="out-tab is-on" data-pane="comic" role="tab">
+            <span id="comic-state-dot" class="dot dot-idle"></span>漫画分镜
+          </button>
+          <button type="button" class="out-tab" data-pane="copy" role="tab">
+            <span id="copy-state-dot" class="dot dot-idle"></span>CRM 文案
+          </button>
+        </div>
+      </div>
+
+      <!-- Comic pane -->
+      <div id="pane-comic" class="pane is-on">
+        <div id="comic-empty" class="empty-note">尚未生成分镜，可回上一步点击“只生成分镜”或“确认方案，生成分镜与文案”。</div>
+        <div id="comic-content" class="hidden">
+          <div class="pane-bar">
+            <div class="pane-bar-text">
+              <h2 id="comic-title" class="pane-title"></h2>
+              <p id="comic-arc" class="pane-sub"></p>
+            </div>
+            <div class="pane-bar-actions">
+              <button type="button" id="btn-regen-comic" class="btn btn-ghost btn-sm">整组重生成</button>
+              <button type="button" id="btn-export-comic" class="btn btn-ink btn-sm">导出 Phase 2 JSON</button>
+            </div>
+          </div>
+
+          <div class="lock-strip">
+            <div class="lock-strip-head">
+              <span class="setting-label">角色设定卡</span>
+              <span id="comic-consistency" class="lock-note"></span>
+            </div>
+            <div id="lock-cards" class="lock-cards"></div>
+          </div>
+
+          <div id="comic-page" class="comic-page"></div>
+        </div>
+      </div>
+
+      <!-- Copy pane -->
+      <div id="pane-copy" class="pane">
+        <div id="copy-empty" class="empty-note">尚未生成文案，可回上一步点击“只生成文案”或“确认方案，生成分镜与文案”。</div>
+        <div id="copy-content" class="hidden">
+          <div class="pane-bar">
+            <div class="pane-bar-text">
+              <div class="setting-label">切换读者阶段，重生成对应渠道文案</div>
+              <div id="copy-stage-seg" class="seg seg-stage"></div>
+            </div>
+            <div class="pane-bar-actions">
+              <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成本阶段</button>
+              <button type="button" id="btn-export-copy" class="btn btn-ink btn-sm">导出 Markdown</button>
+            </div>
+          </div>
+
+          <div class="strategy">
+            <p id="copy-rationale" class="strategy-text"></p>
+            <ol id="copy-cta" class="cta-steps"></ol>
+          </div>
+
+          <div class="copy-layout">
+            <nav id="channel-nav" class="channel-nav" aria-label="渠道"></nav>
+            <div class="device-wrap">
+              <div id="device" class="device"></div>
+              <div class="device-cap">移动端效果预览</div>
+            </div>
+            <div id="copy-fields" class="copy-fields"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Loading overlay -->
+  <div id="busy" class="busy hidden" aria-live="polite">
+    <div class="busy-card">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="busy-text">处理中</span>
+    </div>
+  </div>
+
+  <!-- Config modal -->
+  <div id="config-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="config-title">
+    <div class="modal-card">
+      <header class="modal-head">
+        <h3 id="config-title">模型配置</h3>
+        <button type="button" id="close-config-btn" class="icon-btn" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="modal-body">
+        <p class="modal-note">兼容 OpenAI 协议的任意服务。这里填写的 Key 只保存在当前浏览器标签页，并随请求转发，不会写入服务器。留空则使用服务端 <code>.env</code>。</p>
+        <div class="presets">
+          <button type="button" class="preset" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+          <button type="button" class="preset" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">通义千问</button>
+          <button type="button" class="preset" data-url="https://ark.cn-beijing.volces.com/api/v3" data-model="doubao-1-5-pro-32k">豆包方舟</button>
+          <button type="button" class="preset" data-url="https://api.moonshot.cn/v1" data-model="moonshot-v1-8k">Kimi</button>
+          <button type="button" class="preset" data-url="http://127.0.0.1:11434/v1" data-model="qwen2.5:7b">本地 Ollama</button>
+        </div>
+        <label class="field"><span class="setting-label">Base URL</span><input type="text" id="cfg-base-url" class="input" placeholder="https://api.deepseek.com/v1" /></label>
+        <label class="field"><span class="setting-label">Model</span><input type="text" id="cfg-model" class="input" placeholder="deepseek-chat" /></label>
+        <label class="field"><span class="setting-label">API Key</span><input type="password" id="cfg-api-key" class="input" placeholder="sk-..." autocomplete="off" /></label>
+        <div id="cfg-test-result" class="cfg-result hidden"></div>
+      </div>
+      <footer class="modal-foot">
+        <button type="button" id="btn-clear-cfg" class="btn btn-ghost btn-sm">清空</button>
+        <div class="modal-foot-right">
+          <button type="button" id="btn-test-cfg" class="btn btn-ghost btn-sm">测试连接</button>
+          <button type="button" id="btn-save-cfg" class="btn btn-primary btn-sm">保存</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="./static_data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

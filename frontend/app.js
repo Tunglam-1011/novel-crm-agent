@@ -41,6 +41,7 @@ const EXTRA_LABELS = {
 const state = {
   metadata: null,
   health: null,
+  isStaticMode: false,
   isDemoMode: false,
   view: "source",
   crmStage: "acquisition",
@@ -138,7 +139,297 @@ async function copyText(text, label = "内容") {
   }
 }
 
+function detectStaticSampleId(text, title) {
+  const combined = `${title || ""} ${text || ""}`;
+  if (combined.includes("陈默") || combined.includes("404")) return "suspense_404";
+  if (combined.includes("林舟") || combined.includes("投行")) return "urban_quant";
+  if (combined.includes("苏锦宁") || combined.includes("摄政王")) return "rebirth_ancient";
+  return null;
+}
+
+function buildCustomStaticAnalysis(body) {
+  const text = (body.novel_text || "").trim();
+  const title = body.novel_title || "自定义试读样章";
+  const stage = body.crm_stage || "acquisition";
+  const stageInfo = stageSpec(stage);
+  const snippet = text.replace(/\s+/g, " ").slice(0, 72);
+  return {
+    mode: "mock_preview",
+    model_used: "static-share-preview",
+    crm_stage: stage,
+    inferred_title: title,
+    chapter_summary: `已载入自定义片段（约 ${text.length} 字）。当前处于纯静态分享环境，展示结构化策划框架预览；如需大模型实时解析自定义小说剧情，请在本地运行 python run.py 并接入模型 Key。`,
+    core_conflict: `围绕《${title}》开篇核心矛盾展开，面向${stageInfo?.stage_label || stage}客群组织悬念与转化出口。`,
+    characters: [
+      { name: "主角", role: "主角", traits: "核心视角人物", relationship: "推动开篇主线冲突" },
+      { name: "对手", role: "反派", traits: "制造阻碍与反转契机", relationship: "与主角形成正面交锋" },
+    ],
+    climaxes: [
+      {
+        id: "climax_1",
+        title: "开篇核心冲突场景",
+        category: "信息差",
+        score: 92,
+        source_quote: snippet,
+        reason: "静态预览摘录片段，本地接通大模型后将自动识别多处精细爽点。",
+        recommended_for_stage: true,
+      },
+    ],
+    hook_plans: [
+      {
+        id: "hook_1",
+        name: "自定义片段切入方案",
+        angle: "静态预览默认结构",
+        opening_hook: snippet.slice(0, 42),
+        escalation: "中段冲突推进并放大反差",
+        cliffhanger: "停在关键选择或新变量出现前",
+        why_fit_crm: `静态分享页演示结构（实际部署本地后端后由大模型实时结合【${stageInfo?.stage_label || stage}】生成）。`,
+        selected_climax_ids: ["climax_1"],
+      },
+    ],
+  };
+}
+
+function buildCustomStaticComic(body) {
+  const count = Number(body.panel_count || 4);
+  const style = body.visual_style || "漫画风格";
+  const hook = body.selected_hook || {};
+  const title = body.novel_title || "自定义样章";
+  const anchor = "lead protagonist in period or modern attire matching genre, consistent facial features";
+  const beats = [
+    {
+      title: "开篇处境",
+      role: "建立反差",
+      shot: "中景",
+      emotion: "警觉",
+      action: hook.opening_hook || "主角察觉眼前局势异常，暗中做好准备。",
+      caption: (hook.opening_hook || "局面不对，先稳住阵脚。").slice(0, 26),
+    },
+    {
+      title: "正面交锋",
+      role: "冲突升级",
+      shot: "侧向特写",
+      emotion: "冷冽",
+      action: hook.escalation || "矛盾激化，主角反手亮出底牌回应对方挑衅。",
+      caption: (hook.escalation || "这一次，换我来定规矩。").slice(0, 26),
+    },
+    {
+      title: "局势反转",
+      role: "爽点释放",
+      shot: "动势中景",
+      emotion: "果断",
+      action: "周围众人神色剧变，主角占住上风。",
+      caption: "局势彻底逆转，全场鸦雀无声。",
+    },
+    {
+      title: "门外悬念",
+      role: "尾格留白",
+      shot: "逆光远景",
+      emotion: "悬念",
+      action: hook.cliffhanger || "关键变量或神秘人物突然现身，留下未完悬念。",
+      caption: (hook.cliffhanger || "真正的转折，才刚刚开始。").slice(0, 26),
+    },
+    {
+      title: "余波延展",
+      role: "补充钩子",
+      shot: "特写",
+      emotion: "紧绷",
+      action: "主角眼神微动，准备迎接下一轮交锋。",
+      caption: "下一页将揭晓真正答案。",
+    },
+  ];
+
+  return {
+    mode: "mock_preview",
+    model_used: "static-share-preview",
+    comic_title: title,
+    story_arc_summary: `按当前确认的 ${count} 格结构生成静态分镜预览。`,
+    consistency_strategy: "锁定角色核心描述并在 Phase 2 引用第 1 格作为参考图。",
+    character_lock: [
+      {
+        character_name: "主角",
+        role: "主角",
+        appearance: "五官立体，眼神有戏",
+        outfit: "贴合当前题材的固定服饰",
+        hairstyle_accessories: "固定发型与辨识配饰",
+        color_palette: "主色 + 点缀对比色",
+        fixed_prompt_anchor: anchor,
+      },
+    ],
+    panels: beats.slice(0, count).map((b, idx) => ({
+      panel_index: idx + 1,
+      title: b.title,
+      hook_role: b.role,
+      shot_type: b.shot,
+      emotion: b.emotion,
+      action_description: b.action,
+      dialogue_caption: b.caption,
+      image_prompt: `${style}, ${anchor}, ${b.action}, no text, no speech bubbles, no watermark, 无文字`,
+      negative_prompt: "text, speech bubble, caption, watermark, signature, blurry",
+      phase2_spec: {
+        status: "ready_for_phase2",
+        reference_panel_index: idx === 0 ? null : 1,
+        image_url: null,
+        overlay_text: b.caption,
+      },
+    })),
+  };
+}
+
+function buildCustomStaticCopy(body) {
+  const stage = body.crm_stage || "acquisition";
+  const spec = stageSpec(stage);
+  const title = body.novel_title || "自定义样章";
+  const hook = body.selected_hook || {};
+  const allowed = Array.isArray(body.channels) && body.channels.length ? new Set(body.channels) : null;
+  const templates = {
+    douyin: {
+      channel_id: "douyin",
+      channel_name: "抖音",
+      title: `《${title.slice(0, 16)}》这段反转很有意思`,
+      body: `${hook.opening_hook || ""}。\n${hook.escalation || ""}。\n结果最后停在这一幕：${hook.cliffhanger || ""}。\n想看后续走向，去小说平台搜《${title}》第一章试试。`,
+      hashtags: ["#小说推荐", "#好书分享"],
+      cta: `搜《${title}》试读第一章`,
+      extra_fields: { estimated_duration: "约 40 秒", opening_3s_hook: hook.opening_hook || title },
+    },
+    xiaohongshu: {
+      channel_id: "xiaohongshu",
+      channel_name: "小红书",
+      title: `翻到《${title.slice(0, 14)}》这段真香`,
+      body: `开头直接就把矛盾摆在桌面上了：${hook.opening_hook || ""}。\n本来以为会忍下去，结果主角直接${hook.escalation || ""}，最后还留了一手：${hook.cliffhanger || ""}。你们怎么看这个走向？`,
+      hashtags: ["#推文", "#小说分享"],
+      cta: "搜书名试读开篇章节",
+      extra_fields: { cover_line: (hook.opening_hook || title).slice(0, 20), interaction_question: "遇到这种局面你会怎么选？" },
+    },
+    weibo: {
+      channel_id: "weibo",
+      channel_name: "微博 / 公众号",
+      title: `分享小说《${title.slice(0, 16)}》开篇片段`,
+      body: `${body.core_conflict || ""}\n${hook.opening_hook || ""}，接着${hook.escalation || ""}，末尾停在“${hook.cliffhanger || ""}”。`,
+      hashtags: ["#小说推文#", `#${title}#`],
+      cta: "搜索书名试读第一章",
+      extra_fields: { topic_tag: `#${title}#`, highlight_quote: hook.cliffhanger || "" },
+    },
+    app_push: {
+      channel_id: "app_push",
+      channel_name: "App Push",
+      title: `《${title.slice(0, 10)}》后续已更新`,
+      body: "限免章节开放中，点开继续看",
+      hashtags: [],
+      cta: "直达上次断更章节",
+      extra_fields: { deep_link_tip: "跳转用户上次断更位置", send_timing: "晚间 20:30-22:00" },
+    },
+    sms_community: {
+      channel_id: "sms_community",
+      channel_name: "短信 / 私域社群",
+      title: `《${title.slice(0, 12)}》限免阅读提醒`,
+      body: `{用户昵称}，你上次看的《${title.slice(0, 12)}》第2-5章已开限免，点开看后续转折。拒收请回R`,
+      hashtags: ["#限时免费"],
+      cta: "领取限免券继续读",
+      extra_fields: { benefit_hook: "限时免费 4 章", compliance_suffix: "拒收请回R" },
+    },
+    in_app_modal: {
+      channel_id: "in_app_modal",
+      channel_name: "站内弹窗",
+      title: "关键转折就在下一章",
+      body: "刚才留下的悬念将在下一章揭晓，继续阅读享首章优惠解锁。",
+      hashtags: [],
+      cta: "立即解锁下一章",
+      extra_fields: { button_text: "立即解锁下章", secondary_button: "先加书架" },
+    },
+    chapter_end_guide: {
+      channel_id: "chapter_end_guide",
+      channel_name: "章末引导话术",
+      title: "本章完 · 下一章揭晓后续",
+      body: `故事停在“${(hook.cliffhanger || "关键转折").slice(0, 26)}”这一幕，下一章将正面交代结果，点击继续往下看。`,
+      hashtags: ["#继续阅读"],
+      cta: "点击进入下一章",
+      extra_fields: { next_chapter_preview: "承接本章末的正面交锋", action_prompt: "加书架继续看下一章" },
+    },
+  };
+  const stageChannels = spec?.default_channels || ["douyin"];
+  const picked = (allowed ? [...allowed] : stageChannels).map((id) => templates[id]).filter(Boolean);
+  return {
+    mode: "mock_preview",
+    model_used: "static-share-preview",
+    crm_stage: stage,
+    stage_label: spec?.stage_label || stage,
+    strategy_rationale: `面向${spec?.target_segment || "目标读者"}，按所选渠道调整篇幅与收口动作（静态演示预览）。`,
+    cta_framework: spec?.cta_framework || [],
+    channel_copies: picked.map((item) => ({
+      ...item,
+      compliance: { passed: true, char_counts: { title_chars: item.title.length, body_chars: item.body.length }, warnings: [] },
+    })),
+  };
+}
+
+function staticApiPost(url, body) {
+  const store = window.__STATIC_SHARE_DATA__;
+  if (!store) throw new Error("静态分享数据未加载。");
+
+  if (url === "/api/config/test") {
+    throw new Error("当前为 GitHub Pages 纯静态分享页，无 Python 后端。如需实测模型 API，请拉取项目后本地执行 python run.py。");
+  }
+
+  const sid = detectStaticSampleId(body.novel_text, body.novel_title);
+
+  if (url === "/api/analyze" || url === "/api/demo/analyze") {
+    if (!sid) return buildCustomStaticAnalysis(body);
+    const cloned = structuredClone(store.analyses[sid][body.crm_stage || "acquisition"]);
+    if (body.novel_title) cloned.inferred_title = body.novel_title;
+    return cloned;
+  }
+
+  if (url === "/api/generate/comic" || url === "/api/demo/comic") {
+    if (body.single_panel_index && Array.isArray(body.existing_panels)) {
+      const panels = structuredClone(body.existing_panels);
+      const target = panels.find((p) => p.panel_index === body.single_panel_index);
+      if (target && !target.title.includes("（已精修）")) {
+        target.title = `${target.title}（已精修）`;
+      }
+      return {
+        mode: "mock_preview",
+        model_used: "static-share-preview",
+        comic_title: body.novel_title,
+        story_arc_summary: `已精修第 ${body.single_panel_index} 格分镜脚本，其余格数与角色设定保持不变。`,
+        consistency_strategy: "沿用 character_lock 固定外观锚点与第 1 格定妆参考位。",
+        character_lock: structuredClone(body.existing_character_lock || []),
+        panels,
+      };
+    }
+
+    if (!sid) return buildCustomStaticComic(body);
+    const panelCount = String(body.panel_count || 4);
+    const cloned = structuredClone(store.comics[sid][panelCount] || store.comics[sid]["4"]);
+    if (body.novel_title) cloned.comic_title = body.novel_title;
+    if (body.visual_style) {
+      cloned.panels.forEach((p) => {
+        const idx = p.image_prompt.indexOf(",");
+        if (idx > 0) p.image_prompt = `${body.visual_style}${p.image_prompt.slice(idx)}`;
+      });
+    }
+    return cloned;
+  }
+
+  if (url === "/api/generate/copy" || url === "/api/demo/copy") {
+    if (!sid) return buildCustomStaticCopy(body);
+    const stage = body.crm_stage || "acquisition";
+    const cloned = structuredClone(store.copies[sid][stage]);
+    if (Array.isArray(body.channels) && body.channels.length) {
+      const allowed = new Set(body.channels);
+      const filtered = cloned.channel_copies.filter((c) => allowed.has(c.channel_id));
+      if (filtered.length) cloned.channel_copies = filtered;
+    }
+    return cloned;
+  }
+
+  throw new Error(`静态分享页不支持该接口：${url}`);
+}
+
 async function apiPost(url, body) {
+  if (state.isStaticMode) {
+    return staticApiPost(url, body);
+  }
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -190,10 +481,22 @@ function refreshStepper() {
 }
 
 function updateModeChip(mode) {
-  $("mode-chip").classList.toggle("hidden", mode !== "mock_preview");
+  const chip = $("mode-chip");
+  if (state.isStaticMode) {
+    chip.textContent = "GitHub 在线演示版";
+    chip.classList.remove("hidden");
+    return;
+  }
+  chip.textContent = "离线演示数据";
+  chip.classList.toggle("hidden", mode !== "mock_preview");
 }
 
 function refreshLLMStatus() {
+  if (state.isStaticMode) {
+    $("llm-dot").className = "dot dot-ok";
+    $("llm-status-text").textContent = "静态分享预览";
+    return;
+  }
   const o = state.llmOverride || {};
   const local = (o.base_url || "").includes("localhost") || (o.base_url || "").includes("127.0.0.1");
   const configured = Boolean((o.api_key || "").trim() || local || state.health?.llm_configured);
@@ -979,13 +1282,28 @@ async function testConfig() {
 
 /* ---------- Init ---------- */
 async function init() {
-  try {
-    const [h, m] = await Promise.all([fetch("/api/health"), fetch("/api/metadata")]);
-    state.health = await h.json();
-    state.metadata = await m.json();
-  } catch {
-    showError("初始化失败", "无法连接后端服务，请确认 FastAPI 已启动。");
-    return;
+  if (window.__STATIC_SHARE_DATA__) {
+    state.isStaticMode = true;
+    state.health = { status: "static", llm_configured: false, default_model: "静态分享版" };
+    state.metadata = window.__STATIC_SHARE_DATA__.metadata;
+    updateModeChip("mock_preview");
+    $("btn-analyze-demo").classList.add("hidden");
+    const liveBtn = $("btn-analyze-live");
+    liveBtn.firstChild.textContent = "查看剧情拆解与演示方案 ";
+    const modalNote = document.querySelector(".modal-note");
+    if (modalNote) {
+      modalNote.innerHTML =
+        "当前页面运行在 GitHub Pages 纯静态环境，已预置三篇小说与三阶段 CRM 完整演示。如需接入自己的大模型 Key 对任意文本实时生成，请克隆仓库后在本地运行 <code>python run.py</code>。";
+    }
+  } else {
+    try {
+      const [h, m] = await Promise.all([fetch("/api/health"), fetch("/api/metadata")]);
+      state.health = await h.json();
+      state.metadata = await m.json();
+    } catch {
+      showError("初始化失败", "无法连接后端服务，请确认 FastAPI 已启动。");
+      return;
+    }
   }
 
   refreshLLMStatus();

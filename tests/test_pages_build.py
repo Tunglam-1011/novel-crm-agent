@@ -1,0 +1,33 @@
+"""Tests verifying the GitHub Pages static bundle generator and output files."""
+
+import json
+from pathlib import Path
+
+from scripts.build_pages import build_pages
+
+
+def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
+    out = build_pages(tmp_path)
+
+    expected_files = {"index.html", "styles.css", "app.js", "static_data.js", ".nojekyll"}
+    assert expected_files.issubset({p.name for p in out.iterdir()})
+
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert "/static/" not in html
+    assert "./styles.css" in html
+    assert "./static_data.js" in html
+    assert "./app.js" in html
+
+    data_js = (out / "static_data.js").read_text(encoding="utf-8")
+    prefix = "window.__STATIC_SHARE_DATA__ = "
+    idx = data_js.find(prefix)
+    assert idx != -1
+    raw_json = data_js[idx + len(prefix) :].rstrip().rstrip(";")
+    payload = json.loads(raw_json)
+
+    assert len(payload["metadata"]["sample_novels"]) == 3
+    for sample in payload["metadata"]["sample_novels"]:
+        sid = sample["id"]
+        assert set(payload["analyses"][sid].keys()) == {"acquisition", "recall", "conversion"}
+        assert set(payload["copies"][sid].keys()) == {"acquisition", "recall", "conversion"}
+        assert set(payload["comics"][sid].keys()) == {"3", "4", "5"}

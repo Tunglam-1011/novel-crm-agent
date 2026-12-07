@@ -1,5 +1,21 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-07 GitHub Pages 纯静态分享版打包
+
+### 改动原因
+- GitHub Pages 仅支持托管静态页面，无法运行 FastAPI Python 后端，需把前端与演示数据打包为独立可运行的静态版本供组员在线预览。
+
+### 改动内容
+- 回滚基线为提交 `f43006e`。
+- 新增 `scripts/build_pages.py`，从 `backend/crm_rules.py` 与 `backend/sample_data.py` 导出全部三篇样章、三阶段文案和 3 至 5 格分镜数据至 `docs/static_data.js`，并将相对路径改写后的页面输出至 `docs/`（含 `.nojekyll`）。
+- 在 `frontend/app.js` 增加静态模式适配器：检测到 `window.__STATIC_SHARE_DATA__` 时自动切换为“静态分享预览”状态，支持全部内置样章演示、渠道筛选、单格精修以及自定义粘贴文本兜底展示，同时不影响本地 `python run.py` 的实时后端调用。
+- 新增 `tests/test_pages_build.py` 校验 `docs/` 静态包生成及相对路径完整性，并补充 `README.md` 中的 GitHub Pages 发布指引。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 生成 `docs/` 成功。
+- 运行 `python -m pytest -v` 共 13 项全部通过，`node --check frontend/app.js`、`node --check docs/app.js`、`node --check docs/static_data.js` 语法检查全部通过。
+- 在本地静态服务器子路径 `http://127.0.0.1:8768/docs/` 通过真实浏览器实测静态资源零 404、控制台零报错，并走通内置样章和自定义片段三步流程。
+
 ## 2026-12-07 品牌命名与文案去 AI 味优化
 
 ### 改动原因

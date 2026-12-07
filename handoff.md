@@ -14,8 +14,9 @@
 - `backend/prompts/` 存放第一步分析（`analyze_prompt.py`）、漫画分镜与单格精修（`comic_prompt.py`）、三阶段 CRM 文案（`copy_prompt.py`）提示词模板
 - `backend/sample_data.py` 提供三篇内置演示样章及显式标明 `mock_preview` 的离线演示数据
 - `backend/main.py` FastAPI 路由与静态页托管
-- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js` 独立设计的三步向导界面（阅策 CRM）。01 素材页含稿纸式编辑器与 CRM 用户旅程选择器，02 策划页含剧情看点排序与三段式切入方案编辑，03 产出页含漫画格式分镜与按渠道切换的移动端预览
-- `tests/` 包含规则与校验单元测试、LLM 客户端容错测试与 API 端到端测试
+- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js` 独立设计的三步向导界面（阅策 CRM）。01 素材页含稿纸式编辑器与 CRM 用户旅程选择器，02 策划页含剧情看点排序与三段式切入方案编辑，03 产出页含漫画格式分镜与按渠道切换的移动端预览，并内置对 `window.__STATIC_SHARE_DATA__` 纯静态分享模式的兼容适配
+- `scripts/build_pages.py` 与 `docs/` 静态分享打包脚本及生成物，支持在 GitHub Pages（无 Python 后端）下完整运行三步演示与自定义片段预览
+- `tests/` 包含规则与校验单元测试、LLM 客户端容错测试、API 端到端测试及静态分享包构建测试
 
 ## 已验证事项
 

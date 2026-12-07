@@ -45,3 +45,13 @@ python run.py
 ```powershell
 python -m pytest -v
 ```
+
+## GitHub Pages 在线分享页构建
+
+项目在 `docs/` 目录提供不依赖后端的纯静态分享版，用于给组员直接打开链接预览全部三篇样章、三阶段 CRM 渠道对比及导出 JSON 或 Markdown。每次修改 `frontend/` 或 `backend/sample_data.py` 后，运行以下命令重新生成 `docs/`：
+
+```powershell
+python scripts/build_pages.py
+```
+
+推上 GitHub 后，在仓库的 `Settings` 进入 `Pages`，将 `Source` 选为 `Deploy from a branch`，分支选 `main` 下的 `/docs` 目录保存即可生成在线访问链接。
