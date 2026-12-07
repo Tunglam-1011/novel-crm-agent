@@ -124,12 +124,12 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
             hook_plans=[
                 HookPlan(
                     id="hook_1",
-                    name=f"{stage_spec.stage_label}·监控身份倒置流",
-                    angle="从医生查房到自己变成病人的极致反转",
-                    opening_hook="深夜收治的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
-                    escalation="病房空无一人只留指甲刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
-                    cliffhanger="门外脚步声停下，值班护士看着我轻笑：404号，该吃今晚的镇静剂了",
-                    why_fit_crm=f"强悬念结构精准撬动【{stage_spec.stage_label}】人群的解密好奇心。",
+                    name="监控身份倒置线",
+                    angle="从医生查房到自己变成病人的视角反转",
+                    opening_hook="深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
+                    escalation="病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
+                    cliffhanger="门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
+                    why_fit_crm=f"用身份认知错位制造悬念，适合吸引【{stage_spec.stage_label}】读者点击下文。",
                     selected_climax_ids=["climax_3", "climax_1", "climax_2"],
                 ),
             ],
@@ -157,22 +157,22 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
             hook_plans=[
                 HookPlan(
                     id="hook_1",
-                    name=f"{stage_spec.stage_label}·十秒反杀倒计时流",
-                    angle="用十秒倒计时和千万合约形成极速反转",
-                    opening_hook="熬三个通宵写的核心代码被抢署名，实习生被当众扫地出门却笑而不语",
-                    escalation="交完门禁卡只留一句“十秒后密钥自动解绑”，全投行大屏瞬间飙红蜂鸣",
-                    cliffhanger="总监慌神想留人，玻璃门外却走来死对头私募大佬：车在楼下，千万年薪等你签字",
-                    why_fit_crm=f"精准契合【{stage_spec.stage_label}】人群：{stage_spec.user_mindset}",
+                    name="离职十秒系统告警",
+                    angle="先平静交牌离职，十秒后全厅系统报警反转",
+                    opening_hook="熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
+                    escalation="我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
+                    cliffhanger="总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
+                    why_fit_crm=f"用十秒倒计时接上对面高薪邀约，适合【{stage_spec.stage_label}】读者快速代入。",
                     selected_climax_ids=["climax_1", "climax_2", "climax_3"],
                 ),
                 HookPlan(
                     id="hook_2",
-                    name="抢功者当众崩溃流",
-                    angle="聚焦窃取者赵凯敲不出报错的狼狈瞬间",
-                    opening_hook="总监把我的代码改成关系户的名字，当着合伙人宣布淘汰我",
-                    escalation="关系户自信接盘三分钟后，跨境套利敞口失控无人能修",
-                    cliffhanger="他们跪求我回去救场时，门口递来了十倍身价的新工牌",
-                    why_fit_crm="强代入感职场爽点，适合情绪共鸣拉升点击。",
+                    name="接盘者当场失控",
+                    angle="突出窃取代码者不会修报错的狼狈对比",
+                    opening_hook="总监把我的代码署名改成关系户，当众宣布我不合格",
+                    escalation="关系户接盘不过几秒，跨境套利敞口失控，满屏报错一行都定位不到",
+                    cliffhanger="刚才还笑得最欢的那群人堵在门口求我回去，对家已经拿着千万合同在楼下等我",
+                    why_fit_crm="先铺垫被抢功的压抑，再切系统崩盘，职场反差更直观。",
                     selected_climax_ids=["climax_1", "climax_3"],
                 ),
             ],
@@ -193,27 +193,27 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
         climaxes=[
             ClimaxCandidate(id="climax_1", title="当众撕毁婚书拒喝毒茶", category="打脸爽点", score=96, source_quote="抬手将桌面那纸签了她名字的婚书直接扯成两半：这茶我喝不下，这门婚事，侯府也高攀不起。", reason="一反古代闺秀忍气吞声套路，当众决裂爽感极强", recommended_for_stage=True),
             ClimaxCandidate(id="climax_2", title="摄政王风雪推门霸气抢亲", category="悬念反转", score=95, source_quote="顾家不要的，本王来娶。", reason="在全厅嘲笑“谁还敢要你”的下一秒极速反转，留下巨大后续悬念", recommended_for_stage=True),
-            ClimaxCandidate(id="climax_3", title="红烛重燃识破茶汤毒计", category="信息差", score=90, source_quote="看着茶汤浮沫上那一丝几乎不可察的碧色，唇角缓缓勾起冷笑。", reason="3秒内建立重生者独享的生死信息差", recommended_for_stage=True),
+            ClimaxCandidate(id="climax_3", title="红烛重燃识破茶汤毒计", category="信息差", score=90, source_quote="看着茶汤浮沫上那一丝几乎不可察的碧色，唇角缓缓勾起冷笑。", reason="开场第一眼就点明茶里有毒，很快立住重生后的信息优势", recommended_for_stage=True),
         ],
         hook_plans=[
             HookPlan(
                 id="hook_1",
-                name=f"{stage_spec.stage_label}·重生撕婚书+门外新人物",
-                angle="信息差开局 + 当众反杀 + 门外霸道接盘悬念",
-                opening_hook="红烛刚燃到第三寸，她睁眼认出这杯合卺茶就是前世毒哑自己的索命汤",
-                escalation="庶妹还在装好心劝饮，她反手把婚书扯成两半：这门亲事，侯府高攀不起",
-                cliffhanger="满堂讥笑没人敢娶时，朱漆大门被风雪推开，门外玄衣男人只留下一句：顾家不要的，本王来娶",
-                why_fit_crm=f"针对【{stage_spec.stage_label}】人群心态：{stage_spec.user_mindset}",
+                name="重生拒茶撕婚书 + 摄政王破门",
+                angle="看穿毒计当众退婚，紧接着门外强援抢亲",
+                opening_hook="红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
+                escalation="庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
+                cliffhanger="满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
+                why_fit_crm=f"开篇直接进入退婚对峙与门外抢亲，满足【{stage_spec.stage_label}】读者对快节奏反杀的偏好。",
                 selected_climax_ids=["climax_3", "climax_1", "climax_2"],
             ),
             HookPlan(
                 id="hook_2",
-                name="毒茶反杀对峙流",
-                angle="强化姐妹正面交锋的紧张窒息感",
-                opening_hook="大喜之日，庶妹亲手递来的安神茶水面泛着一缕碧色剧毒",
+                name="毒茶反杀对峙",
+                angle="强化姐妹正面交锋的紧张氛围",
+                opening_hook="大喜之日，庶妹亲手递来的安神茶水面泛着一缕碧色",
                 escalation="她冷笑推开茶盏当众撕毁婚书，让算计落空",
-                cliffhanger="众人以为她自断后路，殊不知门外雪夜里早有一双眼睛等了她两世",
-                why_fit_crm="强冲突对话结构，适合情感张力拉满。",
+                cliffhanger="众人以为她自断后路，却不知雪夜门外早有人专程来接她",
+                why_fit_crm="以姐妹正面交锋作为主线，对话冲突更紧凑。",
                 selected_climax_ids=["climax_3", "climax_1"],
             ),
         ],
@@ -342,115 +342,419 @@ def build_mock_comic(req: GenerateComicRequest) -> GenerateComicResponse:
         mode="mock_preview",
         model_used="offline-preview-fixture",
         comic_title=req.novel_title,
-        story_arc_summary=f"基于【{req.selected_hook.name}】拆分为 {req.panel_count} 格条漫：前格定妆建信息差，中段爆发反杀，末格强悬念截断。",
-        consistency_strategy="将主角外貌、服饰与主色调固化为 fixed_prompt_anchor，Phase 2 生成第 1 格定妆图后作为参考图注入第 2 至末格，最后由程序叠放无乱码字幕并拼版。",
+        story_arc_summary=f"按“{req.selected_hook.name}”拆为 {req.panel_count} 格分镜：先立人物处境，再推进核心冲突，最后停在悬念处。",
+        consistency_strategy="将主角外貌、服饰与主色调固化为 fixed_prompt_anchor，Phase 2 生成第 1 格定妆图后作为参考图注入第 2 至末格，最后由程序叠放字幕并拼版。",
         character_lock=req.existing_character_lock or locks,
         panels=panels,
     )
 
 
+def _short_title(title: str, max_len: int) -> str:
+    """Shorten long novel titles at natural punctuation boundaries."""
+    clean = (title or "").strip()
+    if len(clean) <= max_len:
+        return clean
+    for sep in ("：", ":", "，", ",", " "):
+        if sep in clean:
+            head = clean.split(sep, 1)[0].strip()
+            if 2 <= len(head) <= max_len:
+                return head
+    return clean[: max(1, max_len - 1)] + "…"
+
+
 def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
-    """Return stage-differentiated offline preview copy with live compliance validation."""
+    """Return stage-differentiated, natural-toned offline preview copy with compliance validation."""
     stage_spec = get_stage_spec(req.crm_stage)
     channels = resolve_channels(req.crm_stage, req.channels)
     title = req.novel_title
     hook = req.selected_hook
 
-    templates: Dict[str, Dict[str, Any]] = {
-        "douyin": {
-            "title": f"#{req.genre.split('·')[0].strip()} 退婚当场他推门进来了！《{title[:12]}》",
-            "body": (
-                f"前3秒：{hook.opening_hook}。\n"
-                f"接着更绝的是——{hook.escalation}！\n"
-                f"换作别人早就忍气吞声了，偏偏主角一步不退，直接当众掀桌。\n"
-                f"就在全场以为彻底收不了场时，{hook.cliffhanger}！\n"
-                f"后续反杀到底有多解气？去小说平台搜《{title}》，第一章免费直接看！"
-            ),
-            "hashtags": ["#小说推荐", "#高能反转", "#推文漫画", "#熬夜必看"],
-            "cta": f"搜书名《{title}》看完整下一幕",
-            "extra_fields": {
-                "estimated_duration": "约 45 秒",
-                "opening_3s_hook": hook.opening_hook,
+    is_suspense = "陈默" in req.novel_text or "404" in title
+    is_urban = "林舟" in req.novel_text or "投行" in title
+    is_ancient = "苏锦宁" in req.novel_text or "摄政王" in title
+
+    if is_suspense:
+        templates: Dict[str, Dict[str, Any]] = {
+            "douyin": {
+                "title": f"#悬疑小说 查完监控才发现，404号病人居然是他自己",
+                "body": (
+                    "凌晨两点四十，心理医生陈默在值班室翻开刚收治的 404 号病人档案。\n"
+                    "病历背面画满了停在三点十五分的红色钟表——和他三年前失踪的妹妹日记里一模一样。\n"
+                    "他拎着手电冲去 404 病房，床铺叠得整整齐齐，墙上却用指甲刻着：别信白天的院长。\n"
+                    "冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。\n"
+                    f"门外护士轻声喊他回病房吃药。搜《{title}》，看后面到底谁在说谎。"
+                ),
+                "hashtags": ["#悬疑小说", "#反转", "#推文", "#睡前故事"],
+                "cta": f"搜《{title}》看下一章真相",
+                "extra_fields": {
+                    "estimated_duration": "约 45 秒",
+                    "opening_3s_hook": "404 号病人的病历上，画着失踪妹妹三年前的暗号",
+                },
             },
-        },
-        "xiaohongshu": {
-            "title": "一开局就当众掀桌！这本太解压了",
-            "body": (
-                f"姐妹们，好久没看到不内耗、有仇当场就报的主角了！\n"
-                f"开篇直接就是高压名场面：{hook.opening_hook}。\n"
-                f"最爽的是主角完全不按套路出牌，{hook.escalation}，看得我鸡皮疙瘩都起来了！\n"
-                f"本来以为这就够解气了，结果结尾直接空降狠角色：{hook.cliffhanger}……\n"
-                f"你们觉得这种开局直接硬刚还是先隐忍更带感？评论区聊聊，书名《{title}》先码住！"
-            ),
-            "hashtags": ["#推文", "#小说安利", "#爽文", "#反转结局", "#书荒救星"],
-            "cta": "点赞收藏防走丢，搜书名追全本",
-            "extra_fields": {
-                "cover_line": "前3秒就开撕，这主角绝不内耗",
-                "interaction_question": "遇到这种局，你选当场撕破脸还是暗中反杀？",
+            "xiaohongshu": {
+                "title": "翻完监控那一刻，后背真凉了一下",
+                "body": (
+                    "昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n"
+                    "值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，"
+                    "跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n"
+                    "他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n"
+                    "结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n"
+                    f"你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《{title}》。"
+                ),
+                "hashtags": ["#推文", "#悬疑小说", "#反转", "#书单分享"],
+                "cta": "想盘时间线的可以先搜书名看第一章",
+                "extra_fields": {
+                    "cover_line": "监控里的 404 号病人，居然是医生自己",
+                    "interaction_question": "到底是院长在洗记忆，还是陈默一直在发病？",
+                },
             },
-        },
-        "weibo": {
-            "title": f"【高能书单】《{title[:16]}》开篇直接拉满张力",
-            "body": (
-                f"分享一本开篇三分钟就进入高潮的宝藏文《{title}》！\n"
-                f"主线就是一句话：{req.core_conflict}\n"
-                f"高光名场面节选：{hook.escalation}——紧接着{hook.cliffhanger}。\n"
-                f"节奏飞快不注水，强推点开试读第一章！"
-            ),
-            "hashtags": ["#小说推文#", f"#{title}#", "#高能名场面#"],
-            "cta": "点击搜索书名免费试读第一章",
-            "extra_fields": {
-                "topic_tag": f"#{title}#",
-                "highlight_quote": hook.cliffhanger,
+            "weibo": {
+                "title": "这本悬疑开篇节奏很紧凑，最后一句话很抓人",
+                "body": (
+                    f"推一本开篇信息量很大的悬疑文《{title}》。\n"
+                    "值班心理医生顺着病人留下的钟表标记去查房，结果在空病房看到“别信院长”的刻字，"
+                    "调出走廊监控后却看见穿着白大褂的自己走进病房换上了病号服。\n"
+                    "最后值班护士隔着玻璃问他“404号，你怎么又跑出来了”，悬念留得很足，喜欢烧脑线的可以试读第一章。"
+                ),
+                "hashtags": ["#悬疑推文#", f"#{title}#", "#小说推荐#"],
+                "cta": "搜索书名试读第一章",
+                "extra_fields": {
+                    "topic_tag": f"#{title}#",
+                    "highlight_quote": "404 号，你怎么又跑到医生值班室来了？该吃今晚的镇静剂了。",
+                },
             },
-        },
-        "app_push": {
-            "title": "别走！门外那位已开口",
-            "body": "限免券到账，快看退婚后怎么打脸",
-            "hashtags": [],
-            "cta": "点击直达上次断更章节",
-            "extra_fields": {
-                "deep_link_tip": "直跳第 1-2 章交锋断更处并自动弹窗领赠币",
-                "send_timing": "晚间 20:30-22:00 睡前阅读高峰",
+            "app_push": {
+                "title": "监控里换上病号服的是他自己",
+                "body": "404号病例限免中，回来看真相",
+                "hashtags": [],
+                "cta": "点击回到上次阅读章节",
+                "extra_fields": {
+                    "deep_link_tip": "直跳第 2 章监控室对峙处并弹出回归读币",
+                    "send_timing": "晚间 21:30-23:00 夜间阅读时段",
+                },
             },
-        },
-        "sms_community": {
-            "title": "断更处限免已开！反杀就在下章",
-            "body": (
-                "{用户昵称}，上次你看到主角被逼到绝境刚好停住！"
-                f"《{title[:14]}》第2-5章已开放限时免费，神秘人物刚登场，马上回来看反杀后续！拒收请回R"
-            ),
-            "hashtags": ["#限时免费", "#老读者回归福利"],
-            "cta": "点专属链接领取限免券继续读",
-            "extra_fields": {
-                "benefit_hook": "限时免费 4 章 + 50 书币回归礼",
-                "compliance_suffix": "拒收请回R",
+            "sms_community": {
+                "title": "第404号病历限时免费已开启",
+                "body": (
+                    "{用户昵称}，上次你看到监控回放那一幕还没揭晓！"
+                    f"《{_short_title(title, 12)}》第2-5章已开放限免，护士门外这句到底什么意思，点开继续看。拒收请回R"
+                ),
+                "hashtags": ["#限时免费", "#读者福利"],
+                "cta": "领取限免券回到断点继续读",
+                "extra_fields": {
+                    "benefit_hook": "第 2-5 章限免 + 50 书币回归礼",
+                    "compliance_suffix": "拒收请回R",
+                },
             },
-        },
-        "in_app_modal": {
-            "title": "下一秒当场反杀！",
-            "body": "新人物已推门入场，真相就在下章揭晓。现在加入追更享首章半价解锁！",
-            "hashtags": [],
-            "cta": "立即解锁下一章揭晓后续",
-            "extra_fields": {
-                "button_text": "立即解锁下章",
-                "secondary_button": "先加书架",
+            "in_app_modal": {
+                "title": "医生还是404号病人？",
+                "body": "监控画面与护士的话彻底矛盾，下一章立刻揭开三年前妹妹失踪的线索。首章解锁享半价。",
+                "hashtags": [],
+                "cta": "解锁下一章看时间线真相",
+                "extra_fields": {
+                    "button_text": "立即解锁下章",
+                    "secondary_button": "先加书架",
+                },
             },
-        },
-        "chapter_end_guide": {
-            "title": "本章完 · 大反转就在下一章",
-            "body": (
-                "卡在这里是不是心痒难耐？神秘强援刚刚推门入局，"
-                "下一章主角不仅要当场算清旧账，更深层的暗线也会揭开！点击继续阅读追更不迷路。"
-            ),
-            "hashtags": ["#追更不停", "#下章高能"],
-            "cta": "点右下角立即进入下一章",
-            "extra_fields": {
-                "next_chapter_preview": "主角当场摊牌 + 神秘人物真实身份初露端倪",
-                "action_prompt": "加书架防丢 + 自动解锁下一章",
+            "chapter_end_guide": {
+                "title": "本章完 · 下一章揭晓记忆盲区",
+                "body": (
+                    "墙上的刻字是真的，监控画面也是真的，究竟是谁删掉了那五分钟的记忆？"
+                    "下一章陈默被带回病房后发现了院长办公室的秘密，点继续阅读往下追。"
+                ),
+                "hashtags": ["#悬疑追更", "#下章揭秘"],
+                "cta": "点击继续阅读下一章",
+                "extra_fields": {
+                    "next_chapter_preview": "病房暗格里的旧病历 + 院长白天的真实身份",
+                    "action_prompt": "加书架继续看下一章",
+                },
             },
-        },
-    }
+        }
+    elif is_urban:
+        templates = {
+            "douyin": {
+                "title": f"#职场小说 实习生刚交工牌，投行大屏十秒后全线飙红",
+                "body": (
+                    "周五晚上十点半，投行三十八楼会议室，总监把林舟熬三个通宵写的风控模型拍在桌上，"
+                    "署名写给了关系户，当着二十多个合伙人宣布林舟明天走人。\n"
+                    "林舟没争一句，放下工牌签完离职单，只淡淡留了一句：核心校验密钥十秒后自动解绑。\n"
+                    "总监嗤笑他吓唬人。十秒一到，大屏一片猩红，三台服务器齐鸣报警，关系户对着报错一行都改不动。\n"
+                    f"正乱着呢，对家顶级私募老总拿着千万年薪合同推门进来。搜《{title}》，第一章免费看。"
+                ),
+                "hashtags": ["#职场爽文", "#小说推荐", "#商战", "#打脸"],
+                "cta": f"搜《{title}》看投行怎么收场",
+                "extra_fields": {
+                    "estimated_duration": "约 45 秒",
+                    "opening_3s_hook": "模型被改了署名，总监当着二十位合伙人宣布淘汰他",
+                },
+            },
+            "xiaohongshu": {
+                "title": "实习生刚交工牌，投行大屏就红了",
+                "body": (
+                    "这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n"
+                    "熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n"
+                    "林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n"
+                    "总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n"
+                    f"偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《{title}》，喜欢冷静技术流主角的可以看看。"
+                ),
+                "hashtags": ["#推文", "#职场小说", "#都市爽文", "#书荒推荐"],
+                "cta": "搜书名试读开篇两章",
+                "extra_fields": {
+                    "cover_line": "交完门禁卡，十秒后全厅系统报警",
+                    "interaction_question": "遇到被抢功还被扫地出门的情况，你会当场掀桌还是留一手？",
+                },
+            },
+            "weibo": {
+                "title": f"《{title}》开篇这段职场反杀写得很利落",
+                "body": (
+                    f"推荐一本都市技术流《{title}》。\n"
+                    "核心风控模型被总监强改署名后，实习生林舟二话不说交回门禁卡走人，"
+                    "只提醒了一句个人测试凭证十秒后自动解绑。\n"
+                    "刚走出会议室，全厅行情监控瞬间飘红报警，而对家私募掌门人已经拿着千万年薪合同在玻璃门外候着。"
+                    "不靠大喊大叫，用专业壁垒完成反杀，节奏很顺。"
+                ),
+                "hashtags": ["#小说推文#", f"#{title}#", "#都市职场#"],
+                "cta": "点击搜索书名试读第一章",
+                "extra_fields": {
+                    "topic_tag": f"#{title}#",
+                    "highlight_quote": "林工，车在楼下，我们的风控台等你签字。",
+                },
+            },
+            "app_push": {
+                "title": "密钥解绑后，投行大屏全红了",
+                "body": "千万年薪合同已递到门口，点开续读",
+                "hashtags": [],
+                "cta": "直达林舟离职后的下一幕",
+                "extra_fields": {
+                    "deep_link_tip": "跳转第 2 章私募签约与总监求饶段落",
+                    "send_timing": "晚间 20:30-22:00 下班通勤及睡前时段",
+                },
+            },
+            "sms_community": {
+                "title": "投行大屏报警之后，后续限免已开",
+                "body": (
+                    "{用户昵称}，上次你看到林舟交完门禁卡、私募老总带着合同推门刚好停住！"
+                    f"《{_short_title(title, 12)}》第2-5章已开限时免费，回来看总监怎么求他签字。拒收请回R"
+                ),
+                "hashtags": ["#限时免费", "#老读者回流"],
+                "cta": "领取限免券继续阅读",
+                "extra_fields": {
+                    "benefit_hook": "限时免费 4 章 + 50 书币",
+                    "compliance_suffix": "拒收请回R",
+                },
+            },
+            "in_app_modal": {
+                "title": "总监开始慌了，签不签？",
+                "body": "对家私募千万合同就在眼前，陆氏投行跨境敞口还在扩大，下一章看林舟如何开出条件。",
+                "hashtags": [],
+                "cta": "立即解锁下一章看签约反转",
+                "extra_fields": {
+                    "button_text": "立即解锁下章",
+                    "secondary_button": "先加书架",
+                },
+            },
+            "chapter_end_guide": {
+                "title": "本章完 · 总监追下电梯求救场",
+                "body": (
+                    "大屏报警只是第一波冲击，陆氏投行的跨境盘口撑不过今晚。"
+                    "下一章沈知行开出底薪之外的对赌条款，而周明远追到楼下拦车，点击继续往下看。"
+                ),
+                "hashtags": ["#都市追更", "#下章更爽"],
+                "cta": "点击继续阅读下一章",
+                "extra_fields": {
+                    "next_chapter_preview": "楼下拦车求救场 + 林舟反手提出三条硬条件",
+                    "action_prompt": "加书架追更下一章",
+                },
+            },
+        }
+    elif is_ancient:
+        templates = {
+            "douyin": {
+                "title": "#古言重生 拜堂前撕了婚书，门外摄政王却带雪来抢亲",
+                "body": (
+                    "红烛燃到第三寸，苏锦宁醒过来的时候，庶妹正端着那盏合卺茶笑眯眯劝她喝下去。\n"
+                    "上一世她信了这一声姐姐，一杯茶下肚哑了嗓子，侯府满门跟着被扣上通敌罪名。\n"
+                    "这一回，她看见茶沫上那一丝淡得几乎察觉不到的碧色，没有伸手接茶，直接把桌面签着名字的婚书撕成了两半。\n"
+                    "庶妹当场变脸尖叫，问她退了顾家的亲全京城谁还敢娶。\n"
+                    f"话音没落，大门被风雪推开，摄政王裴砚立在逆光里：顾家不要的，本王来娶。搜《{title}》看后续。"
+                ),
+                "hashtags": ["#古言推文", "#重生复仇", "#小说推荐", "#强强"],
+                "cta": f"搜书名《{title}》试读第一章",
+                "extra_fields": {
+                    "estimated_duration": "约 45 秒",
+                    "opening_3s_hook": "拜堂前夜睁眼，庶妹正笑着递来前世那杯毒茶",
+                },
+            },
+            "xiaohongshu": {
+                "title": "刚重刷完这章，退婚那段真不憋屈",
+                "body": (
+                    "开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n"
+                    "结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n"
+                    "最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n"
+                    f"想看女主接下来怎么收拾侯府那几位的，可以搜《{title}》第一章试试。"
+                ),
+                "hashtags": ["#古言安利", "#推文", "#重生文", "#女主不憋屈"],
+                "cta": "喜欢这种果断型女主的可以先码住书名",
+                "extra_fields": {
+                    "cover_line": "当众扯碎婚书，摄政王正好推门进来",
+                    "interaction_question": "遇到这种局，你支持当场撕破脸退婚，还是先假意应付再算账？",
+                },
+            },
+            "weibo": {
+                "title": "推荐一本古言开篇，退婚和抢亲衔接得很顺",
+                "body": (
+                    f"分享一本开篇冲突很立得住的古言《{title}》。\n"
+                    "女主在拜堂前夜醒来，看穿庶妹茶盏里的毒计后没有隐忍周旋，直接当着全厅宾客撕碎婚书。\n"
+                    "就在庶妹讥讽她自断退路的那一刻，门外风雪里的摄政王踏进暖阁留下一句“顾家不要的，本王来娶”。"
+                    "人物立得很快，试读第一章就能看下去。"
+                ),
+                "hashtags": ["#古言推文#", f"#{title}#", "#重生小说#"],
+                "cta": "搜索书名免费试读第一章",
+                "extra_fields": {
+                    "topic_tag": f"#{title}#",
+                    "highlight_quote": "顾家不要的，本王来娶。",
+                },
+            },
+            "app_push": {
+                "title": "撕完婚书，摄政王在门外开口了",
+                "body": "限免已开，回来接着看退婚后怎么算账",
+                "hashtags": [],
+                "cta": "点击直达上次断更章节",
+                "extra_fields": {
+                    "deep_link_tip": "直跳第 1-2 章摄政王入府对峙处",
+                    "send_timing": "晚间 20:30-22:00 睡前阅读高峰",
+                },
+            },
+            "sms_community": {
+                "title": "《嫡女重生》断更处限免已开",
+                "body": (
+                    "{用户昵称}，上次你看到苏锦宁当众撕毁婚书、摄政王推门进来刚好停住！"
+                    f"《{_short_title(title, 12)}》第2-5章已开放限免，回来看她怎么清算旧账。拒收请回R"
+                ),
+                "hashtags": ["#限时免费", "#老读者福利"],
+                "cta": "点击领取限免券继续读",
+                "extra_fields": {
+                    "benefit_hook": "限时免费 4 章 + 50 书币回归礼",
+                    "compliance_suffix": "拒收请回R",
+                },
+            },
+            "in_app_modal": {
+                "title": "摄政王当众抢亲，侯府慌了",
+                "body": "顾家与庶妹的算计全盘落空，下一章看苏锦宁如何当场验茶定罪。解锁享首章半价。",
+                "hashtags": [],
+                "cta": "立即解锁下一章看验茶对质",
+                "extra_fields": {
+                    "button_text": "立即解锁下章",
+                    "secondary_button": "先加书架",
+                },
+            },
+            "chapter_end_guide": {
+                "title": "本章完 · 下一章当场验毒算账",
+                "body": (
+                    "婚书撕了，摄政王也开了口，可那杯还端在庶妹手里的合卺茶怎么处置？"
+                    "下一章裴砚递出随身银针，侯府众人脸色彻底挂不住了，点继续阅读往下看。"
+                ),
+                "hashtags": ["#古言追更", "#下章算账"],
+                "cta": "点击继续进入下一章",
+                "extra_fields": {
+                    "next_chapter_preview": "银针验毒抓现行 + 裴砚私下留给苏锦宁的真正条件",
+                    "action_prompt": "加书架继续看下一章",
+                },
+            },
+        }
+    else:
+        templates = {
+            "douyin": {
+                "title": f"#{req.genre.split('·')[0].strip()} 《{_short_title(title, 16)}》开头这段反转挺有意思",
+                "body": (
+                    f"{hook.opening_hook}。\n"
+                    f"紧接着，{hook.escalation}。\n"
+                    f"原本众人以为局势已经定死，谁料下一秒{hook.cliffhanger}。\n"
+                    f"想看后面的走向，去小说平台搜《{title}》，第一章可以直接试读。"
+                ),
+                "hashtags": ["#小说推荐", "#好书分享", "#故事"],
+                "cta": f"搜书名《{title}》试读第一章",
+                "extra_fields": {
+                    "estimated_duration": "约 40 秒",
+                    "opening_3s_hook": hook.opening_hook,
+                },
+            },
+            "xiaohongshu": {
+                "title": f"看《{_short_title(title, 14)}》开头停不下来",
+                "body": (
+                    f"最近在看这本《{title}》，开头一上来就把局面推到了紧绷处：{hook.opening_hook}。\n"
+                    f"原本以为角色会退让，结果转头{hook.escalation}。\n"
+                    f"卡在末尾这句也很吊胃口——{hook.cliffhanger}。\n"
+                    "整体节奏不算拖沓，你们平时更偏爱快节奏反转还是慢热铺垫？"
+                ),
+                "hashtags": ["#推文", "#小说分享", "#书荒救星"],
+                "cta": "搜书名试读开篇章节",
+                "extra_fields": {
+                    "cover_line": _short_title(hook.opening_hook, 20),
+                    "interaction_question": "遇到这个局面，你站主角的决定吗？",
+                },
+            },
+            "weibo": {
+                "title": f"分享小说《{_short_title(title, 16)}》开篇片段",
+                "body": (
+                    f"整理一下《{title}》开头的主线矛盾：{req.core_conflict}\n"
+                    f"{hook.opening_hook}，随后{hook.escalation}，末尾停在“{hook.cliffhanger}”。\n"
+                    "开篇铺陈简洁，可以直接去试读第一章。"
+                ),
+                "hashtags": ["#小说推文#", f"#{title}#"],
+                "cta": "搜索书名免费试读第一章",
+                "extra_fields": {
+                    "topic_tag": f"#{title}#",
+                    "highlight_quote": hook.cliffhanger,
+                },
+            },
+            "app_push": {
+                "title": f"《{_short_title(title, 10)}》后续已更新",
+                "body": "限免章节开放中，点开继续看下文",
+                "hashtags": [],
+                "cta": "点击回到上次阅读章节",
+                "extra_fields": {
+                    "deep_link_tip": "直跳用户上次阅读断更位置",
+                    "send_timing": "晚间 20:30-22:00 睡前时段",
+                },
+            },
+            "sms_community": {
+                "title": f"《{_short_title(title, 12)}》限免阅读提醒",
+                "body": (
+                    "{用户昵称}，你之前看过的《"
+                    f"{_short_title(title, 12)}》第2-5章现已开放限时免费，点开接着看后续转折。拒收请回R"
+                ),
+                "hashtags": ["#限时免费", "#读者福利"],
+                "cta": "点链接领取限免券",
+                "extra_fields": {
+                    "benefit_hook": "限时免费 4 章",
+                    "compliance_suffix": "拒收请回R",
+                },
+            },
+            "in_app_modal": {
+                "title": "关键转折就在下一章",
+                "body": "刚才留下的悬念将在下一章揭晓，现在继续阅读可享首章优惠解锁。",
+                "hashtags": [],
+                "cta": "立即解锁下一章",
+                "extra_fields": {
+                    "button_text": "立即解锁下章",
+                    "secondary_button": "先加书架",
+                },
+            },
+            "chapter_end_guide": {
+                "title": "本章完 · 下一章揭晓后续",
+                "body": (
+                    f"故事正好卡在“{_short_title(hook.cliffhanger, 28)}”这一幕，"
+                    "下一章将直接交代冲突结果与新人物来意，点击继续阅读往下追。"
+                ),
+                "hashtags": ["#继续阅读", "#下章精彩"],
+                "cta": "点击进入下一章",
+                "extra_fields": {
+                    "next_chapter_preview": "承接本章末转折的正面回应",
+                    "action_prompt": "加书架继续看下一章",
+                },
+            },
+        }
 
     items: List[ChannelCopyItem] = []
     for spec in channels:
@@ -485,7 +789,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
         model_used="offline-preview-fixture",
         crm_stage=req.crm_stage,
         stage_label=stage_spec.stage_label,
-        strategy_rationale=f"当前面向【{stage_spec.target_segment}】，采用“{stage_spec.hook_selection_rule}”的切入策略，确保各渠道在长度、福利与悬念停顿点上形成清晰区分。",
+        strategy_rationale=f"面向{stage_spec.target_segment}：{stage_spec.hook_selection_rule}，并按各渠道阅读习惯控制篇幅与收口动作。",
         cta_framework=list(stage_spec.cta_framework),
         channel_copies=items,
     )

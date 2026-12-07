@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HookLab 钩子工坊 · 小说 CRM 内容营销 Agent</title>
+  <title>阅策 CRM · 小说内容运营工作台</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="appbar">
     <div class="brand">
       <div class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v10a4 4 0 1 0 8 0v-2"/><path d="M15 9l2 2 2-2"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </div>
       <div class="brand-text">
-        <span class="brand-name">HookLab 钩子工坊</span>
-        <span class="brand-sub">小说 CRM 内容营销 Agent</span>
+        <span class="brand-name">阅策 CRM</span>
+        <span class="brand-sub">小说分镜与用户触达工作台</span>
       </div>
     </div>
 
@@ -60,10 +60,10 @@
     <section id="view-source" class="view is-active" aria-labelledby="source-heading">
       <div class="view-head">
         <div>
-          <p class="eyebrow">Step 01 · 素材与投放设定</p>
-          <h1 id="source-heading" class="display">把一段小说，变成一次精准触达</h1>
+          <p class="eyebrow">Step 01 · 样章与投放目标</p>
+          <h1 id="source-heading" class="display">导入小说样章，选定读者与渠道</h1>
         </div>
-        <p class="view-lede">贴入样章并选好面向哪一类读者。Agent 会先给出爽点与钩子方案让你确认，再分两路产出漫画分镜和 CRM 文案。</p>
+        <p class="view-lede">贴入试读章节并选定目标读者。系统先梳理人物矛盾与爽点供你筛选，确认后再生成分镜脚本和对应渠道文案。</p>
       </div>
 
       <div class="source-grid">
@@ -86,7 +86,7 @@
 
         <aside class="settings">
           <div class="setting-block">
-            <div class="setting-label">读者处在哪个阶段</div>
+            <div class="setting-label">读者阶段</div>
             <div id="journey" class="journey" role="radiogroup" aria-label="CRM 触达阶段"></div>
             <div id="journey-detail" class="journey-detail"></div>
           </div>
@@ -141,10 +141,10 @@
 
           <div class="settings-actions">
             <button type="button" id="btn-analyze-live" class="btn btn-primary btn-lg">
-              解析小说，策划钩子
+              拆解剧情与爽点
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
-            <button type="button" id="btn-analyze-demo" class="btn btn-ghost">没有 API Key？先看离线演示</button>
+            <button type="button" id="btn-analyze-demo" class="btn btn-ghost">未接模型？先看演示效果</button>
           </div>
         </aside>
       </div>
@@ -154,7 +154,7 @@
     <section id="view-plan" class="view" aria-labelledby="plan-heading">
       <div class="plan-hero">
         <div class="plan-hero-main">
-          <p class="eyebrow">Step 02 · 策划确认 <span id="plan-model-tag" class="tag-soft"></span></p>
+          <p class="eyebrow">Step 02 · 筛选爽点与切入点 <span id="plan-model-tag" class="tag-soft"></span></p>
           <h1 id="plan-heading" class="display"></h1>
           <p id="plan-summary" class="plan-summary"></p>
         </div>
@@ -175,8 +175,8 @@
 
           <section class="panel-block">
             <header class="block-head">
-              <h2>爽点热度榜</h2>
-              <span class="block-note">勾选参与生成的爽点</span>
+              <h2>剧情看点排序</h2>
+              <span class="block-note">勾选写进分镜和文案的片段</span>
             </header>
             <ol id="climax-board" class="heat"></ol>
           </section>
@@ -185,7 +185,7 @@
         <div class="plan-col">
           <section class="panel-block hook-block">
             <header class="block-head">
-              <h2>钩子方案</h2>
+              <h2>切入方案</h2>
               <span id="hook-stage-tag" class="tag-indigo"></span>
             </header>
             <div id="hook-tabs" class="hook-tabs" role="tablist"></div>
@@ -195,21 +195,21 @@
               <li class="beat">
                 <span class="beat-mark">开场</span>
                 <div class="beat-body">
-                  <label for="edit-opening-hook">第 1 格 / 前 3 秒抛出的信息差</label>
+                  <label for="edit-opening-hook">开头直接抛出矛盾或反差场景</label>
                   <textarea id="edit-opening-hook" rows="2" class="beat-input"></textarea>
                 </div>
               </li>
               <li class="beat">
                 <span class="beat-mark">升级</span>
                 <div class="beat-body">
-                  <label for="edit-escalation">中段反杀或冲突推进</label>
+                  <label for="edit-escalation">中段冲突推进与局势反转</label>
                   <textarea id="edit-escalation" rows="2" class="beat-input"></textarea>
                 </div>
               </li>
               <li class="beat beat-end">
                 <span class="beat-mark">断点</span>
                 <div class="beat-body">
-                  <label for="edit-cliffhanger">停在哪一秒，把答案留给正文</label>
+                  <label for="edit-cliffhanger">结尾悬念收口，留白引导看下文</label>
                   <textarea id="edit-cliffhanger" rows="2" class="beat-input"></textarea>
                 </div>
               </li>
@@ -224,9 +224,9 @@
           修改素材
         </button>
         <div class="dock-right">
-          <button type="button" id="btn-run-comic-only" class="btn btn-ghost">只做漫画</button>
-          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">只做文案</button>
-          <button type="button" id="btn-run-both" class="btn btn-primary">确认方案，同时生成两路产出</button>
+          <button type="button" id="btn-run-comic-only" class="btn btn-ghost">只生成分镜</button>
+          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">只生成文案</button>
+          <button type="button" id="btn-run-both" class="btn btn-primary">确认方案，生成分镜与文案</button>
         </div>
       </div>
     </section>
@@ -235,8 +235,8 @@
     <section id="view-output" class="view" aria-labelledby="output-heading">
       <div class="output-head">
         <div>
-          <p class="eyebrow">Step 03 · 产出</p>
-          <h1 id="output-heading" class="display">漫画分镜与 CRM 文案</h1>
+          <p class="eyebrow">Step 03 · 成品查看</p>
+          <h1 id="output-heading" class="display">分镜脚本与渠道文案</h1>
         </div>
         <div class="out-switch" role="tablist" aria-label="产出类型">
           <button type="button" class="out-tab is-on" data-pane="comic" role="tab">
@@ -250,7 +250,7 @@
 
       <!-- Comic pane -->
       <div id="pane-comic" class="pane is-on">
-        <div id="comic-empty" class="empty-note">还没有生成漫画分镜。回到策划页点击“只做漫画”或“同时生成”。</div>
+        <div id="comic-empty" class="empty-note">尚未生成分镜，可回上一步点击“只生成分镜”或“确认方案，生成分镜与文案”。</div>
         <div id="comic-content" class="hidden">
           <div class="pane-bar">
             <div class="pane-bar-text">
@@ -277,11 +277,11 @@
 
       <!-- Copy pane -->
       <div id="pane-copy" class="pane">
-        <div id="copy-empty" class="empty-note">还没有生成 CRM 文案。回到策划页点击“只做文案”或“同时生成”。</div>
+        <div id="copy-empty" class="empty-note">尚未生成文案，可回上一步点击“只生成文案”或“确认方案，生成分镜与文案”。</div>
         <div id="copy-content" class="hidden">
           <div class="pane-bar">
             <div class="pane-bar-text">
-              <div class="setting-label">切换阶段即重新生成该阶段文案</div>
+              <div class="setting-label">切换读者阶段，重生成对应渠道文案</div>
               <div id="copy-stage-seg" class="seg seg-stage"></div>
             </div>
             <div class="pane-bar-actions">
@@ -299,7 +299,7 @@
             <nav id="channel-nav" class="channel-nav" aria-label="渠道"></nav>
             <div class="device-wrap">
               <div id="device" class="device"></div>
-              <div class="device-cap">真机效果示意</div>
+              <div class="device-cap">移动端效果预览</div>
             </div>
             <div id="copy-fields" class="copy-fields"></div>
           </div>

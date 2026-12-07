@@ -1,4 +1,4 @@
-/* HookLab 钩子工坊 · front-end controller */
+/* 阅策 CRM · front-end controller */
 
 const VISUAL_STYLES = ["Q版古风漫画", "日系黑白", "国潮插画", "现代都市漫"];
 const PANEL_OPTIONS = [3, 4, 5];
@@ -23,7 +23,7 @@ const ICON_WARN =
 
 const EXTRA_LABELS = {
   estimated_duration: "预计时长",
-  opening_3s_hook: "前 3 秒钩子",
+  opening_3s_hook: "开场抓手",
   cover_line: "封面大字",
   interaction_question: "评论区互动问题",
   topic_tag: "话题标签",
@@ -252,9 +252,9 @@ function renderJourney() {
 
   const spec = stageSpec(state.crmStage);
   $("journey-detail").innerHTML = spec
-    ? `<div><b>对谁说：</b>${escapeHtml(spec.target_segment)}</div>
-       <div><b>怎么选钩子：</b>${escapeHtml(spec.hook_selection_rule)}</div>
-       <div><b>漫画停在哪：</b>${escapeHtml(spec.comic_breakpoint_rule)}</div>`
+    ? `<div><b>适用人群：</b>${escapeHtml(spec.target_segment)}</div>
+       <div><b>选点方向：</b>${escapeHtml(spec.hook_selection_rule)}</div>
+       <div><b>分镜收口：</b>${escapeHtml(spec.comic_breakpoint_rule)}</div>`
     : "";
 }
 
@@ -347,7 +347,7 @@ async function runAnalyze(useDemo) {
     return;
   }
   state.isDemoMode = useDemo;
-  setBusy(useDemo ? "载入离线演示数据" : "正在读小说、排爽点");
+  setBusy(useDemo ? "载入演示数据" : "正在梳理人物与剧情看点");
   try {
     const data = await apiPost(useDemo ? "/api/demo/analyze" : "/api/analyze", payload);
     state.analysis = data;
@@ -356,10 +356,10 @@ async function runAnalyze(useDemo) {
     state.hookEdits = {};
     state.expandedPanelPrompts.clear();
     $("comic-content").classList.add("hidden");
-    $("comic-empty").textContent = "还没有生成漫画分镜。回到策划页点击“只做漫画”或“同时生成”。";
+    $("comic-empty").textContent = "尚未生成分镜，可回上一步点击“只生成分镜”或“确认方案，生成分镜与文案”。";
     $("comic-empty").classList.remove("hidden");
     $("copy-content").classList.add("hidden");
-    $("copy-empty").textContent = "还没有生成 CRM 文案。回到策划页点击“只做文案”或“同时生成”。";
+    $("copy-empty").textContent = "尚未生成文案，可回上一步点击“只生成文案”或“确认方案，生成分镜与文案”。";
     $("copy-empty").classList.remove("hidden");
     setTrackDot("comic", "idle");
     setTrackDot("copy", "idle");
@@ -564,7 +564,7 @@ function buildCopyRequest(stageId) {
 async function runComic() {
   state.comicBusy = true;
   setTrackDot("comic", "run");
-  $("comic-empty").textContent = "正在生成角色设定与分镜脚本…";
+  $("comic-empty").textContent = "正在整理角色设定与分镜脚本…";
   if (!state.comicResult) $("comic-empty").classList.remove("hidden");
   try {
     const res = await apiPost(state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic", buildComicRequest());
@@ -574,7 +574,7 @@ async function runComic() {
     setTrackDot("comic", "ok");
   } catch (err) {
     setTrackDot("comic", "err");
-    $("comic-empty").textContent = "漫画分镜生成失败，可在策划页重试。";
+    $("comic-empty").textContent = "漫画分镜生成失败，可在上一步重试。";
     showError("漫画分镜生成失败", err.message);
   } finally {
     state.comicBusy = false;
@@ -585,7 +585,7 @@ async function runComic() {
 async function runCopy(stageId) {
   state.copyBusy = true;
   setTrackDot("copy", "run");
-  $("copy-empty").textContent = "正在按 CRM 阶段撰写各渠道文案…";
+  $("copy-empty").textContent = "正在生成各渠道文案…";
   if (!state.copyResult) $("copy-empty").classList.remove("hidden");
   $("copy-content").classList.toggle("is-loading", true);
   try {
@@ -596,7 +596,7 @@ async function runCopy(stageId) {
     setTrackDot("copy", "ok");
   } catch (err) {
     setTrackDot("copy", "err");
-    $("copy-empty").textContent = "文案生成失败，可在策划页重试。";
+    $("copy-empty").textContent = "文案生成失败，可在上一步重试。";
     showError("CRM 文案生成失败", err.message);
   } finally {
     state.copyBusy = false;
@@ -802,9 +802,9 @@ function renderDevice(item) {
   switch (item.channel_id) {
     case "douyin":
       html = `<div class="screen scr-video">
-        <div class="v-hook"><mark>前3秒</mark> ${escapeHtml(ex.opening_3s_hook || item.title)}</div>
+        <div class="v-hook">${escapeHtml(ex.opening_3s_hook || item.title)}</div>
         <div class="v-side"><i></i>12.4w<i></i>8392<i></i>分享</div>
-        <div class="v-user">@小说推文局</div>
+        <div class="v-user">@推书小记</div>
         <div class="v-text">${t}</div>
         <div class="v-tags">${tags}</div>
       </div>`;

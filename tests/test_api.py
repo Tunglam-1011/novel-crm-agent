@@ -22,7 +22,7 @@ client = TestClient(app)
 def test_root_and_metadata_endpoints():
     root_res = client.get("/")
     assert root_res.status_code == 200
-    assert "小说 CRM 内容营销 Agent" in root_res.text
+    assert "阅策 CRM" in root_res.text
 
     health_res = client.get("/api/health")
     assert health_res.status_code == 200
@@ -153,6 +153,8 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
             assert [c["channel_id"] for c in copy_data["channel_copies"]] == expected
             for item in copy_data["channel_copies"]:
                 assert item["compliance"]["passed"] is True, f"{sample_item['id']}/{stage}/{item['channel_id']} failed: {item['compliance']}"
+                for cliché in ("前3秒", "前 3 秒", "接着更绝的是", "换作别人早就"):
+                    assert cliché not in item["body"], f"Mechanical phrase {cliché} found in {sample_item['id']}/{item['channel_id']}"
 
 
 def test_live_endpoints_with_mocked_llm_client(monkeypatch):

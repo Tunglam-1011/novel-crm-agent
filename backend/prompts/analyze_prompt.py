@@ -60,7 +60,7 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
       "id": "hook_1",
       "name": "方案名称（如：开局信息差反杀流）",
       "angle": "切入视角（15字以内）",
-      "opening_hook": "开场钩子（用于第1格和文案前3秒，建立信息差或悬念）",
+      "opening_hook": "开场一句（用于第1格与文案开头，直接进入关键场景或人物处境，不写方法论标签）",
       "escalation": "中段情绪升级（推动反杀、打脸或对峙升级）",
       "cliffhanger": "尾段停顿断点（停在最吊胃口的一秒，不剧透结局）",
       "why_fit_crm": "解释为什么这套切入角度契合当前【{stage_spec.stage_label}】人群心理",
