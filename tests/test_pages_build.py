@@ -14,6 +14,7 @@ def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
 
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "/static/" not in html
+    assert "古言 · 重生复仇" not in html
     assert "./styles.css" in html
     assert "./static_data.js" in html
     assert "./app.js" in html
@@ -26,8 +27,12 @@ def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
     payload = json.loads(raw_json)
 
     assert len(payload["metadata"]["sample_novels"]) == 3
+    assert "自动匹配" in payload["metadata"]["visual_styles"]
+    assert len(payload["metadata"]["offer_presets"]) == 4
     for sample in payload["metadata"]["sample_novels"]:
         sid = sample["id"]
         assert set(payload["analyses"][sid].keys()) == {"acquisition", "recall", "conversion"}
         assert set(payload["copies"][sid].keys()) == {"acquisition", "recall", "conversion"}
+        for stage in ("acquisition", "recall", "conversion"):
+            assert set(payload["copies"][sid][stage].keys()) == {"none", "with_offer"}
         assert set(payload["comics"][sid].keys()) == {"3", "4", "5"}

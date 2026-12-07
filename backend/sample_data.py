@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from backend.crm_rules import CHANNEL_SPECS, get_stage_spec, resolve_channels, validate_channel_copy
+from backend.crm_rules import CHANNEL_SPECS, get_stage_spec, is_no_offer, resolve_channels, validate_channel_copy
 from backend.schemas import (
     AnalyzeResponse,
     ChannelCopyItem,
@@ -25,11 +25,10 @@ from backend.schemas import (
 SAMPLE_NOVELS: List[Dict[str, Any]] = [
     {
         "id": "rebirth_ancient",
-        "label": "古言 · 重生复仇",
+        "label": "样章一",
         "title": "嫡女重生：退婚那日，摄政王在门外等我",
-        "genre": "古言 · 重生复仇",
         "target_audience": "18-30 女性",
-        "visual_style": "Q版古风漫画",
+        "visual_style": "自动匹配",
         "content_format": "30 秒短视频",
         "text": (
             "红烛燃到第三寸，苏锦宁醒了。\n\n"
@@ -48,11 +47,10 @@ SAMPLE_NOVELS: List[Dict[str, Any]] = [
     },
     {
         "id": "urban_quant",
-        "label": "都市 · 职场逆袭",
+        "label": "样章二",
         "title": "实习生退场那天，整个投行跪求我签字",
-        "genre": "都市 · 逆袭打脸",
         "target_audience": "18-30 男性",
-        "visual_style": "现代都市漫",
+        "visual_style": "自动匹配",
         "content_format": "60 秒口播",
         "text": (
             "周五晚十点半，陆氏投行三十八楼会议室灯火通明。\n\n"
@@ -73,11 +71,10 @@ SAMPLE_NOVELS: List[Dict[str, Any]] = [
     },
     {
         "id": "suspense_404",
-        "label": "悬疑 · 烧脑反转",
+        "label": "样章三",
         "title": "第404号病历：医生，昨天那个病人是你自己",
-        "genre": "悬疑 · 反转",
         "target_audience": "25-40 女性",
-        "visual_style": "日系黑白",
+        "visual_style": "自动匹配",
         "content_format": "纯图文",
         "text": (
             "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n"
@@ -109,6 +106,8 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
             model_used="offline-preview-fixture",
             crm_stage=req.crm_stage,
             inferred_title=inferred_title,
+            inferred_genre="悬疑 · 心理推理",
+            suggested_visual_style="日系黑白",
             chapter_summary="值夜班心理医生陈默在新入院失忆患者404的病历上发现与三年前失踪妹妹完全相同的钟表标记，冲向空无一人的病房调看监控后，却发现昨晚走进404病房并换上病号服的正是自己。",
             core_conflict="坚信自己是主治医生的陈默，对抗被抹除的记忆盲区与隐藏在医院暗处的真相。",
             characters=[
@@ -142,6 +141,8 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
             model_used="offline-preview-fixture",
             crm_stage=req.crm_stage,
             inferred_title=inferred_title,
+            inferred_genre="都市 · 职场商战",
+            suggested_visual_style="全彩条漫",
             chapter_summary="核心技术被总监抢功并遭当众辞退的实习生林舟平静交接离职，十秒后系统因核心凭证解绑全线报警，对家顶级私募掌门人亲临门口递出千万年薪邀约。",
             core_conflict="无权无势但掌握核心底层的技术实习生林舟，对抗抢功甩锅的总监周明远与投行既得利益圈。",
             characters=[
@@ -183,6 +184,8 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
         model_used="offline-preview-fixture",
         crm_stage=req.crm_stage,
         inferred_title=inferred_title,
+        inferred_genre="古言 · 权谋重生",
+        suggested_visual_style="厚涂插画",
         chapter_summary="嫡女苏锦宁重生回到前世被毒杀的拜堂前夜，识破庶妹苏锦月茶盏里的阴谋，当众撕毁婚书退婚，恰逢权倾朝野的摄政王裴砚踏雪破门求娶。",
         core_conflict="重生知晓全局的嫡女苏锦宁，反击伪善庶妹与势利侯府，并在退婚绝境中迎来摄政王入局。",
         characters=[
@@ -368,6 +371,9 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
     channels = resolve_channels(req.crm_stage, req.channels)
     title = req.novel_title
     hook = req.selected_hook
+    no_offer = is_no_offer(req.offer_incentive)
+    offer_text = _short_title((req.offer_incentive or "").strip(), 12) or "专属活动福利"
+    offer_push = _short_title((req.offer_incentive or "").strip(), 8) or "专属福利"
 
     is_suspense = "陈默" in req.novel_text or "404" in title
     is_urban = "林舟" in req.novel_text or "投行" in title
@@ -425,30 +431,37 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
             "app_push": {
                 "title": "监控里换上病号服的是他自己",
-                "body": "404号病例限免中，回来看真相",
+                "body": "门外护士轻笑：404号，该吃药了" if no_offer else f"404号病例{offer_push}，回来看真相",
                 "hashtags": [],
                 "cta": "点击回到上次阅读章节",
                 "extra_fields": {
-                    "deep_link_tip": "直跳第 2 章监控室对峙处并弹出回归读币",
+                    "deep_link_tip": "直跳第 2 章监控室对峙处",
                     "send_timing": "晚间 21:30-23:00 夜间阅读时段",
                 },
             },
             "sms_community": {
-                "title": "第404号病历限时免费已开启",
+                "title": "第404号病历后续已更新" if no_offer else f"第404号病历{offer_push}已开启",
                 "body": (
                     "{用户昵称}，上次你看到监控回放那一幕还没揭晓！"
-                    f"《{_short_title(title, 12)}》第2-5章已开放限免，护士门外这句到底什么意思，点开继续看。拒收请回R"
+                    f"《{_short_title(title, 12)}》第2章已交代那五分钟的去向，点开继续看。拒收请回R"
+                    if no_offer
+                    else "{用户昵称}，上次你看到监控回放那一幕还没揭晓！"
+                    f"《{_short_title(title, 12)}》已开启{offer_text}，点开继续看护士门外真相。拒收请回R"
                 ),
-                "hashtags": ["#限时免费", "#读者福利"],
-                "cta": "领取限免券回到断点继续读",
+                "hashtags": ["#悬疑更新", "#剧情直达"] if no_offer else ["#读者福利", "#剧情直达"],
+                "cta": "回到断点继续读" if no_offer else "领取福利继续读",
                 "extra_fields": {
-                    "benefit_hook": "第 2-5 章限免 + 50 书币回归礼",
+                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
                     "compliance_suffix": "拒收请回R",
                 },
             },
             "in_app_modal": {
                 "title": "医生还是404号病人？",
-                "body": "监控画面与护士的话彻底矛盾，下一章立刻揭开三年前妹妹失踪的线索。首章解锁享半价。",
+                "body": (
+                    "监控画面与护士的话彻底矛盾，下一章立刻揭开三年前妹妹失踪的线索。"
+                    if no_offer
+                    else f"监控画面与护士的话彻底矛盾，下章揭开失踪线索。当前可享{offer_text}。"
+                ),
                 "hashtags": [],
                 "cta": "解锁下一章看时间线真相",
                 "extra_fields": {
@@ -522,7 +535,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
             "app_push": {
                 "title": "密钥解绑后，投行大屏全红了",
-                "body": "千万年薪合同已递到门口，点开续读",
+                "body": "千万年薪合同已递到门口，点开续读" if no_offer else f"含{offer_push}，回来看他怎么签约",
                 "hashtags": [],
                 "cta": "直达林舟离职后的下一幕",
                 "extra_fields": {
@@ -531,21 +544,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "sms_community": {
-                "title": "投行大屏报警之后，后续限免已开",
+                "title": "投行大屏报警之后，新章节已出" if no_offer else f"投行报警后续{offer_push}已开",
                 "body": (
                     "{用户昵称}，上次你看到林舟交完门禁卡、私募老总带着合同推门刚好停住！"
-                    f"《{_short_title(title, 12)}》第2-5章已开限时免费，回来看总监怎么求他签字。拒收请回R"
+                    f"《{_short_title(title, 12)}》第2章看总监怎么求他签字。拒收请回R"
+                    if no_offer
+                    else "{用户昵称}，上次你看到林舟交完门禁卡、私募老总推门刚好停住！"
+                    f"《{_short_title(title, 12)}》已开启{offer_text}，回来看总监求他签字。拒收请回R"
                 ),
-                "hashtags": ["#限时免费", "#老读者回流"],
-                "cta": "领取限免券继续阅读",
+                "hashtags": ["#职场后续", "#剧情直达"] if no_offer else ["#读者回流", "#剧情直达"],
+                "cta": "回到断点继续阅读" if no_offer else "领取福利继续阅读",
                 "extra_fields": {
-                    "benefit_hook": "限时免费 4 章 + 50 书币",
+                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
                     "compliance_suffix": "拒收请回R",
                 },
             },
             "in_app_modal": {
                 "title": "总监开始慌了，签不签？",
-                "body": "对家私募千万合同就在眼前，陆氏投行跨境敞口还在扩大，下一章看林舟如何开出条件。",
+                "body": (
+                    "对家私募千万合同就在眼前，陆氏投行敞口还在扩大，下章看林舟如何回应。"
+                    if no_offer
+                    else f"对家私募合同就在眼前，下章看林舟开出什么条件。当前可享{offer_text}。"
+                ),
                 "hashtags": [],
                 "cta": "立即解锁下一章看签约反转",
                 "extra_fields": {
@@ -617,7 +637,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
             "app_push": {
                 "title": "撕完婚书，摄政王在门外开口了",
-                "body": "限免已开，回来接着看退婚后怎么算账",
+                "body": "他踏雪进门只说一句：本王来娶" if no_offer else f"享{offer_push}，回来接着看退婚算账",
                 "hashtags": [],
                 "cta": "点击直达上次断更章节",
                 "extra_fields": {
@@ -626,21 +646,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "sms_community": {
-                "title": "《嫡女重生》断更处限免已开",
+                "title": "《嫡女重生》退婚后续已更新" if no_offer else f"《嫡女重生》{offer_push}已开启",
                 "body": (
                     "{用户昵称}，上次你看到苏锦宁当众撕毁婚书、摄政王推门进来刚好停住！"
-                    f"《{_short_title(title, 12)}》第2-5章已开放限免，回来看她怎么清算旧账。拒收请回R"
+                    f"《{_short_title(title, 12)}》第2章看她当场清算旧账。拒收请回R"
+                    if no_offer
+                    else "{用户昵称}，上次你看到苏锦宁撕毁婚书、摄政王推门刚好停住！"
+                    f"《{_short_title(title, 12)}》已开启{offer_text}，回来看她清算旧账。拒收请回R"
                 ),
-                "hashtags": ["#限时免费", "#老读者福利"],
-                "cta": "点击领取限免券继续读",
+                "hashtags": ["#古言更新", "#剧情直达"] if no_offer else ["#老读者福利", "#古言更新"],
+                "cta": "点击回到断点继续读" if no_offer else "点击领取福利继续读",
                 "extra_fields": {
-                    "benefit_hook": "限时免费 4 章 + 50 书币回归礼",
+                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
                     "compliance_suffix": "拒收请回R",
                 },
             },
             "in_app_modal": {
                 "title": "摄政王当众抢亲，侯府慌了",
-                "body": "顾家与庶妹的算计全盘落空，下一章看苏锦宁如何当场验茶定罪。解锁享首章半价。",
+                "body": (
+                    "顾家与庶妹的算计全盘落空，下一章看苏锦宁如何当场验茶定罪。"
+                    if no_offer
+                    else f"顾家与庶妹的算计落空，下章看她当场验茶定罪。当前可享{offer_text}。"
+                ),
                 "hashtags": [],
                 "cta": "立即解锁下一章看验茶对质",
                 "extra_fields": {
@@ -710,7 +737,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
             "app_push": {
                 "title": f"《{_short_title(title, 10)}》后续已更新",
-                "body": "限免章节开放中，点开继续看下文",
+                "body": "断更处的反转已经在下一章揭晓" if no_offer else f"{offer_push}开放中，点开续读",
                 "hashtags": [],
                 "cta": "点击回到上次阅读章节",
                 "extra_fields": {
@@ -719,21 +746,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "sms_community": {
-                "title": f"《{_short_title(title, 12)}》限免阅读提醒",
+                "title": f"《{_short_title(title, 12)}》断更后续提醒" if no_offer else f"《{_short_title(title, 12)}》{offer_push}提醒",
                 "body": (
                     "{用户昵称}，你之前看过的《"
-                    f"{_short_title(title, 12)}》第2-5章现已开放限时免费，点开接着看后续转折。拒收请回R"
+                    f"{_short_title(title, 12)}》正卡在关键转折处，点开接着看下一章揭晓结果。拒收请回R"
+                    if no_offer
+                    else "{用户昵称}，你之前看过的《"
+                    f"{_short_title(title, 12)}》已开启{offer_text}，点开接着看后续转折。拒收请回R"
                 ),
-                "hashtags": ["#限时免费", "#读者福利"],
-                "cta": "点链接领取限免券",
+                "hashtags": ["#追更提醒", "#剧情直达"] if no_offer else ["#读者福利", "#剧情直达"],
+                "cta": "点链接继续阅读" if no_offer else "点链接领取福利",
                 "extra_fields": {
-                    "benefit_hook": "限时免费 4 章",
+                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
                     "compliance_suffix": "拒收请回R",
                 },
             },
             "in_app_modal": {
                 "title": "关键转折就在下一章",
-                "body": "刚才留下的悬念将在下一章揭晓，现在继续阅读可享首章优惠解锁。",
+                "body": (
+                    "刚才留下的悬念将在下一章直接揭晓，点击立即解锁下一章继续阅读。"
+                    if no_offer
+                    else f"刚才留下的悬念将在下一章揭晓，当前可享{offer_text}。"
+                ),
                 "hashtags": [],
                 "cta": "立即解锁下一章",
                 "extra_fields": {
@@ -766,6 +800,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             tpl["title"],
             tpl["body"],
             tpl["extra_fields"],
+            offer_incentive=req.offer_incentive,
         )
         items.append(
             ChannelCopyItem(

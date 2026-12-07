@@ -21,12 +21,13 @@ class NovelInputRequest(BaseModel):
 
     novel_text: str = Field(..., min_length=50, max_length=30000)
     novel_title: Optional[str] = Field(default=None, max_length=120)
-    genre: str = Field(default="古言 · 重生复仇", max_length=60)
+    genre: Optional[str] = Field(default=None, max_length=60)
     target_audience: str = Field(default="18-30 女性", max_length=60)
     crm_stage: CRMStage = Field(default="acquisition")
-    visual_style: str = Field(default="Q版古风漫画", max_length=60)
+    visual_style: str = Field(default="自动匹配", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
     content_format: str = Field(default="30 秒短视频", max_length=60)
+    offer_incentive: str = Field(default="无福利", max_length=120)
     llm_override: Optional[LLMOverride] = None
 
 
@@ -71,6 +72,8 @@ class AnalyzeResponse(BaseModel):
     model_used: str
     crm_stage: CRMStage
     inferred_title: str
+    inferred_genre: str = Field(default="综合题材", max_length=60)
+    suggested_visual_style: str = Field(default="全彩条漫", max_length=60)
     chapter_summary: str
     core_conflict: str
     characters: List[CharacterProfile] = Field(..., min_length=1)
@@ -119,10 +122,10 @@ class GenerateComicRequest(BaseModel):
 
     novel_text: str = Field(..., min_length=50, max_length=30000)
     novel_title: str = Field(..., min_length=1, max_length=120)
-    genre: str
+    genre: str = Field(default="综合题材", max_length=60)
     target_audience: str
     crm_stage: CRMStage
-    visual_style: str
+    visual_style: str = Field(default="全彩条漫", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
     content_format: str
     characters: List[CharacterProfile]
@@ -172,7 +175,7 @@ class GenerateCopyRequest(BaseModel):
 
     novel_text: str = Field(..., min_length=50, max_length=30000)
     novel_title: str = Field(..., min_length=1, max_length=120)
-    genre: str
+    genre: str = Field(default="综合题材", max_length=60)
     target_audience: str
     crm_stage: CRMStage
     channels: List[str] = Field(default_factory=list)
@@ -180,6 +183,7 @@ class GenerateCopyRequest(BaseModel):
     core_conflict: str
     selected_hook: HookPlan
     selected_climaxes: List[ClimaxCandidate]
+    offer_incentive: str = Field(default="无福利", max_length=120)
     llm_override: Optional[LLMOverride] = None
 
 
@@ -205,6 +209,8 @@ class AnalyzeLLMOutput(BaseModel):
     """Structured JSON contract expected from the LLM in Stage 1."""
 
     inferred_title: str
+    inferred_genre: str = Field(default="综合题材", max_length=60)
+    suggested_visual_style: str = Field(default="全彩条漫", max_length=60)
     chapter_summary: str
     core_conflict: str
     characters: List[CharacterProfile] = Field(..., min_length=1)

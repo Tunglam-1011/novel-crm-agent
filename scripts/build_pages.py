@@ -11,7 +11,14 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.crm_rules import CHANNEL_SPECS, CRM_STAGES  # noqa: E402
+from backend.crm_rules import (  # noqa: E402
+    CHANNEL_SPECS,
+    CRM_STAGES,
+    FORBIDDEN_AD_WORDS,
+    OFFER_PRESETS,
+    UNAUTHORIZED_OFFER_WORDS,
+    VISUAL_STYLES,
+)
 from backend.sample_data import (  # noqa: E402
     SAMPLE_NOVELS,
     build_mock_analysis,
@@ -57,6 +64,10 @@ def build_static_payload() -> dict:
             for ch in CHANNEL_SPECS.values()
         ],
         "sample_novels": SAMPLE_NOVELS,
+        "visual_styles": list(VISUAL_STYLES),
+        "offer_presets": list(OFFER_PRESETS),
+        "forbidden_ad_words": list(FORBIDDEN_AD_WORDS),
+        "unauthorized_offer_words": list(UNAUTHORIZED_OFFER_WORDS),
     }
 
     analyses: dict = {}
@@ -73,39 +84,43 @@ def build_static_payload() -> dict:
             analyze_req = NovelInputRequest(
                 novel_text=sample["text"],
                 novel_title=sample["title"],
-                genre=sample["genre"],
+                genre=None,
                 target_audience=sample["target_audience"],
                 crm_stage=stage_id,
                 visual_style=sample["visual_style"],
                 panel_count=4,
                 content_format=sample["content_format"],
+                offer_incentive="无福利",
             )
             analysis = build_mock_analysis(analyze_req)
             analyses[sid][stage_id] = analysis.model_dump()
 
-            copy_req = GenerateCopyRequest(
-                novel_text=sample["text"],
-                novel_title=analysis.inferred_title,
-                genre=sample["genre"],
-                target_audience=sample["target_audience"],
-                crm_stage=stage_id,
-                channels=[],
-                content_format=sample["content_format"],
-                core_conflict=analysis.core_conflict,
-                selected_hook=analysis.hook_plans[0],
-                selected_climaxes=analysis.climaxes[:2],
-            )
-            copies[sid][stage_id] = build_mock_copy(copy_req).model_dump()
+            copies[sid][stage_id] = {}
+            for offer_key, offer_val in (("none", "无福利"), ("with_offer", "前几章限免")):
+                copy_req = GenerateCopyRequest(
+                    novel_text=sample["text"],
+                    novel_title=analysis.inferred_title,
+                    genre=analysis.inferred_genre,
+                    target_audience=sample["target_audience"],
+                    crm_stage=stage_id,
+                    channels=[],
+                    content_format=sample["content_format"],
+                    core_conflict=analysis.core_conflict,
+                    selected_hook=analysis.hook_plans[0],
+                    selected_climaxes=analysis.climaxes[:2],
+                    offer_incentive=offer_val,
+                )
+                copies[sid][stage_id][offer_key] = build_mock_copy(copy_req).model_dump()
 
         base_analysis = analyses[sid]["acquisition"]
         for panel_count in (3, 4, 5):
             comic_req = GenerateComicRequest(
                 novel_text=sample["text"],
                 novel_title=base_analysis["inferred_title"],
-                genre=sample["genre"],
+                genre=base_analysis["inferred_genre"],
                 target_audience=sample["target_audience"],
                 crm_stage="acquisition",
-                visual_style=sample["visual_style"],
+                visual_style=base_analysis["suggested_visual_style"],
                 panel_count=panel_count,
                 content_format=sample["content_format"],
                 characters=base_analysis["characters"],

@@ -64,3 +64,25 @@ def test_novel_input_request_validation():
 
     with pytest.raises(ValidationError):
         NovelInputRequest(novel_text="字" * 80, panel_count=10)
+
+
+def test_validate_no_offer_guardrail():
+    blocked, _, warnings = validate_channel_copy(
+        "app_push",
+        title="门外那位已开口",
+        body="限免券已到账，快来看后续",
+        extra_fields={},
+        offer_incentive="无福利",
+    )
+    assert blocked is False
+    assert any("未配置福利" in w and "限免" in w for w in warnings)
+
+    allowed, _, ok_warnings = validate_channel_copy(
+        "app_push",
+        title="门外那位已开口",
+        body="限免券已到账，快来看后续",
+        extra_fields={},
+        offer_incentive="前几章限免",
+    )
+    assert allowed is True
+    assert ok_warnings == []

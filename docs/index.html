@@ -70,11 +70,14 @@
         <article class="manuscript">
           <div class="ms-toolbar">
             <div id="sample-tabs" class="sample-tabs" role="tablist" aria-label="演示样章"></div>
-            <label class="upload-link" for="txt-upload">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
-              上传 TXT
-              <input type="file" id="txt-upload" accept=".txt,text/plain" hidden />
-            </label>
+            <div class="ms-tools">
+              <button type="button" id="btn-clear-text" class="upload-link">清空</button>
+              <label class="upload-link" for="txt-upload">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
+                上传 TXT
+                <input type="file" id="txt-upload" accept=".txt,text/plain" hidden />
+              </label>
+            </div>
           </div>
           <input type="text" id="novel-title" class="ms-title" placeholder="书名（选填，留空由模型拟定）" />
           <textarea id="novel-text" class="ms-body" placeholder="在这里粘贴小说片段或免费试读章节，建议 200 到 3000 字"></textarea>
@@ -98,16 +101,6 @@
 
           <div class="setting-row">
             <label class="field">
-              <span class="setting-label">题材</span>
-              <select id="genre-select" class="select">
-                <option value="古言 · 重生复仇">古言 · 重生复仇</option>
-                <option value="都市 · 逆袭打脸">都市 · 逆袭打脸</option>
-                <option value="悬疑 · 反转">悬疑 · 反转</option>
-                <option value="玄幻 · 升级流">玄幻 · 升级流</option>
-                <option value="现言 · 甜宠拉扯">现言 · 甜宠拉扯</option>
-              </select>
-            </label>
-            <label class="field">
               <span class="setting-label">目标客群</span>
               <select id="audience-select" class="select">
                 <option value="18-30 女性">18-30 女性</option>
@@ -116,7 +109,18 @@
                 <option value="25-40 男性">25-40 男性</option>
               </select>
             </label>
+            <label class="field">
+              <span class="setting-label">福利权益</span>
+              <select id="offer-select" class="select">
+                <option value="无福利">无福利</option>
+                <option value="前几章限免">前几章限免</option>
+                <option value="回归赠书币">回归赠书币</option>
+                <option value="首章解锁优惠">首章解锁优惠</option>
+                <option value="custom">自定义…</option>
+              </select>
+            </label>
           </div>
+          <input type="text" id="offer-custom" class="input hidden" placeholder="输入活动福利，如：限时免费 3 章" maxlength="60" />
 
           <div class="setting-block">
             <div class="setting-label">漫画风格</div>
@@ -156,6 +160,13 @@
         <div class="plan-hero-main">
           <p class="eyebrow">Step 02 · 筛选爽点与切入点 <span id="plan-model-tag" class="tag-soft"></span></p>
           <h1 id="plan-heading" class="display"></h1>
+          <div class="plan-meta-row">
+            <label class="inline-meta">
+              <span>识别题材</span>
+              <input type="text" id="edit-inferred-genre" class="inline-input" maxlength="40" />
+            </label>
+            <span id="plan-style-tag" class="tag-soft hidden"></span>
+          </div>
           <p id="plan-summary" class="plan-summary"></p>
         </div>
         <blockquote class="conflict">

@@ -17,6 +17,42 @@ FORBIDDEN_AD_WORDS = (
     "永久免费",
 )
 
+UNAUTHORIZED_OFFER_WORDS = (
+    "限免",
+    "限时免费",
+    "书币",
+    "赠币",
+    "半价",
+    "折扣",
+    "领券",
+    "优惠券",
+    "免费解锁",
+    "免单",
+    "立减",
+)
+
+VISUAL_STYLES = (
+    "自动匹配",
+    "全彩条漫",
+    "日系黑白",
+    "Q版轻漫",
+    "厚涂插画",
+)
+
+OFFER_PRESETS = (
+    {"id": "none", "label": "无福利"},
+    {"id": "free_chapters", "label": "前几章限免"},
+    {"id": "reading_coins", "label": "回归赠书币"},
+    {"id": "first_unlock_discount", "label": "首章解锁优惠"},
+)
+
+NO_OFFER_VALUES = {"", "none", "无福利", "纯剧情无福利", "无"}
+
+
+def is_no_offer(offer_incentive: str | None) -> bool:
+    """Return True when no promotional perk is configured."""
+    return (offer_incentive or "").strip() in NO_OFFER_VALUES
+
 
 @dataclass(frozen=True)
 class ChannelSpec:
@@ -90,18 +126,18 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         body_min_chars=12,
         body_max_chars=30,
         extra_keys=("deep_link_tip", "send_timing"),
-        writing_rules="标题严格不超过18字，正文严格不超过30字！禁止空泛问候，必须把“未完的反杀动作”和“免费/限免召回权益”压缩在一句话内。",
+        writing_rules="标题严格不超过18字，正文严格不超过30字！禁止空泛问候；若有配置福利则结合所选福利，若无福利则仅靠未完剧情悬念唤回，严禁编造优惠。",
     ),
     "sms_community": ChannelSpec(
         channel_id="sms_community",
         channel_name="短信 / 私域社群",
         stage="recall",
-        description="沉睡用户短信与读者社群触达，结合剧情断点与限免读币福利",
+        description="沉睡用户短信与读者社群触达，回顾剧情断点引导回流",
         title_max_chars=24,
         body_min_chars=40,
         body_max_chars=110,
         extra_keys=("benefit_hook", "compliance_suffix"),
-        writing_rules="正文控制在60-95字，包含{用户昵称}称呼占位、上次读到的情绪断点回顾、限时免费或读币激励，短信类提示退订规范占位。",
+        writing_rules="正文控制在60-95字，包含{用户昵称}称呼占位与上次读到的情绪断点回顾；若有配置福利则准确写入，若无福利则不写任何赠币限免，短信类提示退订规范占位。",
     ),
     "in_app_modal": ChannelSpec(
         channel_id="in_app_modal",
@@ -112,7 +148,7 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         body_min_chars=20,
         body_max_chars=55,
         extra_keys=("button_text", "secondary_button"),
-        writing_rules="弹窗主标题不超过14字；副文案25-45字直击当前悬念何时揭晓并附带首单/连续追更权益；主按钮不超过8字（如“立即解锁下章”）。",
+        writing_rules="弹窗主标题不超过14字；副文案25-45字直击当前悬念何时揭晓，有配置福利时结合所选福利，无福利时禁止编造折扣；主按钮不超过8字（如“立即解锁下章”）。",
     ),
     "chapter_end_guide": ChannelSpec(
         channel_id="chapter_end_guide",
@@ -203,8 +239,9 @@ def validate_channel_copy(
     title: str,
     body: str,
     extra_fields: Dict[str, str],
+    offer_incentive: str | None = None,
 ) -> tuple[bool, Dict[str, int], List[str]]:
-    """Run deterministic character-limit and ad-law compliance checks on generated copy."""
+    """Run deterministic character-limit, ad-law, and offer-guardrail checks on generated copy."""
     spec = CHANNEL_SPECS.get(channel_id)
     title_len = len((title or "").strip())
     body_len = len((body or "").strip())
@@ -235,5 +272,11 @@ def validate_channel_copy(
     for bad in FORBIDDEN_AD_WORDS:
         if bad in combined:
             warnings.append(f"包含广告法高风险绝对化用词：{bad}")
+
+    if offer_incentive is not None and is_no_offer(offer_incentive):
+        primary_text = f"{title or ''} {body or ''}"
+        leaked = [w for w in UNAUTHORIZED_OFFER_WORDS if w in primary_text]
+        if leaked:
+            warnings.append(f"未配置福利，包含优惠词：{'、'.join(leaked)}")
 
     return (len(warnings) == 0, char_counts, warnings)

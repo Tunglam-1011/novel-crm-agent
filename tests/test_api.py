@@ -23,6 +23,8 @@ def test_root_and_metadata_endpoints():
     root_res = client.get("/")
     assert root_res.status_code == 200
     assert "阅策 CRM" in root_res.text
+    assert "古言 · 重生复仇" not in root_res.text
+    assert "福利权益" in root_res.text
 
     health_res = client.get("/api/health")
     assert health_res.status_code == 200
@@ -36,6 +38,8 @@ def test_root_and_metadata_endpoints():
     assert len(meta["crm_stages"]) == 3
     assert len(meta["channels"]) == 7
     assert len(meta["sample_novels"]) == 3
+    assert len(meta["visual_styles"]) == 5
+    assert len(meta["offer_presets"]) == 4
 
 
 def test_live_analyze_without_key_returns_400(monkeypatch):
@@ -56,13 +60,12 @@ def test_live_analyze_without_key_returns_400(monkeypatch):
 def test_demo_two_step_and_dual_track_all_crm_stages():
     sample = SAMPLE_NOVELS[0]
 
-    # Step 1: Analyze
+    # Step 1: Analyze without passing genre
     analyze_res = client.post(
         "/api/demo/analyze",
         json={
             "novel_text": sample["text"],
             "novel_title": sample["title"],
-            "genre": sample["genre"],
             "target_audience": sample["target_audience"],
             "crm_stage": "acquisition",
             "panel_count": 4,
@@ -71,6 +74,8 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
     assert analyze_res.status_code == 200
     analysis = analyze_res.json()
     assert analysis["mode"] == "mock_preview"
+    assert analysis["inferred_genre"]
+    assert analysis["suggested_visual_style"]
     assert len(analysis["climaxes"]) >= 3
     assert len(analysis["hook_plans"]) >= 1
 
@@ -81,10 +86,10 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
     comic_req = {
         "novel_text": sample["text"],
         "novel_title": analysis["inferred_title"],
-        "genre": sample["genre"],
+        "genre": analysis["inferred_genre"],
         "target_audience": sample["target_audience"],
         "crm_stage": "acquisition",
-        "visual_style": "Q版古风漫画",
+        "visual_style": analysis["suggested_visual_style"],
         "panel_count": 4,
         "content_format": "30 秒短视频",
         "characters": analysis["characters"],
@@ -124,7 +129,6 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
             json={
                 "novel_text": sample_item["text"],
                 "novel_title": sample_item["title"],
-                "genre": sample_item["genre"],
                 "target_audience": sample_item["target_audience"],
                 "crm_stage": "acquisition",
                 "panel_count": 4,
@@ -133,28 +137,30 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
         assert s_analyze.status_code == 200
         s_data = s_analyze.json()
         for stage, expected in expected_channels.items():
-            copy_res = client.post(
-                "/api/demo/copy",
-                json={
-                    "novel_text": sample_item["text"],
-                    "novel_title": s_data["inferred_title"],
-                    "genre": sample_item["genre"],
-                    "target_audience": sample_item["target_audience"],
-                    "crm_stage": stage,
-                    "channels": [],
-                    "content_format": sample_item["content_format"],
-                    "core_conflict": s_data["core_conflict"],
-                    "selected_hook": s_data["hook_plans"][0],
-                    "selected_climaxes": s_data["climaxes"][:2],
-                },
-            )
-            assert copy_res.status_code == 200
-            copy_data = copy_res.json()
-            assert [c["channel_id"] for c in copy_data["channel_copies"]] == expected
-            for item in copy_data["channel_copies"]:
-                assert item["compliance"]["passed"] is True, f"{sample_item['id']}/{stage}/{item['channel_id']} failed: {item['compliance']}"
-                for cliché in ("前3秒", "前 3 秒", "接着更绝的是", "换作别人早就"):
-                    assert cliché not in item["body"], f"Mechanical phrase {cliché} found in {sample_item['id']}/{item['channel_id']}"
+            for offer in ("无福利", "前几章限免"):
+                copy_res = client.post(
+                    "/api/demo/copy",
+                    json={
+                        "novel_text": sample_item["text"],
+                        "novel_title": s_data["inferred_title"],
+                        "genre": s_data["inferred_genre"],
+                        "target_audience": sample_item["target_audience"],
+                        "crm_stage": stage,
+                        "channels": [],
+                        "content_format": sample_item["content_format"],
+                        "core_conflict": s_data["core_conflict"],
+                        "selected_hook": s_data["hook_plans"][0],
+                        "selected_climaxes": s_data["climaxes"][:2],
+                        "offer_incentive": offer,
+                    },
+                )
+                assert copy_res.status_code == 200
+                copy_data = copy_res.json()
+                assert [c["channel_id"] for c in copy_data["channel_copies"]] == expected
+                for item in copy_data["channel_copies"]:
+                    assert item["compliance"]["passed"] is True, f"{sample_item['id']}/{stage}/{offer}/{item['channel_id']} failed: {item['compliance']}"
+                    for cliché in ("前3秒", "前 3 秒", "接着更绝的是", "换作别人早就"):
+                        assert cliché not in item["body"], f"Mechanical phrase {cliché} found in {sample_item['id']}/{item['channel_id']}"
 
 
 def test_live_endpoints_with_mocked_llm_client(monkeypatch):
@@ -162,6 +168,8 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
         if response_model is AnalyzeLLMOutput:
             return AnalyzeLLMOutput(
                 inferred_title="测试书名",
+                inferred_genre="都市 · 职场商战",
+                suggested_visual_style="全彩条漫",
                 chapter_summary="摘要",
                 core_conflict="核心矛盾",
                 characters=[CharacterProfile(name="林舟", role="主角", traits="冷静", relationship="对抗总监")],
@@ -282,7 +290,7 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
         json={
             "novel_text": SAMPLE_NOVELS[1]["text"],
             "novel_title": a_data["inferred_title"],
-            "genre": "都市 · 逆袭打脸",
+            "genre": a_data["inferred_genre"],
             "target_audience": "18-30 男性",
             "crm_stage": "recall",
             "channels": ["app_push"],
@@ -290,6 +298,7 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
             "core_conflict": a_data["core_conflict"],
             "selected_hook": a_data["hook_plans"][0],
             "selected_climaxes": a_data["climaxes"],
+            "offer_incentive": "前几章限免",
             "llm_override": override,
         },
     )
@@ -297,3 +306,25 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
     cp_data = cp_res.json()
     assert cp_data["mode"] == "live"
     assert cp_data["channel_copies"][0]["compliance"]["passed"] is True
+
+    # Calling the same mocked output under "无福利" should trigger the guardrail warning
+    blocked_res = client.post(
+        "/api/generate/copy",
+        json={
+            "novel_text": SAMPLE_NOVELS[1]["text"],
+            "novel_title": a_data["inferred_title"],
+            "genre": a_data["inferred_genre"],
+            "target_audience": "18-30 男性",
+            "crm_stage": "recall",
+            "channels": ["app_push"],
+            "content_format": "60 秒口播",
+            "core_conflict": a_data["core_conflict"],
+            "selected_hook": a_data["hook_plans"][0],
+            "selected_climaxes": a_data["climaxes"],
+            "offer_incentive": "无福利",
+            "llm_override": override,
+        },
+    )
+    assert blocked_res.status_code == 200
+    assert blocked_res.json()["channel_copies"][0]["compliance"]["passed"] is False
+    assert any("未配置福利" in w for w in blocked_res.json()["channel_copies"][0]["compliance"]["warnings"])

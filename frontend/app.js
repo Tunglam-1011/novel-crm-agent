@@ -1,7 +1,10 @@
 /* 阅策 CRM · front-end controller */
 
-const VISUAL_STYLES = ["Q版古风漫画", "日系黑白", "国潮插画", "现代都市漫"];
+const DEFAULT_VISUAL_STYLES = ["自动匹配", "全彩条漫", "日系黑白", "Q版轻漫", "厚涂插画"];
 const PANEL_OPTIONS = [3, 4, 5];
+const NO_OFFER_VALUES = new Set(["", "none", "无福利", "纯剧情无福利", "无"]);
+const DEFAULT_FORBIDDEN_WORDS = ["全网第一", "史上最强", "100%必看", "稳赚不赔", "绝对唯一", "国家级", "永久免费"];
+const DEFAULT_UNAUTHORIZED_OFFERS = ["限免", "限时免费", "书币", "赠币", "半价", "折扣", "领券", "优惠券", "免费解锁", "免单", "立减"];
 
 const STAGE_ICONS = {
   acquisition:
@@ -46,7 +49,7 @@ const state = {
   view: "source",
   crmStage: "acquisition",
   selectedChannels: new Set(),
-  visualStyle: "Q版古风漫画",
+  visualStyle: "自动匹配",
   panelCount: 4,
   activeSampleId: null,
   analysis: null,
@@ -147,6 +150,60 @@ function detectStaticSampleId(text, title) {
   return null;
 }
 
+function getOfferIncentive() {
+  const sel = $("offer-select");
+  if (!sel) return "无福利";
+  if (sel.value === "custom") {
+    return $("offer-custom")?.value.trim() || "无福利";
+  }
+  return sel.value || "无福利";
+}
+
+function isNoOfferValue(offer) {
+  return NO_OFFER_VALUES.has((offer || "").trim());
+}
+
+function validateCopyLocally(item, offerIncentive) {
+  const spec = channelSpec(item.channel_id);
+  const title = (item.title || "").trim();
+  const body = (item.body || "").trim();
+  const extra = item.extra_fields || {};
+  const counts = { title_chars: title.length, body_chars: body.length };
+  const warnings = [];
+
+  if (spec) {
+    if (spec.title_max_chars != null && title.length > spec.title_max_chars) {
+      warnings.push(`标题共 ${title.length} 字，超出 ${spec.channel_name} 建议上限 ${spec.title_max_chars} 字`);
+    }
+    if (spec.body_max_chars != null && body.length > spec.body_max_chars) {
+      warnings.push(`正文共 ${body.length} 字，超出 ${spec.channel_name} 建议上限 ${spec.body_max_chars} 字`);
+    }
+    if (spec.body_min_chars != null && body.length < spec.body_min_chars) {
+      warnings.push(`正文共 ${body.length} 字，低于 ${spec.channel_name} 建议下限 ${spec.body_min_chars} 字`);
+    }
+  }
+  if (item.channel_id === "in_app_modal") {
+    const btn = (extra.button_text || "").trim();
+    counts.button_chars = btn.length;
+    if (btn.length > 8) warnings.push(`主按钮文案共 ${btn.length} 字，建议不超过 8 字`);
+  }
+
+  const badWords = state.metadata?.forbidden_ad_words || DEFAULT_FORBIDDEN_WORDS;
+  const combined = [title, body, ...Object.values(extra)].join(" ");
+  for (const w of badWords) {
+    if (combined.includes(w)) warnings.push(`包含广告法高风险绝对化用词：${w}`);
+  }
+
+  if (isNoOfferValue(offerIncentive)) {
+    const offerWords = state.metadata?.unauthorized_offer_words || DEFAULT_UNAUTHORIZED_OFFERS;
+    const primary = `${title} ${body}`;
+    const leaked = offerWords.filter((w) => primary.includes(w));
+    if (leaked.length) warnings.push(`未配置福利，包含优惠词：${leaked.join("、")}`);
+  }
+
+  return { passed: warnings.length === 0, char_counts: counts, warnings };
+}
+
 function buildCustomStaticAnalysis(body) {
   const text = (body.novel_text || "").trim();
   const title = body.novel_title || "自定义试读样章";
@@ -158,8 +215,10 @@ function buildCustomStaticAnalysis(body) {
     model_used: "static-share-preview",
     crm_stage: stage,
     inferred_title: title,
-    chapter_summary: `已载入自定义片段（约 ${text.length} 字）。当前处于纯静态分享环境，展示结构化策划框架预览；如需大模型实时解析自定义小说剧情，请在本地运行 python run.py 并接入模型 Key。`,
-    core_conflict: `围绕《${title}》开篇核心矛盾展开，面向${stageInfo?.stage_label || stage}客群组织悬念与转化出口。`,
+    inferred_genre: "综合小说",
+    suggested_visual_style: "全彩条漫",
+    chapter_summary: `已载入片段（${text.length} 字）。当前为离线预览模式，如需调用大模型深度解析任意正文，请在本地运行 python run.py。`,
+    core_conflict: `围绕《${title}》开篇核心矛盾展开，面向${stageInfo?.stage_label || stage}读者组织悬念与转化出口。`,
     characters: [
       { name: "主角", role: "主角", traits: "核心视角人物", relationship: "推动开篇主线冲突" },
       { name: "对手", role: "反派", traits: "制造阻碍与反转契机", relationship: "与主角形成正面交锋" },
@@ -171,7 +230,7 @@ function buildCustomStaticAnalysis(body) {
         category: "信息差",
         score: 92,
         source_quote: snippet,
-        reason: "静态预览摘录片段，本地接通大模型后将自动识别多处精细爽点。",
+        reason: "离线演示摘录片段，连接大模型后可精细提取多处剧情爽点。",
         recommended_for_stage: true,
       },
     ],
@@ -179,11 +238,11 @@ function buildCustomStaticAnalysis(body) {
       {
         id: "hook_1",
         name: "自定义片段切入方案",
-        angle: "静态预览默认结构",
+        angle: "聚焦开篇反差与末尾悬念",
         opening_hook: snippet.slice(0, 42),
         escalation: "中段冲突推进并放大反差",
         cliffhanger: "停在关键选择或新变量出现前",
-        why_fit_crm: `静态分享页演示结构（实际部署本地后端后由大模型实时结合【${stageInfo?.stage_label || stage}】生成）。`,
+        why_fit_crm: `契合【${stageInfo?.stage_label || stage}】读者的阅读节奏。`,
         selected_climax_ids: ["climax_1"],
       },
     ],
@@ -282,6 +341,9 @@ function buildCustomStaticCopy(body) {
   const title = body.novel_title || "自定义样章";
   const hook = body.selected_hook || {};
   const allowed = Array.isArray(body.channels) && body.channels.length ? new Set(body.channels) : null;
+  const noOffer = isNoOfferValue(body.offer_incentive);
+  const offerText = (body.offer_incentive || "").trim();
+  const offerShort = offerText.slice(0, 8);
   const templates = {
     douyin: {
       channel_id: "douyin",
@@ -314,7 +376,7 @@ function buildCustomStaticCopy(body) {
       channel_id: "app_push",
       channel_name: "App Push",
       title: `《${title.slice(0, 10)}》后续已更新`,
-      body: "限免章节开放中，点开继续看",
+      body: noOffer ? "断更处的反转已经在下一章揭晓" : `${offerShort}开放中，点开续读`,
       hashtags: [],
       cta: "直达上次断更章节",
       extra_fields: { deep_link_tip: "跳转用户上次断更位置", send_timing: "晚间 20:30-22:00" },
@@ -322,17 +384,21 @@ function buildCustomStaticCopy(body) {
     sms_community: {
       channel_id: "sms_community",
       channel_name: "短信 / 私域社群",
-      title: `《${title.slice(0, 12)}》限免阅读提醒`,
-      body: `{用户昵称}，你上次看的《${title.slice(0, 12)}》第2-5章已开限免，点开看后续转折。拒收请回R`,
-      hashtags: ["#限时免费"],
-      cta: "领取限免券继续读",
-      extra_fields: { benefit_hook: "限时免费 4 章", compliance_suffix: "拒收请回R" },
+      title: noOffer ? `《${title.slice(0, 12)}》断更后续提醒` : `《${title.slice(0, 10)}》${offerShort}提醒`,
+      body: noOffer
+        ? `{用户昵称}，你上次看的《${title.slice(0, 12)}》正卡在关键转折处，点开接着看下一章。拒收请回R`
+        : `{用户昵称}，你上次看的《${title.slice(0, 12)}》已开启${offerText}，点开看后续转折。拒收请回R`,
+      hashtags: noOffer ? ["#追更提醒"] : ["#读者福利"],
+      cta: noOffer ? "回到断点继续读" : "领取福利继续读",
+      extra_fields: { benefit_hook: noOffer ? "纯剧情悬念召回" : offerText, compliance_suffix: "拒收请回R" },
     },
     in_app_modal: {
       channel_id: "in_app_modal",
       channel_name: "站内弹窗",
       title: "关键转折就在下一章",
-      body: "刚才留下的悬念将在下一章揭晓，继续阅读享首章优惠解锁。",
+      body: noOffer
+        ? "刚才留下的悬念将在下一章直接揭晓，点击立即解锁下一章继续阅读。"
+        : `刚才留下的悬念将在下一章揭晓，当前可享${offerText}。`,
       hashtags: [],
       cta: "立即解锁下一章",
       extra_fields: { button_text: "立即解锁下章", secondary_button: "先加书架" },
@@ -354,11 +420,11 @@ function buildCustomStaticCopy(body) {
     model_used: "static-share-preview",
     crm_stage: stage,
     stage_label: spec?.stage_label || stage,
-    strategy_rationale: `面向${spec?.target_segment || "目标读者"}，按所选渠道调整篇幅与收口动作（静态演示预览）。`,
+    strategy_rationale: `面向${spec?.target_segment || "目标读者"}，按所选渠道调整篇幅与收口动作。`,
     cta_framework: spec?.cta_framework || [],
     channel_copies: picked.map((item) => ({
       ...item,
-      compliance: { passed: true, char_counts: { title_chars: item.title.length, body_chars: item.body.length }, warnings: [] },
+      compliance: validateCopyLocally(item, body.offer_incentive),
     })),
   };
 }
@@ -414,7 +480,20 @@ function staticApiPost(url, body) {
   if (url === "/api/generate/copy" || url === "/api/demo/copy") {
     if (!sid) return buildCustomStaticCopy(body);
     const stage = body.crm_stage || "acquisition";
-    const cloned = structuredClone(store.copies[sid][stage]);
+    const stageEntry = store.copies[sid][stage];
+    const noOffer = isNoOfferValue(body.offer_incentive);
+    const offerKey = noOffer ? "none" : "with_offer";
+    const cloned = structuredClone(stageEntry?.[offerKey] || stageEntry?.none || stageEntry);
+    if (!noOffer && body.offer_incentive && body.offer_incentive !== "前几章限免") {
+      const customOffer = body.offer_incentive.trim();
+      const shortOffer = customOffer.slice(0, 8);
+      cloned.channel_copies.forEach((item) => {
+        item.title = item.title.replaceAll("前几章限免", shortOffer);
+        item.body = item.body.replaceAll("前几章限免", item.channel_id === "app_push" ? shortOffer : customOffer);
+        if (item.extra_fields?.benefit_hook) item.extra_fields.benefit_hook = customOffer;
+        item.compliance = validateCopyLocally(item, customOffer);
+      });
+    }
     if (Array.isArray(body.channels) && body.channels.length) {
       const allowed = new Set(body.channels);
       const filtered = cloned.channel_copies.filter((c) => allowed.has(c.channel_id));
@@ -524,10 +603,8 @@ function fillSample(sample) {
   state.activeSampleId = sample.id;
   $("novel-title").value = sample.title;
   $("novel-text").value = sample.text;
-  $("genre-select").value = sample.genre;
   $("audience-select").value = sample.target_audience;
   $("format-select").value = sample.content_format;
-  state.visualStyle = sample.visual_style;
   renderSampleTabs();
   renderStyleSeg();
   updateCharCount();
@@ -608,7 +685,9 @@ function renderSeg(boxId, options, current, onPick, labelFn = (x) => x) {
 }
 
 function renderStyleSeg() {
-  renderSeg("style-seg", VISUAL_STYLES, state.visualStyle, (v) => {
+  const styles = state.metadata?.visual_styles || DEFAULT_VISUAL_STYLES;
+  if (!styles.includes(state.visualStyle)) state.visualStyle = styles[0];
+  renderSeg("style-seg", styles, state.visualStyle, (v) => {
     state.visualStyle = v;
     renderStyleSeg();
   });
@@ -631,12 +710,13 @@ function collectInput() {
   return {
     novel_text: $("novel-text").value.trim(),
     novel_title: $("novel-title").value.trim() || null,
-    genre: $("genre-select").value,
+    genre: null,
     target_audience: $("audience-select").value,
     crm_stage: state.crmStage,
     visual_style: state.visualStyle,
     panel_count: state.panelCount,
     content_format: $("format-select").value,
+    offer_incentive: getOfferIncentive(),
     llm_override: getEffectiveLLMOverride(),
   };
 }
@@ -689,6 +769,14 @@ function renderPlan() {
   const d = state.analysis;
   if (!d) return;
   $("plan-heading").textContent = `《${d.inferred_title}》`;
+  $("edit-inferred-genre").value = d.inferred_genre || "";
+  const styleTag = $("plan-style-tag");
+  if (state.visualStyle === "自动匹配" && d.suggested_visual_style) {
+    styleTag.textContent = `推荐画风：${d.suggested_visual_style}`;
+    styleTag.classList.remove("hidden");
+  } else {
+    styleTag.classList.add("hidden");
+  }
   $("plan-summary").textContent = d.chapter_summary;
   $("plan-conflict").textContent = d.core_conflict;
   $("plan-model-tag").textContent = d.mode === "mock_preview" ? "离线演示" : d.model_used;
@@ -827,13 +915,18 @@ function setPane(pane) {
 function buildComicRequest(extra = {}) {
   const input = collectInput();
   const { hook, climaxes } = confirmedHookAndClimaxes();
+  const resolvedGenre = $("edit-inferred-genre")?.value.trim() || state.analysis.inferred_genre || "综合题材";
+  const resolvedStyle =
+    input.visual_style === "自动匹配"
+      ? state.analysis.suggested_visual_style || "全彩条漫"
+      : input.visual_style;
   return {
     novel_text: input.novel_text,
     novel_title: state.analysis.inferred_title,
-    genre: input.genre,
+    genre: resolvedGenre,
     target_audience: input.target_audience,
     crm_stage: state.analysis.crm_stage,
-    visual_style: input.visual_style,
+    visual_style: resolvedStyle,
     panel_count: input.panel_count,
     content_format: input.content_format,
     characters: state.analysis.characters,
@@ -847,12 +940,13 @@ function buildComicRequest(extra = {}) {
 function buildCopyRequest(stageId) {
   const input = collectInput();
   const { hook, climaxes } = confirmedHookAndClimaxes();
+  const resolvedGenre = $("edit-inferred-genre")?.value.trim() || state.analysis.inferred_genre || "综合题材";
   const channels =
     stageId === state.crmStage ? Array.from(state.selectedChannels) : stageSpec(stageId)?.default_channels || [];
   return {
     novel_text: input.novel_text,
     novel_title: state.analysis.inferred_title,
-    genre: input.genre,
+    genre: resolvedGenre,
     target_audience: input.target_audience,
     crm_stage: stageId,
     channels,
@@ -860,6 +954,7 @@ function buildCopyRequest(stageId) {
     core_conflict: state.analysis.core_conflict,
     selected_hook: hook,
     selected_climaxes: climaxes,
+    offer_incentive: input.offer_incentive,
     llm_override: input.llm_override,
   };
 }
@@ -1069,6 +1164,7 @@ function renderCopy() {
     const ok = c.compliance?.passed !== false;
     const b = document.createElement("button");
     b.type = "button";
+    b.dataset.channelId = c.channel_id;
     b.className = "ch-item" + (c.channel_id === state.activeCopyChannelId ? " is-on" : "");
     b.innerHTML = `${escapeHtml(c.channel_name)}<span class="dot ${ok ? "dot-ok" : "dot-warn"}" title="${ok ? "校验通过" : "有提醒"}"></span>`;
     b.addEventListener("click", () => {
@@ -1162,12 +1258,7 @@ function renderDevice(item) {
   dev.innerHTML = html;
 }
 
-function renderCopyFields(item) {
-  const box = $("copy-fields");
-  if (!item) {
-    box.innerHTML = "";
-    return;
-  }
+function buildVerdictState(item) {
   const comp = item.compliance || { passed: true, char_counts: {}, warnings: [] };
   const spec = channelSpec(item.channel_id);
   const counts = comp.char_counts || {};
@@ -1180,35 +1271,71 @@ function renderCopyFields(item) {
     .map((s) => `<span>${s}</span>`)
     .join("");
 
-  const verdict = comp.passed
-    ? `<div class="verdict ok">${ICON_OK}<span>字数与广告用语校验通过</span><span class="verdict-counts">${countHtml}</span></div>`
-    : `<div class="verdict warn">${ICON_WARN}<span>${escapeHtml(comp.warnings.join("；"))}</span><span class="verdict-counts">${countHtml}</span></div>`;
+  if (comp.passed) {
+    return {
+      cls: "verdict ok",
+      html: `${ICON_OK}<span>字数与规范校验通过</span><span class="verdict-counts">${countHtml}</span>`,
+    };
+  }
+  return {
+    cls: "verdict warn",
+    html: `${ICON_WARN}<span>${escapeHtml(comp.warnings.join("；"))}</span><span class="verdict-counts">${countHtml}</span>`,
+  };
+}
 
+function renderCopyFields(item) {
+  const box = $("copy-fields");
+  if (!item) {
+    box.innerHTML = "";
+    return;
+  }
+  const v = buildVerdictState(item);
   const extras = Object.entries(item.extra_fields || {});
   box.innerHTML = `
-    ${verdict}
+    <div id="copy-verdict" class="${v.cls}">${v.html}</div>
     <div class="field-card">
       <div class="field-card-head"><span class="setting-label">标题</span><button type="button" class="copy-btn" data-copy="title">${ICON_COPY}复制</button></div>
-      <div class="field-card-text title">${escapeHtml(item.title)}</div>
+      <input type="text" id="copy-edit-title" class="field-edit field-edit-title" value="${escapeHtml(item.title)}" />
     </div>
     <div class="field-card">
       <div class="field-card-head"><span class="setting-label">正文</span><button type="button" class="copy-btn" data-copy="body">${ICON_COPY}复制</button></div>
-      <div class="field-card-text">${escapeHtml(item.body)}</div>
+      <textarea id="copy-edit-body" class="field-edit field-edit-body">${escapeHtml(item.body)}</textarea>
       ${item.hashtags?.length ? `<div class="hashtags">${item.hashtags.map((h) => `<span>${escapeHtml(h)}</span>`).join("")}</div>` : ""}
     </div>
     <div class="field-card">
       <div class="field-card-head"><span class="setting-label">行动引导 CTA</span><button type="button" class="copy-btn" data-copy="all">${ICON_COPY}复制整条</button></div>
       <div class="field-card-text">${escapeHtml(item.cta)}</div>
     </div>
-    ${extras.length ? `<div class="extras">${extras.map(([k, v]) => `<div class="extra"><b>${escapeHtml(EXTRA_LABELS[k] || k)}</b>${escapeHtml(v)}</div>`).join("")}</div>` : ""}`;
+    ${extras.length ? `<div class="extras">${extras.map(([k, val]) => `<div class="extra"><b>${escapeHtml(EXTRA_LABELS[k] || k)}</b>${escapeHtml(val)}</div>`).join("")}</div>` : ""}`;
 
-  const full = [item.title, "", item.body, "", `CTA：${item.cta}`, (item.hashtags || []).join(" ")].filter(Boolean).join("\n");
+  const onCopyEdit = () => {
+    item.title = $("copy-edit-title").value;
+    item.body = $("copy-edit-body").value;
+    item.compliance = validateCopyLocally(item, getOfferIncentive());
+    const nextV = buildVerdictState(item);
+    const verdictEl = $("copy-verdict");
+    verdictEl.className = nextV.cls;
+    verdictEl.innerHTML = nextV.html;
+    const dot = document.querySelector(`.ch-item[data-channel-id="${item.channel_id}"] .dot`);
+    if (dot) {
+      dot.className = `dot ${item.compliance.passed ? "dot-ok" : "dot-warn"}`;
+      dot.title = item.compliance.passed ? "校验通过" : "有提醒";
+    }
+    renderDevice(item);
+  };
+
+  $("copy-edit-title").addEventListener("input", onCopyEdit);
+  $("copy-edit-body").addEventListener("input", onCopyEdit);
+
   box.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const k = btn.dataset.copy;
       if (k === "title") copyText(item.title, "标题");
       else if (k === "body") copyText(item.body, "正文");
-      else copyText(full, `${item.channel_name}整条文案`);
+      else {
+        const full = [item.title, "", item.body, "", `CTA：${item.cta}`, (item.hashtags || []).join(" ")].filter(Boolean).join("\n");
+        copyText(full, `${item.channel_name}整条文案`);
+      }
     });
   });
 }
@@ -1321,6 +1448,20 @@ async function init() {
       state.activeSampleId = null;
       renderSampleTabs();
     }
+  });
+  $("btn-clear-text").addEventListener("click", () => {
+    $("novel-title").value = "";
+    $("novel-text").value = "";
+    state.activeSampleId = null;
+    renderSampleTabs();
+    updateCharCount();
+    $("novel-text").focus();
+  });
+  $("offer-select").addEventListener("change", (e) => {
+    const customBox = $("offer-custom");
+    const isCustom = e.target.value === "custom";
+    customBox.classList.toggle("hidden", !isCustom);
+    if (isCustom) customBox.focus();
   });
   $("txt-upload").addEventListener("change", (e) => {
     const file = e.target.files?.[0];

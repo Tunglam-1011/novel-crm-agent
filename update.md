@@ -1,5 +1,24 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-07 Phase 1 细化：去题材限定、福利约束与文案在线编辑
+
+### 改动原因
+- 去除前端固定题材下拉框、带题材名的样章标签与偏特定题材的画风选项，避免产品看起来只能处理三类小说。
+- 补齐运营福利权益配置与无福利模式下防模型编造优惠的双层检查，并支持在产出页直接修改文案和实时预览。
+
+### 改动内容
+- 回滚基线为提交 `473bd6c`。
+- 前端移除题材下拉框，稿纸顶部三个演示入口改为“样章一 / 样章二 / 样章三”并新增“清空”按钮；漫画风格改为“自动匹配 / 全彩条漫 / 日系黑白 / Q版轻漫 / 厚涂插画”。
+- 第一步解析接口（`backend/schemas.py`、`backend/prompts/analyze_prompt.py`、`backend/sample_data.py`、`backend/main.py`）改为自动识别 `inferred_genre` 与 `suggested_visual_style`，并在 Step 02 提供识别题材内联编辑。
+- 在右侧表单增加“福利权益”配置（含无福利、前几章限免、回归赠书币、首章解锁优惠与自定义输入）；`backend/crm_rules.py` 与 `backend/prompts/copy_prompt.py` 在无福利模式下限制生成优惠词并在校验条实时标黄提醒。
+- Step 03 文案页改为可编辑标题与正文，输入时保留焦点并同步刷新校验结果、左侧渠道圆点与手机端预览。
+- 同步更新 `scripts/build_pages.py` 与 `docs/` 静态分享页，使其同时支持双福利切换与本地实时校验。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 重新生成 `docs/` 成功。
+- 运行 `python -m pytest -v` 共 14 项全部通过，`node --check frontend/app.js`、`docs/app.js`、`docs/static_data.js` 全部通过。
+- 在本地服务 `http://127.0.0.1:8769/` 通过真实浏览器验证全部三步交互、无控制台报错与零失败请求，重点验证了在线输入“限免”触发告警、手机预览同步更新且输入框不失焦。
+
 ## 2026-12-07 GitHub Pages 纯静态分享版打包
 
 ### 改动原因

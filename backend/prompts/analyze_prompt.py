@@ -16,16 +16,23 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
         "你必须严格输出一个合法 JSON 对象，禁止输出任何 Markdown 代码块以外的解释文字。"
     )
 
-    user_prompt = f"""请深度解析以下小说片段，并结合当前的 CRM 触达阶段，提取人物冲突、候选爽点（打分排序）与 2 到 3 套可由运营人员确认微调的钩子切入方案。
+    genre_line = (
+        f"- 参考题材：{req.genre}"
+        if req.genre
+        else "- 题材类型：未预设，请根据正文自动识别贴切的题材标签（不限于常见网文分类）"
+    )
+
+    user_prompt = f"""请深度解析以下小说片段，并结合当前的 CRM 触达阶段，自动识别题材与适配画风，提取人物冲突、候选爽点（打分排序）与 2 到 3 套可由运营人员确认微调的切入方案。
 
 【配置参数】
 - 小说标题（若未指定请根据正文拟定吸睛书名）：{req.novel_title or "待模型拟定"}
-- 题材类型：{req.genre}
+{genre_line}
 - 目标客群：{req.target_audience}
 - 当前 CRM 触达阶段：{stage_spec.stage_label}（{stage_spec.stage_id}）
 - 阶段目标人群特征：{stage_spec.target_segment} — {stage_spec.user_mindset}
-- 本阶段钩子筛选准则：{stage_spec.hook_selection_rule}
+- 本阶段选点准则：{stage_spec.hook_selection_rule}
 - 计划条漫格数与内容形态：{req.panel_count} 格 / {req.content_format}
+- 活动福利设置：{req.offer_incentive}
 
 【小说正文】
 {req.novel_text}
@@ -34,6 +41,8 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
 请严格按照以下键名输出合法 JSON：
 {{
   "inferred_title": "字符串，小说书名或推广主标题（若输入已提供可沿用或润色）",
+  "inferred_genre": "字符串，根据正文判断的简短题材标签（如：历史权谋、科幻悬疑、职场商战、校园成长等，限12字以内）",
+  "suggested_visual_style": "字符串，从“全彩条漫 / 日系黑白 / Q版轻漫 / 厚涂插画”中推荐最契合正文氛围的一项",
   "chapter_summary": "字符串，80-130字概括该片段核心事件与节奏走向",
   "core_conflict": "字符串，一句话点破主角与反派/环境之间的核心矛盾",
   "characters": [

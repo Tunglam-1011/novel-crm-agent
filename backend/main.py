@@ -11,7 +11,17 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import BASE_DIR, load_llm_settings
-from backend.crm_rules import CHANNEL_SPECS, CRM_STAGES, get_stage_spec, resolve_channels, validate_channel_copy
+from backend.crm_rules import (
+    CHANNEL_SPECS,
+    CRM_STAGES,
+    FORBIDDEN_AD_WORDS,
+    OFFER_PRESETS,
+    UNAUTHORIZED_OFFER_WORDS,
+    VISUAL_STYLES,
+    get_stage_spec,
+    resolve_channels,
+    validate_channel_copy,
+)
 from backend.llm_client import LLMClientError, generate_structured, test_connection
 from backend.prompts.analyze_prompt import build_analyze_prompts
 from backend.prompts.comic_prompt import build_comic_prompts, build_single_panel_prompts
@@ -129,6 +139,10 @@ async def get_metadata():
             for ch in CHANNEL_SPECS.values()
         ],
         "sample_novels": SAMPLE_NOVELS,
+        "visual_styles": list(VISUAL_STYLES),
+        "offer_presets": list(OFFER_PRESETS),
+        "forbidden_ad_words": list(FORBIDDEN_AD_WORDS),
+        "unauthorized_offer_words": list(UNAUTHORIZED_OFFER_WORDS),
     }
 
 
@@ -164,6 +178,8 @@ async def analyze_novel(req: NovelInputRequest):
         model_used=settings.model,
         crm_stage=req.crm_stage,
         inferred_title=req.novel_title or parsed.inferred_title,
+        inferred_genre=parsed.inferred_genre,
+        suggested_visual_style=parsed.suggested_visual_style,
         chapter_summary=parsed.chapter_summary,
         core_conflict=parsed.core_conflict,
         characters=parsed.characters,
@@ -251,6 +267,7 @@ async def generate_copy_track(req: GenerateCopyRequest):
             raw_item.title,
             raw_item.body,
             raw_item.extra_fields,
+            offer_incentive=req.offer_incentive,
         )
         final_items.append(
             ChannelCopyItem(
