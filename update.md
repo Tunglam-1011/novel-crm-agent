@@ -1,5 +1,22 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-07 新增 Windows 一键启动脚本 start.bat 并保留 GitHub 分享页
+
+### 改动原因
+- 支持组员或本机在 Windows 下直接双击 `start.bat` 启动完整版服务并自动打开浏览器，同时完整保留 `docs/` 下的 GitHub Pages 在线静态分享预览页。
+
+### 改动内容
+- 回滚基线为提交 `16d1848`。
+- 增强 `run.py`，新增 `--open`、`--no-reload`、`--host` 与 `--port` 可选参数；轮询 `/api/health`（显式绕过系统代理）确认服务就绪后再打开浏览器，若目标端口已在运行则直接打开网页避免端口冲突。原有无参 `python run.py` 行为保持不变。
+- 新增 `start.bat`（UTF-8 无 BOM 与 CRLF 换行），自动切换至仓库根目录并检查 Python 与核心依赖，随后执行 `run.py --open --no-reload`。
+- 完整保留 `docs/` 静态分享页与 `scripts/build_pages.py`，未改动静态分享资源。
+- 新增 `tests/test_launcher.py` 验证 URL 规范化、参数解析、健康检查与 `start.bat` 格式，并补充 `README.md` 与 `handoff.md` 说明。
+
+### 测试与检查结果
+- 运行 `python run.py --help` 参数说明正常输出。
+- 实机启动临时服务 `python run.py --no-reload --port 8771`，确认 `/api/health` 与 `/` 均返回 HTTP 200 且内容正确。
+- 运行 `python -m pytest -v` 共 18 项测试全部通过（含 `tests/test_pages_build.py` 校验 `docs/` 静态分享包完整可用）。
+
 ## 2026-12-07 Phase 1 细化：去题材限定、福利约束与文案在线编辑
 
 ### 改动原因
