@@ -56,6 +56,8 @@ def build_static_payload() -> dict:
                 "channel_id": ch.channel_id,
                 "channel_name": ch.channel_name,
                 "stage": ch.stage,
+                "format_label": ch.format_label,
+                "media_type": ch.media_type,
                 "description": ch.description,
                 "title_max_chars": ch.title_max_chars,
                 "body_min_chars": ch.body_min_chars,
@@ -89,28 +91,10 @@ def build_static_payload() -> dict:
                 crm_stage=stage_id,
                 visual_style=sample["visual_style"],
                 panel_count=4,
-                content_format=sample["content_format"],
                 offer_incentive="无福利",
             )
             analysis = build_mock_analysis(analyze_req)
             analyses[sid][stage_id] = analysis.model_dump()
-
-            copies[sid][stage_id] = {}
-            for offer_key, offer_val in (("none", "无福利"), ("with_offer", "前几章限免")):
-                copy_req = GenerateCopyRequest(
-                    novel_text=sample["text"],
-                    novel_title=analysis.inferred_title,
-                    genre=analysis.inferred_genre,
-                    target_audience=sample["target_audience"],
-                    crm_stage=stage_id,
-                    channels=[],
-                    content_format=sample["content_format"],
-                    core_conflict=analysis.core_conflict,
-                    selected_hook=analysis.hook_plans[0],
-                    selected_climaxes=analysis.climaxes[:2],
-                    offer_incentive=offer_val,
-                )
-                copies[sid][stage_id][offer_key] = build_mock_copy(copy_req).model_dump()
 
         base_analysis = analyses[sid]["acquisition"]
         for panel_count in (3, 4, 5):
@@ -122,12 +106,32 @@ def build_static_payload() -> dict:
                 crm_stage="acquisition",
                 visual_style=base_analysis["suggested_visual_style"],
                 panel_count=panel_count,
-                content_format=sample["content_format"],
                 characters=base_analysis["characters"],
                 selected_hook=base_analysis["hook_plans"][0],
                 selected_climaxes=base_analysis["climaxes"][:2],
             )
             comics[sid][str(panel_count)] = build_mock_comic(comic_req).model_dump()
+
+        default_panels = comics[sid]["4"]["panels"]
+        for stage_id in CRM_STAGES:
+            stage_analysis = analyses[sid][stage_id]
+            copies[sid][stage_id] = {}
+            for offer_key, offer_val in (("none", "无福利"), ("with_offer", "前几章限免")):
+                copy_req = GenerateCopyRequest(
+                    novel_text=sample["text"],
+                    novel_title=stage_analysis["inferred_title"],
+                    genre=stage_analysis["inferred_genre"],
+                    target_audience=sample["target_audience"],
+                    crm_stage=stage_id,
+                    channels=[],
+                    panel_count=4,
+                    core_conflict=stage_analysis["core_conflict"],
+                    selected_hook=stage_analysis["hook_plans"][0],
+                    selected_climaxes=stage_analysis["climaxes"][:2],
+                    storyboard_panels=default_panels,
+                    offer_incentive=offer_val,
+                )
+                copies[sid][stage_id][offer_key] = build_mock_copy(copy_req).model_dump()
 
     return {
         "metadata": metadata,

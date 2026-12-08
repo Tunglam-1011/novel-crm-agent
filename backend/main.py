@@ -131,6 +131,8 @@ async def get_metadata():
                 "channel_id": ch.channel_id,
                 "channel_name": ch.channel_name,
                 "stage": ch.stage,
+                "format_label": ch.format_label,
+                "media_type": ch.media_type,
                 "description": ch.description,
                 "title_max_chars": ch.title_max_chars,
                 "body_min_chars": ch.body_min_chars,
@@ -262,22 +264,31 @@ async def generate_copy_track(req: GenerateCopyRequest):
         raw_item = returned_map.get(spec.channel_id)
         if raw_item is None:
             continue
+        segments = raw_item.video_segments if spec.channel_id == "douyin" else []
+        body_text = (raw_item.body or "").strip()
+        if spec.channel_id == "douyin" and segments and not body_text:
+            body_text = "\n".join(seg.voiceover.strip() for seg in segments if seg.voiceover.strip())
+        extra_texts = [seg.screen_text for seg in segments] + [seg.voiceover for seg in segments]
         passed, char_counts, warnings = validate_channel_copy(
             spec.channel_id,
             raw_item.title,
-            raw_item.body,
+            body_text,
             raw_item.extra_fields,
             offer_incentive=req.offer_incentive,
+            extra_texts=extra_texts if segments else None,
         )
         final_items.append(
             ChannelCopyItem(
                 channel_id=spec.channel_id,
                 channel_name=spec.channel_name,
+                format_label=spec.format_label,
+                media_type=spec.media_type,
                 title=raw_item.title,
-                body=raw_item.body,
+                body=body_text,
                 hashtags=raw_item.hashtags,
                 cta=raw_item.cta,
                 extra_fields=raw_item.extra_fields,
+                video_segments=segments,
                 compliance=ComplianceReport(
                     passed=passed,
                     char_counts=char_counts,

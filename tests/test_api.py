@@ -36,7 +36,8 @@ def test_root_and_metadata_endpoints():
     assert meta_res.status_code == 200
     meta = meta_res.json()
     assert len(meta["crm_stages"]) == 3
-    assert len(meta["channels"]) == 7
+    assert len(meta["channels"]) == 8
+    assert all(ch.get("format_label") and ch.get("media_type") for ch in meta["channels"])
     assert len(meta["sample_novels"]) == 3
     assert len(meta["visual_styles"]) == 5
     assert len(meta["offer_presets"]) == 4
@@ -119,8 +120,8 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
 
     # Track B: Test all 3 CRM stages return distinct stage-specific channels & pass compliance
     expected_channels = {
-        "acquisition": ["douyin", "xiaohongshu", "weibo"],
-        "recall": ["app_push", "sms_community"],
+        "acquisition": ["douyin", "xiaohongshu", "wechat_oa"],
+        "recall": ["app_push", "sms", "wechat_group"],
         "conversion": ["in_app_modal", "chapter_end_guide"],
     }
     for sample_item in SAMPLE_NOVELS:
@@ -147,10 +148,11 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
                         "target_audience": sample_item["target_audience"],
                         "crm_stage": stage,
                         "channels": [],
-                        "content_format": sample_item["content_format"],
+                        "panel_count": 4,
                         "core_conflict": s_data["core_conflict"],
                         "selected_hook": s_data["hook_plans"][0],
                         "selected_climaxes": s_data["climaxes"][:2],
+                        "storyboard_panels": comic["panels"],
                         "offer_incentive": offer,
                     },
                 )
@@ -159,6 +161,11 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
                 assert [c["channel_id"] for c in copy_data["channel_copies"]] == expected
                 for item in copy_data["channel_copies"]:
                     assert item["compliance"]["passed"] is True, f"{sample_item['id']}/{stage}/{offer}/{item['channel_id']} failed: {item['compliance']}"
+                    if item["channel_id"] == "douyin":
+                        assert item["media_type"] == "video"
+                        assert len(item["video_segments"]) == 4
+                    if item["channel_id"] == "sms":
+                        assert len(item["body"]) <= 70
                     for cliché in ("前3秒", "前 3 秒", "接着更绝的是", "换作别人早就"):
                         assert cliché not in item["body"], f"Mechanical phrase {cliché} found in {sample_item['id']}/{item['channel_id']}"
 

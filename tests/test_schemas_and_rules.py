@@ -12,8 +12,8 @@ def test_resolve_channels_defaults_per_stage():
     rec = [c.channel_id for c in resolve_channels("recall", None)]
     conv = [c.channel_id for c in resolve_channels("conversion", None)]
 
-    assert acq == ["douyin", "xiaohongshu", "weibo"]
-    assert rec == ["app_push", "sms_community"]
+    assert acq == ["douyin", "xiaohongshu", "wechat_oa"]
+    assert rec == ["app_push", "sms", "wechat_group"]
     assert conv == ["in_app_modal", "chapter_end_guide"]
 
 
@@ -86,3 +86,27 @@ def test_validate_no_offer_guardrail():
     )
     assert allowed is True
     assert ok_warnings == []
+
+
+def test_validate_sms_length_and_extra_texts_guardrail():
+    too_long = "【阅策书城】{用户昵称}，这是故意拉长超过七十个汉字上限的一段测试短信通知，用来触发平台字数限制校验提醒，请核对字数统计是否已经稳稳超过七十个字符的限制阈值。回TD退订"
+    sms_ok, sms_counts, sms_warns = validate_channel_copy(
+        "sms",
+        title="断更召回",
+        body=too_long,
+        extra_fields={},
+    )
+    assert sms_ok is False
+    assert sms_counts["body_chars"] > 70
+    assert any("超出 短信通知" in w for w in sms_warns)
+
+    seg_blocked, _, seg_warns = validate_channel_copy(
+        "douyin",
+        title="404号病例",
+        body="正常旁白正文",
+        extra_fields={},
+        offer_incentive="无福利",
+        extra_texts=["今天领券限免免费看全本"],
+    )
+    assert seg_blocked is False
+    assert any("未配置福利" in w for w in seg_warns)

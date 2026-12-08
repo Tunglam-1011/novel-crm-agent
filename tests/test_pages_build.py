@@ -27,6 +27,8 @@ def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
     payload = json.loads(raw_json)
 
     assert len(payload["metadata"]["sample_novels"]) == 3
+    assert len(payload["metadata"]["channels"]) == 8
+    assert all(ch.get("format_label") and ch.get("media_type") for ch in payload["metadata"]["channels"])
     assert "自动匹配" in payload["metadata"]["visual_styles"]
     assert len(payload["metadata"]["offer_presets"]) == 4
     for sample in payload["metadata"]["sample_novels"]:
@@ -35,4 +37,7 @@ def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
         assert set(payload["copies"][sid].keys()) == {"acquisition", "recall", "conversion"}
         for stage in ("acquisition", "recall", "conversion"):
             assert set(payload["copies"][sid][stage].keys()) == {"none", "with_offer"}
+        douyin_item = payload["copies"][sid]["acquisition"]["none"]["channel_copies"][0]
+        assert douyin_item["channel_id"] == "douyin"
+        assert len(douyin_item["video_segments"]) == 4
         assert set(payload["comics"][sid].keys()) == {"3", "4", "5"}

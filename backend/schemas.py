@@ -26,7 +26,7 @@ class NovelInputRequest(BaseModel):
     crm_stage: CRMStage = Field(default="acquisition")
     visual_style: str = Field(default="自动匹配", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
-    content_format: str = Field(default="30 秒短视频", max_length=60)
+    content_format: Optional[str] = Field(default=None, max_length=60)
     offer_incentive: str = Field(default="无福利", max_length=120)
     llm_override: Optional[LLMOverride] = None
 
@@ -127,7 +127,7 @@ class GenerateComicRequest(BaseModel):
     crm_stage: CRMStage
     visual_style: str = Field(default="全彩条漫", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
-    content_format: str
+    content_format: Optional[str] = Field(default=None, max_length=60)
     characters: List[CharacterProfile]
     selected_hook: HookPlan
     selected_climaxes: List[ClimaxCandidate]
@@ -157,16 +157,29 @@ class ComplianceReport(BaseModel):
     warnings: List[str] = Field(default_factory=list)
 
 
+class VideoSegment(BaseModel):
+    """Single timeline beat for short-video comic drama linked to a storyboard panel."""
+
+    panel_index: int = Field(..., ge=1)
+    time_range: str
+    camera_audio: str
+    screen_text: str
+    voiceover: str
+
+
 class ChannelCopyItem(BaseModel):
     """Structured copy output for one CRM distribution channel."""
 
     channel_id: str
     channel_name: str
+    format_label: str = ""
+    media_type: str = "text"
     title: str
     body: str
     hashtags: List[str] = Field(default_factory=list)
     cta: str
     extra_fields: Dict[str, str] = Field(default_factory=dict)
+    video_segments: List[VideoSegment] = Field(default_factory=list)
     compliance: Optional[ComplianceReport] = None
 
 
@@ -179,10 +192,12 @@ class GenerateCopyRequest(BaseModel):
     target_audience: str
     crm_stage: CRMStage
     channels: List[str] = Field(default_factory=list)
-    content_format: str
+    panel_count: int = Field(default=4, ge=3, le=6)
+    content_format: Optional[str] = Field(default=None, max_length=60)
     core_conflict: str
     selected_hook: HookPlan
     selected_climaxes: List[ClimaxCandidate]
+    storyboard_panels: Optional[List[StoryboardPanel]] = None
     offer_incentive: str = Field(default="无福利", max_length=120)
     llm_override: Optional[LLMOverride] = None
 
@@ -248,10 +263,11 @@ class ChannelCopyLLMOutput(BaseModel):
     channel_id: str
     channel_name: Optional[str] = None
     title: str
-    body: str
+    body: str = ""
     hashtags: List[str] = Field(default_factory=list)
     cta: str
     extra_fields: Dict[str, str] = Field(default_factory=dict)
+    video_segments: List[VideoSegment] = Field(default_factory=list)
 
 
 class CopyLLMOutput(BaseModel):

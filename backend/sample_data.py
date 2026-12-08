@@ -4,7 +4,14 @@ from __future__ import annotations
 
 from typing import Any, Dict, List
 
-from backend.crm_rules import CHANNEL_SPECS, get_stage_spec, is_no_offer, resolve_channels, validate_channel_copy
+from backend.crm_rules import (
+    CHANNEL_SPECS,
+    estimate_video_duration,
+    get_stage_spec,
+    is_no_offer,
+    resolve_channels,
+    validate_channel_copy,
+)
 from backend.schemas import (
     AnalyzeResponse,
     ChannelCopyItem,
@@ -20,6 +27,7 @@ from backend.schemas import (
     NovelInputRequest,
     Phase2ImageSlot,
     StoryboardPanel,
+    VideoSegment,
 )
 
 SAMPLE_NOVELS: List[Dict[str, Any]] = [
@@ -29,7 +37,6 @@ SAMPLE_NOVELS: List[Dict[str, Any]] = [
         "title": "嫡女重生：退婚那日，摄政王在门外等我",
         "target_audience": "18-30 女性",
         "visual_style": "自动匹配",
-        "content_format": "30 秒短视频",
         "text": (
             "红烛燃到第三寸，苏锦宁醒了。\n\n"
             "眼前是满堂刺眼的喜红。上一世，她就是穿着这件金线绣凤的嫁衣，在拜堂前一刻，"
@@ -51,7 +58,6 @@ SAMPLE_NOVELS: List[Dict[str, Any]] = [
         "title": "实习生退场那天，整个投行跪求我签字",
         "target_audience": "18-30 男性",
         "visual_style": "自动匹配",
-        "content_format": "60 秒口播",
         "text": (
             "周五晚十点半，陆氏投行三十八楼会议室灯火通明。\n\n"
             "部门总监周明远把一叠打印好的量化风控模型拍在长桌上，当着二十多位合伙人的面，"
@@ -75,7 +81,6 @@ SAMPLE_NOVELS: List[Dict[str, Any]] = [
         "title": "第404号病历：医生，昨天那个病人是你自己",
         "target_audience": "25-40 女性",
         "visual_style": "自动匹配",
-        "content_format": "纯图文",
         "text": (
             "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n"
             "心理医生陈默翻开今晚刚收治的失忆患者档案——编号 404，送来时全身湿透，手里死死攥着半张烧焦的拍立得照片。\n"
@@ -365,36 +370,88 @@ def _short_title(title: str, max_len: int) -> str:
     return clean[: max(1, max_len - 1)] + "…"
 
 
+_TIME_RANGES_BY_COUNT = {
+    3: ("0-9s", "9-20s", "20-30s"),
+    4: ("0-9s", "9-21s", "21-34s", "34-45s"),
+    5: ("0-9s", "9-20s", "20-33s", "33-47s", "47-60s"),
+    6: ("0-8s", "8-18s", "18-28s", "28-38s", "38-49s", "49-60s"),
+}
+
+
+def _build_video_segments(
+    raw_beats: List[tuple[str, str, str]],
+    panel_count: int,
+    title: str,
+) -> List[VideoSegment]:
+    """Fit raw (camera_audio, screen_text, voiceover) beats to requested panel_count."""
+    ranges = _TIME_RANGES_BY_COUNT.get(panel_count, _TIME_RANGES_BY_COUNT[4])
+    if panel_count <= 3:
+        chosen = [raw_beats[0], raw_beats[2] if len(raw_beats) > 2 else raw_beats[1], raw_beats[3] if len(raw_beats) > 3 else raw_beats[-1]]
+    elif panel_count == 4:
+        chosen = list(raw_beats[:4])
+    else:
+        chosen = list(raw_beats[:4])
+        while len(chosen) < panel_count:
+            chosen.append(
+                (
+                    "画面定格微推 + 悬疑重音收尾",
+                    "搜书名看后续",
+                    f"后面到底怎么破局？去书城搜《{title}》往下看。",
+                )
+            )
+    segments: List[VideoSegment] = []
+    for idx, (cam, scr, vo) in enumerate(chosen[:panel_count], start=1):
+        segments.append(
+            VideoSegment(
+                panel_index=idx,
+                time_range=ranges[idx - 1],
+                camera_audio=cam,
+                screen_text=scr,
+                voiceover=vo,
+            )
+        )
+    return segments
+
+
 def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
-    """Return stage-differentiated, natural-toned offline preview copy with compliance validation."""
+    """Return stage-differentiated, platform-native offline preview copy with compliance validation."""
     stage_spec = get_stage_spec(req.crm_stage)
     channels = resolve_channels(req.crm_stage, req.channels)
     title = req.novel_title
     hook = req.selected_hook
+    panel_count = req.panel_count
     no_offer = is_no_offer(req.offer_incentive)
     offer_text = _short_title((req.offer_incentive or "").strip(), 12) or "专属活动福利"
-    offer_push = _short_title((req.offer_incentive or "").strip(), 8) or "专属福利"
+    offer_short = _short_title((req.offer_incentive or "").strip(), 8) or "专属福利"
+    video_duration = estimate_video_duration(panel_count)
 
     is_suspense = "陈默" in req.novel_text or "404" in title
     is_urban = "林舟" in req.novel_text or "投行" in title
     is_ancient = "苏锦宁" in req.novel_text or "摄政王" in title
 
     if is_suspense:
+        douyin_segs = _build_video_segments(
+            [
+                ("特写缓推 + 滴答时钟声", "失踪妹妹的同款钟表", "凌晨两点四十，心理医生陈默翻开404号病人档案，背面画满停在三点十五分的红色钟表——跟三年前失踪的妹妹日记一模一样。"),
+                ("手电光扫过墙面 + 心跳低音", "别信白天的院长", "他抓起手电冲去404病房，床铺整齐却空无一人，瓷砖墙上用指甲刻着：别信白天的院长。"),
+                ("监控蓝光闪动 + 电流声", "走进病房的是他自己", "他冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。"),
+                ("门外剪影拉近 + 骤停留白", "404号该吃药了", f"门外护士轻声问他怎么跑到值班室来了。搜《{title}》，看后面谁在说谎。"),
+            ],
+            panel_count,
+            title,
+        )
         templates: Dict[str, Dict[str, Any]] = {
             "douyin": {
-                "title": f"#悬疑小说 查完监控才发现，404号病人居然是他自己",
-                "body": (
-                    "凌晨两点四十，心理医生陈默在值班室翻开刚收治的 404 号病人档案。\n"
-                    "病历背面画满了停在三点十五分的红色钟表——和他三年前失踪的妹妹日记里一模一样。\n"
-                    "他拎着手电冲去 404 病房，床铺叠得整整齐齐，墙上却用指甲刻着：别信白天的院长。\n"
-                    "冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。\n"
-                    f"门外护士轻声喊他回病房吃药。搜《{title}》，看后面到底谁在说谎。"
-                ),
-                "hashtags": ["#悬疑小说", "#反转", "#推文", "#睡前故事"],
-                "cta": f"搜《{title}》看下一章真相",
+                "title": "#悬疑小说 查完监控才发现，404号病人居然是他自己",
+                "body": "\n".join(seg.voiceover for seg in douyin_segs),
+                "hashtags": ["#悬疑漫剧", "#反转", "#推文", "#睡前故事"],
+                "cta": f"置顶评论搜《{title}》看下一章",
+                "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": "约 45 秒",
-                    "opening_3s_hook": "404 号病人的病历上，画着失踪妹妹三年前的暗号",
+                    "estimated_duration": video_duration,
+                    "bgm_style": "低频悬疑钢琴 + 时钟滴答声效",
+                    "pinned_comment": f"书名《{title}》，点进去直接看第二章监控时间线",
+                    "search_keyword": title,
                 },
             },
             "xiaohongshu": {
@@ -411,27 +468,33 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "想盘时间线的可以先搜书名看第一章",
                 "extra_fields": {
                     "cover_line": "监控里的 404 号病人，居然是医生自己",
+                    "slide_plan": "首图封面大字 -> 图2-3 病历与病房刻字 -> 图4 监控反转 -> 尾图搜书指引",
                     "interaction_question": "到底是院长在洗记忆，还是陈默一直在发病？",
                 },
             },
-            "weibo": {
-                "title": "这本悬疑开篇节奏很紧凑，最后一句话很抓人",
+            "wechat_oa": {
+                "title": "凌晨两点查完监控，我发现404号病人是我自己",
                 "body": (
-                    f"推一本开篇信息量很大的悬疑文《{title}》。\n"
-                    "值班心理医生顺着病人留下的钟表标记去查房，结果在空病房看到“别信院长”的刻字，"
-                    "调出走廊监控后却看见穿着白大褂的自己走进病房换上了病号服。\n"
-                    "最后值班护士隔着玻璃问他“404号，你怎么又跑出来了”，悬念留得很足，喜欢烧脑线的可以试读第一章。"
+                    "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n"
+                    "[插入分镜 1-2]\n\n"
+                    "心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。"
+                    "等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n"
+                    "[插入分镜 3-4]\n\n"
+                    "监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。"
+                    "就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n"
+                    f"《{title}》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。"
                 ),
-                "hashtags": ["#悬疑推文#", f"#{title}#", "#小说推荐#"],
-                "cta": "搜索书名试读第一章",
+                "hashtags": ["#悬疑小说", "#长图文推书", f"#{_short_title(title, 10)}"],
+                "cta": "点击「阅读原文」直达第二章揭秘",
                 "extra_fields": {
-                    "topic_tag": f"#{title}#",
+                    "digest": "值班医生追查病房刻字，监控里换上病号服的竟是自己",
+                    "read_more_cta": "阅读原文 · 免费试读完整开篇",
                     "highlight_quote": "404 号，你怎么又跑到医生值班室来了？该吃今晚的镇静剂了。",
                 },
             },
             "app_push": {
                 "title": "监控里换上病号服的是他自己",
-                "body": "门外护士轻笑：404号，该吃药了" if no_offer else f"404号病例{offer_push}，回来看真相",
+                "body": "门外护士轻笑：404号，该吃药了" if no_offer else f"404号病例{offer_short}，回来看真相",
                 "hashtags": [],
                 "cta": "点击回到上次阅读章节",
                 "extra_fields": {
@@ -439,20 +502,33 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                     "send_timing": "晚间 21:30-23:00 夜间阅读时段",
                 },
             },
-            "sms_community": {
-                "title": "第404号病历后续已更新" if no_offer else f"第404号病历{offer_push}已开启",
+            "sms": {
+                "title": "第404号病历召回",
                 "body": (
-                    "{用户昵称}，上次你看到监控回放那一幕还没揭晓！"
-                    f"《{_short_title(title, 12)}》第2章已交代那五分钟的去向，点开继续看。拒收请回R"
+                    "【阅策书城】{用户昵称}，监控里换上病号服的竟是陈默自己！第2章已揭晓去向，戳 t.cn/y404 看真相，回TD退订"
                     if no_offer
-                    else "{用户昵称}，上次你看到监控回放那一幕还没揭晓！"
-                    f"《{_short_title(title, 12)}》已开启{offer_text}，点开继续看护士门外真相。拒收请回R"
+                    else f"【阅策书城】{{用户昵称}}，404病历享{offer_short}！监控里换上病号服的是他自己，戳 t.cn/y404 续读，回TD退订"
                 ),
-                "hashtags": ["#悬疑更新", "#剧情直达"] if no_offer else ["#读者福利", "#剧情直达"],
-                "cta": "回到断点继续读" if no_offer else "领取福利继续读",
+                "hashtags": [],
+                "cta": "短链直达第 2 章",
                 "extra_fields": {
-                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
-                    "compliance_suffix": "拒收请回R",
+                    "sms_signature": "【阅策书城】",
+                    "compliance_suffix": "回TD退订",
+                },
+            },
+            "wechat_group": {
+                "title": "第404号病历 · 监控反转后续",
+                "body": (
+                    "群里昨晚追《第404号病历》的书友，刚才更新的片段太绕了：陈默自己就是监控里换病号服的人，护士还在门外喊他吃药。"
+                    if no_offer
+                    else f"群里追《第404号病历》的书友注意，今天开放了{offer_text}！昨晚卡在监控室反转那一段，点下面小程序卡直接接上。"
+                ),
+                "hashtags": ["#书友追更群", "#悬疑讨论"],
+                "cta": "点击群内小程序卡直达第 2 章",
+                "extra_fields": {
+                    "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
+                    "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
+                    "miniapp_desc": "阅策书城 · 直跳 404 病房后续章节",
                 },
             },
             "in_app_modal": {
@@ -484,21 +560,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
         }
     elif is_urban:
+        douyin_segs = _build_video_segments(
+            [
+                ("会议室俯拍 + 键盘敲击声", "模型被改署名当众劝退", "周五晚上十点半，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当众让他明天走人。"),
+                ("特写交工牌 + 清脆落桌声", "密钥十秒后自动解绑", "林舟没吵一句，交回工牌签完离职单，只留下一句：核心校验用的是我个人凭证，十秒后自动解绑。"),
+                ("行情大屏爆红 + 警报蜂鸣", "十秒一到全厅系统报警", "总监嗤笑他吓唬人，可十秒一到，全厅监控一片猩红报警，接盘的关系户对着报错一行都改不动。"),
+                ("玻璃门推开 + 鼓点拉满", "对家私募递来千万合约", f"正乱着呢，对家私募掌门人拿着千万合同站到门口等你签字。搜《{title}》，看后面怎么收场。"),
+            ],
+            panel_count,
+            title,
+        )
         templates = {
             "douyin": {
-                "title": f"#职场小说 实习生刚交工牌，投行大屏十秒后全线飙红",
-                "body": (
-                    "周五晚上十点半，投行三十八楼会议室，总监把林舟熬三个通宵写的风控模型拍在桌上，"
-                    "署名写给了关系户，当着二十多个合伙人宣布林舟明天走人。\n"
-                    "林舟没争一句，放下工牌签完离职单，只淡淡留了一句：核心校验密钥十秒后自动解绑。\n"
-                    "总监嗤笑他吓唬人。十秒一到，大屏一片猩红，三台服务器齐鸣报警，关系户对着报错一行都改不动。\n"
-                    f"正乱着呢，对家顶级私募老总拿着千万年薪合同推门进来。搜《{title}》，第一章免费看。"
-                ),
-                "hashtags": ["#职场爽文", "#小说推荐", "#商战", "#打脸"],
-                "cta": f"搜《{title}》看投行怎么收场",
+                "title": "#职场小说 实习生刚交工牌，投行大屏十秒后全线飙红",
+                "body": "\n".join(seg.voiceover for seg in douyin_segs),
+                "hashtags": ["#职场漫剧", "#商战反转", "#小说推荐", "#解气"],
+                "cta": f"置顶评论搜《{title}》看签约后续",
+                "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": "约 45 秒",
-                    "opening_3s_hook": "模型被改了署名，总监当着二十位合伙人宣布淘汰他",
+                    "estimated_duration": video_duration,
+                    "bgm_style": "节奏感鼓点电子音 + 服务器警报声效",
+                    "pinned_comment": f"书名《{title}》，第二章总监直接追下电梯求救场",
+                    "search_keyword": title,
                 },
             },
             "xiaohongshu": {
@@ -514,28 +597,33 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "搜书名试读开篇两章",
                 "extra_fields": {
                     "cover_line": "交完门禁卡，十秒后全厅系统报警",
+                    "slide_plan": "封面大字 -> 图2-3 交工牌与十秒报错 -> 图4 门外千万合约 -> 尾图搜书指引",
                     "interaction_question": "遇到被抢功还被扫地出门的情况，你会当场掀桌还是留一手？",
                 },
             },
-            "weibo": {
-                "title": f"《{title}》开篇这段职场反杀写得很利落",
+            "wechat_oa": {
+                "title": f"《{title}》开篇这段职场反杀，没吵一句赢到底",
                 "body": (
-                    f"推荐一本都市技术流《{title}》。\n"
-                    "核心风控模型被总监强改署名后，实习生林舟二话不说交回门禁卡走人，"
-                    "只提醒了一句个人测试凭证十秒后自动解绑。\n"
-                    "刚走出会议室，全厅行情监控瞬间飘红报警，而对家私募掌门人已经拿着千万年薪合同在玻璃门外候着。"
-                    "不靠大喊大叫，用专业壁垒完成反杀，节奏很顺。"
+                    "周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n"
+                    "[插入分镜 1-2]\n\n"
+                    "部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。"
+                    "当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n"
+                    "[插入分镜 3-4]\n\n"
+                    "总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。"
+                    "就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n"
+                    "整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。"
                 ),
-                "hashtags": ["#小说推文#", f"#{title}#", "#都市职场#"],
-                "cta": "点击搜索书名试读第一章",
+                "hashtags": ["#职场小说", "#条漫推书", f"#{_short_title(title, 10)}"],
+                "cta": "点击「阅读原文」直达第二章",
                 "extra_fields": {
-                    "topic_tag": f"#{title}#",
+                    "digest": "被抢功淘汰的量化实习生交回工牌，十秒后全厅系统崩盘报警",
+                    "read_more_cta": "阅读原文 · 看总监下楼拦截名场面",
                     "highlight_quote": "林工，车在楼下，我们的风控台等你签字。",
                 },
             },
             "app_push": {
                 "title": "密钥解绑后，投行大屏全红了",
-                "body": "千万年薪合同已递到门口，点开续读" if no_offer else f"含{offer_push}，回来看他怎么签约",
+                "body": "千万年薪合同已递到门口，点开续读" if no_offer else f"含{offer_short}，回来看他怎么签约",
                 "hashtags": [],
                 "cta": "直达林舟离职后的下一幕",
                 "extra_fields": {
@@ -543,20 +631,33 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                     "send_timing": "晚间 20:30-22:00 下班通勤及睡前时段",
                 },
             },
-            "sms_community": {
-                "title": "投行大屏报警之后，新章节已出" if no_offer else f"投行报警后续{offer_push}已开",
+            "sms": {
+                "title": "投行大屏报警续读提醒",
                 "body": (
-                    "{用户昵称}，上次你看到林舟交完门禁卡、私募老总带着合同推门刚好停住！"
-                    f"《{_short_title(title, 12)}》第2章看总监怎么求他签字。拒收请回R"
+                    "【阅策书城】{用户昵称}，林舟交卡十秒投行大屏飙红！千万年薪合同已在门口，戳 t.cn/y201 看续章，回TD退订"
                     if no_offer
-                    else "{用户昵称}，上次你看到林舟交完门禁卡、私募老总推门刚好停住！"
-                    f"《{_short_title(title, 12)}》已开启{offer_text}，回来看总监求他签字。拒收请回R"
+                    else f"【阅策书城】{{用户昵称}}，投行逆袭享{offer_short}！林舟离职十秒大屏报警，戳 t.cn/y201 续读，回TD退订"
                 ),
-                "hashtags": ["#职场后续", "#剧情直达"] if no_offer else ["#读者回流", "#剧情直达"],
-                "cta": "回到断点继续阅读" if no_offer else "领取福利继续阅读",
+                "hashtags": [],
+                "cta": "短链直达第 2 章",
                 "extra_fields": {
-                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
-                    "compliance_suffix": "拒收请回R",
+                    "sms_signature": "【阅策书城】",
+                    "compliance_suffix": "回TD退订",
+                },
+            },
+            "wechat_group": {
+                "title": "实习生退场 · 投行求签字后续",
+                "body": (
+                    "昨天聊《实习生退场那天》的朋友，后面太痛快了：赵凯根本修不动报错，周总监追到楼下电梯口拦车求林舟回去。"
+                    if no_offer
+                    else f"昨天在群里追《实习生退场那天》的书友，今天正好开了{offer_text}！总监追下楼拦林舟那章可以直接从下面卡片点进去看。"
+                ),
+                "hashtags": ["#职场爽文群", "#追更打卡"],
+                "cta": "点下方小程序卡接着看第 2 章",
+                "extra_fields": {
+                    "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
+                    "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
+                    "miniapp_desc": "阅策书城 · 投行崩盘救场后续章",
                 },
             },
             "in_app_modal": {
@@ -588,21 +689,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
         }
     elif is_ancient:
+        douyin_segs = _build_video_segments(
+            [
+                ("红烛微晃 + 古筝悬疑拨弦", "睁眼认出索命毒茶", "红烛燃到第三寸，苏锦宁睁开眼，上一世就是庶妹手里这杯合卺茶毒哑了她的嗓子、毁了侯府满门。"),
+                ("茶盏近景推入 + 轻笑声", "白莲庶妹还在劝饮", "这一回，庶妹端着白瓷茶盏笑眯眯走过来劝她饮茶，却不知她已经看穿浮沫上那一丝淡碧色剧毒。"),
+                ("扯碎婚书慢动作 + 碎纸声效", "当众撕婚书退婚", "她没有接茶，抬手就把桌面签着名字的婚书扯成两半：这茶我喝不下，这门婚事侯府也高攀不起！"),
+                ("大门风雪推开 + 低沉鼓点", "摄政王踏雪来抢亲", f"庶妹尖叫问全京城谁还敢娶，门外风雪卷进暖阁，摄政王裴砚只留一句：顾家不要的，本王来娶。搜《{title}》看后续。"),
+            ],
+            panel_count,
+            title,
+        )
         templates = {
             "douyin": {
                 "title": "#古言重生 拜堂前撕了婚书，门外摄政王却带雪来抢亲",
-                "body": (
-                    "红烛燃到第三寸，苏锦宁醒过来的时候，庶妹正端着那盏合卺茶笑眯眯劝她喝下去。\n"
-                    "上一世她信了这一声姐姐，一杯茶下肚哑了嗓子，侯府满门跟着被扣上通敌罪名。\n"
-                    "这一回，她看见茶沫上那一丝淡得几乎察觉不到的碧色，没有伸手接茶，直接把桌面签着名字的婚书撕成了两半。\n"
-                    "庶妹当场变脸尖叫，问她退了顾家的亲全京城谁还敢娶。\n"
-                    f"话音没落，大门被风雪推开，摄政王裴砚立在逆光里：顾家不要的，本王来娶。搜《{title}》看后续。"
-                ),
-                "hashtags": ["#古言推文", "#重生复仇", "#小说推荐", "#强强"],
-                "cta": f"搜书名《{title}》试读第一章",
+                "body": "\n".join(seg.voiceover for seg in douyin_segs),
+                "hashtags": ["#古言漫剧", "#重生复仇", "#小说推荐", "#强强"],
+                "cta": f"置顶评论搜《{title}》试读第一章",
+                "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": "约 45 秒",
-                    "opening_3s_hook": "拜堂前夜睁眼，庶妹正笑着递来前世那杯毒茶",
+                    "estimated_duration": video_duration,
+                    "bgm_style": "古风燃向鼓点 + 风雪推门音效",
+                    "pinned_comment": f"书名《{title}》，第二章摄政王直接掏出银针当场验毒",
+                    "search_keyword": title,
                 },
             },
             "xiaohongshu": {
@@ -617,27 +725,32 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "喜欢这种果断型女主的可以先码住书名",
                 "extra_fields": {
                     "cover_line": "当众扯碎婚书，摄政王正好推门进来",
+                    "slide_plan": "封面大字 -> 图2 毒茶试探 -> 图3 撕毁婚书 -> 图4 摄政王抢亲 -> 尾图搜书指引",
                     "interaction_question": "遇到这种局，你支持当场撕破脸退婚，还是先假意应付再算账？",
                 },
             },
-            "weibo": {
-                "title": "推荐一本古言开篇，退婚和抢亲衔接得很顺",
+            "wechat_oa": {
+                "title": "拜堂前一刻她当众扯碎婚书，门外摄政王踏雪开口了",
                 "body": (
-                    f"分享一本开篇冲突很立得住的古言《{title}》。\n"
-                    "女主在拜堂前夜醒来，看穿庶妹茶盏里的毒计后没有隐忍周旋，直接当着全厅宾客撕碎婚书。\n"
-                    "就在庶妹讥讽她自断退路的那一刻，门外风雪里的摄政王踏进暖阁留下一句“顾家不要的，本王来娶”。"
-                    "人物立得很快，试读第一章就能看下去。"
+                    "红烛燃到第三寸，苏锦宁醒了。上一世她穿着这件金线绣凤的嫁衣，被庶妹苏锦月亲手递来的一盏合卺茶毒哑了嗓子，连累侯府满门。\n\n"
+                    "[插入分镜 1-2]\n\n"
+                    "珠帘轻响，苏锦月照旧端着白瓷茶盏走来，眼眶微红劝她喝了安神茶再去正厅。"
+                    "苏锦宁低头看见茶汤浮沫上那一丝淡得几乎察觉不到的碧色，唇角缓缓勾起冷笑。她没接茶，反手将桌面签了名字的婚书直接扯成两半：“这茶我喝不下，这门婚事，侯府也高攀不起。”\n\n"
+                    "[插入分镜 3-4]\n\n"
+                    "苏锦月失声尖叫，质问她退了顾家的亲全京城谁还敢要。话音未落，朱漆大门被风雪推开，那位权倾朝野的摄政王裴砚立在门廊逆光里，摘下沾雪狐裘，低沉嗓音落进死寂的大堂：“顾家不要的，本王来娶。”\n\n"
+                    "那杯还在苏锦月手里的毒茶怎么当众验明？点击左下角阅读原文，看下一章银针验毒算清旧账。"
                 ),
-                "hashtags": ["#古言推文#", f"#{title}#", "#重生小说#"],
-                "cta": "搜索书名免费试读第一章",
+                "hashtags": ["#古言重生", "#条漫长图文", f"#{_short_title(title, 10)}"],
+                "cta": "点击「阅读原文」看银针验毒算账",
                 "extra_fields": {
-                    "topic_tag": f"#{title}#",
+                    "digest": "嫡女重生拒饮合卺毒茶当众退婚，门外摄政王踏雪抢亲",
+                    "read_more_cta": "阅读原文 · 免费试读后续反转",
                     "highlight_quote": "顾家不要的，本王来娶。",
                 },
             },
             "app_push": {
                 "title": "撕完婚书，摄政王在门外开口了",
-                "body": "他踏雪进门只说一句：本王来娶" if no_offer else f"享{offer_push}，回来接着看退婚算账",
+                "body": "他踏雪进门只说一句：本王来娶" if no_offer else f"享{offer_short}，回来接着看退婚算账",
                 "hashtags": [],
                 "cta": "点击直达上次断更章节",
                 "extra_fields": {
@@ -645,20 +758,33 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                     "send_timing": "晚间 20:30-22:00 睡前阅读高峰",
                 },
             },
-            "sms_community": {
-                "title": "《嫡女重生》退婚后续已更新" if no_offer else f"《嫡女重生》{offer_push}已开启",
+            "sms": {
+                "title": "嫡女重生退婚后续提醒",
                 "body": (
-                    "{用户昵称}，上次你看到苏锦宁当众撕毁婚书、摄政王推门进来刚好停住！"
-                    f"《{_short_title(title, 12)}》第2章看她当场清算旧账。拒收请回R"
+                    "【阅策书城】{用户昵称}，苏锦宁刚撕婚书，摄政王已踏雪进门！戳 t.cn/y101 看下章验茶算账，回TD退订"
                     if no_offer
-                    else "{用户昵称}，上次你看到苏锦宁撕毁婚书、摄政王推门刚好停住！"
-                    f"《{_short_title(title, 12)}》已开启{offer_text}，回来看她清算旧账。拒收请回R"
+                    else f"【阅策书城】{{用户昵称}}，嫡女重生享{offer_short}！苏锦宁撕婚书后摄政王进门，戳 t.cn/y101 续读，回TD退订"
                 ),
-                "hashtags": ["#古言更新", "#剧情直达"] if no_offer else ["#老读者福利", "#古言更新"],
-                "cta": "点击回到断点继续读" if no_offer else "点击领取福利继续读",
+                "hashtags": [],
+                "cta": "短链直达第 2 章",
                 "extra_fields": {
-                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
-                    "compliance_suffix": "拒收请回R",
+                    "sms_signature": "【阅策书城】",
+                    "compliance_suffix": "回TD退订",
+                },
+            },
+            "wechat_group": {
+                "title": "嫡女重生 · 退婚验毒名场面",
+                "body": (
+                    "追《嫡女重生》的姐妹，第二章太解气了！裴砚进门直接递了随身银针，当着顾家和侯府长辈的面把那杯茶查了个底朝天。"
+                    if no_offer
+                    else f"群里在看《嫡女重生》的书友，今天开放了{offer_text}！昨天停在摄政王踏雪进门那段，点下面小程序直接接上验毒那章。"
+                ),
+                "hashtags": ["#古言书友群", "#追更分享"],
+                "cta": "点群内小程序卡直达验毒章节",
+                "extra_fields": {
+                    "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
+                    "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
+                    "miniapp_desc": "阅策书城 · 银针验毒清算旧账后续",
                 },
             },
             "in_app_modal": {
@@ -690,20 +816,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
         }
     else:
+        douyin_segs = _build_video_segments(
+            [
+                ("中景推进 + 环境铺底音", _short_title(hook.opening_hook, 12), f"{hook.opening_hook}。"),
+                ("侧向特写 + 节奏加重", "局势正面升级", f"{hook.escalation}。"),
+                ("急推特写 + 顿挫音效", "关键反转出现", f"原本众人都以为局面定死，谁料{hook.cliffhanger}。"),
+                ("画面定格 + 留白收声", f"搜《{_short_title(title, 8)}》看后续", f"想看后面怎么发展，去书城搜《{title}》第一章试试。"),
+            ],
+            panel_count,
+            title,
+        )
         templates = {
             "douyin": {
-                "title": f"#{req.genre.split('·')[0].strip()} 《{_short_title(title, 16)}》开头这段反转挺有意思",
-                "body": (
-                    f"{hook.opening_hook}。\n"
-                    f"紧接着，{hook.escalation}。\n"
-                    f"原本众人以为局势已经定死，谁料下一秒{hook.cliffhanger}。\n"
-                    f"想看后面的走向，去小说平台搜《{title}》，第一章可以直接试读。"
-                ),
-                "hashtags": ["#小说推荐", "#好书分享", "#故事"],
-                "cta": f"搜书名《{title}》试读第一章",
+                "title": f"《{_short_title(title, 18)}》这段反转很有看头",
+                "body": "\n".join(seg.voiceover for seg in douyin_segs),
+                "hashtags": ["#小说漫剧", "#好书分享", "#故事反转"],
+                "cta": f"置顶评论搜《{title}》试读第一章",
+                "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": "约 40 秒",
-                    "opening_3s_hook": hook.opening_hook,
+                    "estimated_duration": video_duration,
+                    "bgm_style": "节奏型剧情配乐 + 转折顿挫音效",
+                    "pinned_comment": f"书名《{title}》，第一章免费可读开篇反转",
+                    "search_keyword": title,
                 },
             },
             "xiaohongshu": {
@@ -718,26 +852,31 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "搜书名试读开篇章节",
                 "extra_fields": {
                     "cover_line": _short_title(hook.opening_hook, 20),
+                    "slide_plan": "封面大字 -> 图2-3 冲突推进 -> 图4 悬念停顿 -> 尾图搜书指引",
                     "interaction_question": "遇到这个局面，你站主角的决定吗？",
                 },
             },
-            "weibo": {
-                "title": f"分享小说《{_short_title(title, 16)}》开篇片段",
+            "wechat_oa": {
+                "title": f"《{_short_title(title, 16)}》开篇片段：冲突与反转来得很快",
                 "body": (
-                    f"整理一下《{title}》开头的主线矛盾：{req.core_conflict}\n"
-                    f"{hook.opening_hook}，随后{hook.escalation}，末尾停在“{hook.cliffhanger}”。\n"
-                    "开篇铺陈简洁，可以直接去试读第一章。"
+                    f"今天分享一篇开头节奏紧凑的小说《{title}》，核心矛盾很直接：{req.core_conflict}\n\n"
+                    "[插入分镜 1-2]\n\n"
+                    f"{hook.opening_hook}。面对对手步步紧逼，角色没有按常理退让，反而{hook.escalation}。\n\n"
+                    "[插入分镜 3-4]\n\n"
+                    f"原本以为局势就此稳住，可故事末尾偏偏停在了这里：“{hook.cliffhanger}”。"
+                    "想看接下来的正面交锋与暗线揭晓，可以点左下角阅读原文试读第一章。"
                 ),
-                "hashtags": ["#小说推文#", f"#{title}#"],
-                "cta": "搜索书名免费试读第一章",
+                "hashtags": ["#小说推文", "#条漫长图文", f"#{_short_title(title, 10)}"],
+                "cta": "点击「阅读原文」试读第一章",
                 "extra_fields": {
-                    "topic_tag": f"#{title}#",
+                    "digest": _short_title(req.core_conflict, 32),
+                    "read_more_cta": "阅读原文 · 免费试读第一章",
                     "highlight_quote": hook.cliffhanger,
                 },
             },
             "app_push": {
                 "title": f"《{_short_title(title, 10)}》后续已更新",
-                "body": "断更处的反转已经在下一章揭晓" if no_offer else f"{offer_push}开放中，点开续读",
+                "body": "断更处的反转已经在下一章揭晓" if no_offer else f"{offer_short}开放中，点开续读",
                 "hashtags": [],
                 "cta": "点击回到上次阅读章节",
                 "extra_fields": {
@@ -745,20 +884,33 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                     "send_timing": "晚间 20:30-22:00 睡前时段",
                 },
             },
-            "sms_community": {
-                "title": f"《{_short_title(title, 12)}》断更后续提醒" if no_offer else f"《{_short_title(title, 12)}》{offer_push}提醒",
+            "sms": {
+                "title": f"《{_short_title(title, 10)}》召回提醒",
                 "body": (
-                    "{用户昵称}，你之前看过的《"
-                    f"{_short_title(title, 12)}》正卡在关键转折处，点开接着看下一章揭晓结果。拒收请回R"
+                    f"【阅策书城】{{用户昵称}}，《{_short_title(title, 10)}》关键转折已更新，戳 t.cn/y001 续读，回TD退订"
                     if no_offer
-                    else "{用户昵称}，你之前看过的《"
-                    f"{_short_title(title, 12)}》已开启{offer_text}，点开接着看后续转折。拒收请回R"
+                    else f"【阅策书城】{{用户昵称}}，《{_short_title(title, 8)}》享{offer_short}，戳 t.cn/y001 接着看下文，回TD退订"
                 ),
-                "hashtags": ["#追更提醒", "#剧情直达"] if no_offer else ["#读者福利", "#剧情直达"],
-                "cta": "点链接继续阅读" if no_offer else "点链接领取福利",
+                "hashtags": [],
+                "cta": "短链直达后续章节",
                 "extra_fields": {
-                    "benefit_hook": "纯剧情悬念召回" if no_offer else offer_text,
-                    "compliance_suffix": "拒收请回R",
+                    "sms_signature": "【阅策书城】",
+                    "compliance_suffix": "回TD退订",
+                },
+            },
+            "wechat_group": {
+                "title": f"《{_short_title(title, 12)}》后续讨论",
+                "body": (
+                    f"群里看《{_short_title(title, 12)}》的书友注意，正好卡在“{_short_title(hook.cliffhanger, 22)}”后面这章已经更新，可以直接往下接。"
+                    if no_offer
+                    else f"群里追《{_short_title(title, 10)}》的书友，今天正好开放了{offer_text}！之前卡住的后续章节可以直接从下面卡片点进去。"
+                ),
+                "hashtags": ["#书友群", "#追更提醒"],
+                "cta": "点群内小程序卡直达续读",
+                "extra_fields": {
+                    "attach_panel_tip": "建议随群消息附带【尾格悬念分镜图】",
+                    "group_prompt": "大家觉得这个局势接下来会朝哪个方向反转？",
+                    "miniapp_desc": f"阅策书城 · 《{_short_title(title, 12)}》续读入口",
                 },
             },
             "in_app_modal": {
@@ -795,22 +947,28 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
         tpl = templates.get(spec.channel_id)
         if not tpl:
             continue
+        segments = tpl.get("video_segments") or []
+        extra_texts = [s.screen_text for s in segments] + [s.voiceover for s in segments]
         passed, char_counts, warnings = validate_channel_copy(
             spec.channel_id,
             tpl["title"],
             tpl["body"],
             tpl["extra_fields"],
             offer_incentive=req.offer_incentive,
+            extra_texts=extra_texts if segments else None,
         )
         items.append(
             ChannelCopyItem(
                 channel_id=spec.channel_id,
                 channel_name=spec.channel_name,
+                format_label=spec.format_label,
+                media_type=spec.media_type,
                 title=tpl["title"],
                 body=tpl["body"],
                 hashtags=tpl["hashtags"],
                 cta=tpl["cta"],
                 extra_fields=tpl["extra_fields"],
+                video_segments=segments,
                 compliance=ComplianceReport(
                     passed=passed,
                     char_counts=char_counts,
@@ -824,7 +982,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
         model_used="offline-preview-fixture",
         crm_stage=req.crm_stage,
         stage_label=stage_spec.stage_label,
-        strategy_rationale=f"面向{stage_spec.target_segment}：{stage_spec.hook_selection_rule}，并按各渠道阅读习惯控制篇幅与收口动作。",
+        strategy_rationale=f"面向{stage_spec.target_segment}：{stage_spec.hook_selection_rule}，并按各平台原生载体分别编排表现形式。",
         cta_framework=list(stage_spec.cta_framework),
         channel_copies=items,
     )

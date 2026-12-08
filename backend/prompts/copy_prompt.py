@@ -1,11 +1,11 @@
-"""Prompt builder for Track B: CRM stage-specific multi-channel copy."""
+"""Prompt builder for Track B: CRM stage-specific native multi-channel content."""
 
 from __future__ import annotations
 
 import json
 from typing import List
 
-from backend.crm_rules import ChannelSpec, get_stage_spec, is_no_offer
+from backend.crm_rules import ChannelSpec, estimate_video_duration, get_stage_spec, is_no_offer
 from backend.schemas import GenerateCopyRequest
 
 
@@ -13,14 +13,14 @@ def build_copy_prompts(
     req: GenerateCopyRequest,
     channel_specs: List[ChannelSpec],
 ) -> tuple[str, str]:
-    """Return (system_prompt, user_prompt) for Track B CRM copywriting."""
+    """Return (system_prompt, user_prompt) for Track B CRM native-format generation."""
     stage_spec = get_stage_spec(req.crm_stage)
     hook_json = json.dumps(req.selected_hook.model_dump(), ensure_ascii=False)
     climaxes_json = json.dumps([c.model_dump() for c in req.selected_climaxes], ensure_ascii=False)
 
     if is_no_offer(req.offer_incentive):
         offer_rule = (
-            "当前未配置任何活动福利。标题与正文中严禁编造或提及限免、限时免费、书币、赠币、"
+            "当前未配置任何活动福利。标题、正文与视频口播花字中严禁编造或提及限免、限时免费、书币、赠币、"
             "半价、折扣、领券、优惠券、立减等未授权优惠承诺，仅依靠剧情悬念、人物张力与阅读入口推动点击。"
         )
     else:
@@ -30,25 +30,47 @@ def build_copy_prompts(
         )
 
     channel_rules_text = "\n".join(
-        f"- channel_id=\"{ch.channel_id}\"（{ch.channel_name}）：{ch.description}。约束：{ch.writing_rules}；"
+        f"- channel_id=\"{ch.channel_id}\"（{ch.channel_name} · {ch.format_label}）：{ch.description}。约束：{ch.writing_rules}；"
         f"建议 extra_fields 键：{', '.join(ch.extra_keys)}"
         for ch in channel_specs
     )
 
+    has_douyin = any(ch.channel_id == "douyin" for ch in channel_specs)
+    video_duration = estimate_video_duration(req.panel_count)
+    storyboard_hint = ""
+    if has_douyin:
+        if req.storyboard_panels:
+            panel_lines = "\n".join(
+                f"  - 第 {p.panel_index} 格《{p.title}》({p.shot_type})：动作={p.action_description}；字幕参考={p.dialogue_caption}"
+                for p in req.storyboard_panels[: req.panel_count]
+            )
+            storyboard_hint = f"\n【分镜画面参考（供抖音漫剧时间轴对齐）】\n{panel_lines}\n"
+        else:
+            storyboard_hint = f"\n【抖音漫剧时间轴要求】请按 {req.panel_count} 格画面节奏拆分，总时长控制在 {video_duration}。\n"
+
+    douyin_schema_rule = (
+        f"2. 当输出 douyin 时，video_segments 必须包含严格 {req.panel_count} 个片段（panel_index 1 到 {req.panel_count}），"
+        f"覆盖总时长 {video_duration}，每段含 time_range、camera_audio（运镜与音效提示）、screen_text（屏幕大花字，12字内）、voiceover（自然口语配音），"
+        "同时将全部 voiceover 顺滑拼接后写入 body。\n"
+        if has_douyin
+        else ""
+    )
+
     system_prompt = (
-        "你是小说平台资深 CRM 增长运营专家，精通公域拉新爆款推文、沉睡用户唤醒 Push/短信、"
-        "以及站内付费追更转化话术。"
-        "不同 CRM 阶段必须写出截然不同的语气、断点与字数密度，严禁换汤不换药。"
+        "你是小说平台资深 CRM 增长运营专家，精通各平台原生内容载体："
+        "抖音漫剧短视频时间轴脚本、小红书滑动图文笔记、微信公众号条漫长图文、"
+        "App Push、70字纯文本短信、私域微信群配图卡以及站内追更转化弹窗。"
+        "不同平台和不同 CRM 阶段必须写出各自原生的载体结构与语气，严禁换汤不换药。"
         "你必须严格输出一个合法 JSON 对象，禁止输出任何额外说明。"
     )
 
-    user_prompt = f"""请基于已确认的小说钩子方案，针对【{stage_spec.stage_label}】这一 CRM 阶段，生成各目标渠道的高转化文案。
+    user_prompt = f"""请基于已确认的小说切入方案，针对【{stage_spec.stage_label}】这一 CRM 阶段，为各目标渠道生成原生载体内容。
 
 【项目信息】
 - 书名：{req.novel_title}
 - 识别题材 / 客群：{req.genre} / {req.target_audience}
 - 核心矛盾：{req.core_conflict}
-- 内容形态参考：{req.content_format}
+- 分镜格数与视频参考时长：{req.panel_count} 格（{video_duration}）
 - 福利权益设置：{req.offer_incentive}
 
 【福利约束】
@@ -60,18 +82,18 @@ def build_copy_prompts(
 - 用户心理：{stage_spec.user_mindset}
 - CTA 分层骨架：{' -> '.join(stage_spec.cta_framework)}
 
-【已确认钩子方案】
+【已确认切入方案】
 {hook_json}
 
 【选中爽点】
 {climaxes_json}
-
-【目标渠道与刚性规则】
+{storyboard_hint}
+【目标渠道与原生载体规则】
 {channel_rules_text}
 
 【输出 JSON Schema 要求】
 {{
-  "strategy_rationale": "80-120字阐述为什么本阶段选择这样的叙事断点、语气与福利钩子",
+  "strategy_rationale": "80-120字阐述为什么本阶段选择这样的叙事断点、载体组合与转化设计",
   "cta_framework": [
     "步骤1...",
     "步骤2...",
@@ -83,22 +105,32 @@ def build_copy_prompts(
       "channel_id": "必须与上面给定的 channel_id 完全一致",
       "channel_name": "渠道中文名",
       "title": "严格遵守该渠道标题字数上限的标题",
-      "body": "严格遵守该渠道正文字数与文风要求的正文内容",
+      "body": "该渠道正文（抖音则填全部片段串联后的完整口播稿；其他渠道填各自原生正文）",
       "hashtags": ["#标签1", "#标签2"],
       "cta": "该渠道的明确行动号召",
       "extra_fields": {{
         "键名参考上面各渠道的 extra_fields": "对应值"
-      }}
+      }},
+      "video_segments": [
+        {{
+          "panel_index": 1,
+          "time_range": "0-10s",
+          "camera_audio": "镜头缓慢推进 + 红烛燃烧环境音",
+          "screen_text": "屏幕大花字（12字内）",
+          "voiceover": "这一格的口播配音台词"
+        }}
+      ]
     }}
   ]
 }}
 
 严格检查项：
-1. channel_copies 必须逐一覆盖上面列出的全部 {len(channel_specs)} 个 channel_id，不多不少。
-2. 如果是 app_push，title 必须 <= 18 个汉字/字符，body 必须 <= 30 个汉字/字符，宁短勿超！
-3. 如果是 in_app_modal，title 必须 <= 14 字，extra_fields.button_text 必须 <= 8 字。
-4. 如果是 xiaohongshu，title 必须 <= 22 字。
-5. 正文写作必须自然像真人编辑或口播博主：直接从故事情境、人物动作或原话切入，严禁在正文中输出“前3秒：”“开场钩子：”“痛点：”“接着更绝的是”“换作别人早就”“鸡皮疙瘩起来了”等机械结构词或套话。
-6. 严禁出现“全网第一、史上最强、100%必看、稳赚不赔、绝对唯一、永久免费”等广告法高风险绝对化用词。"""
+1. channel_copies 必须逐一覆盖上面列出的全部 {len(channel_specs)} 个 channel_id，不多不少。非 douyin 渠道 video_segments 留空数组 []。
+{douyin_schema_rule}3. 如果是 sms，body 必须严格 <= 70 字（含【阅策书城】签名与回TD退订），title <= 16 字。
+4. 如果是 app_push，title 必须 <= 18 字，body 必须 <= 30 字，宁短勿超。
+5. 如果是 in_app_modal，title 必须 <= 14 字，extra_fields.button_text 必须 <= 8 字。
+6. 如果是 xiaohongshu，title 必须 <= 22 字；如果是 wechat_oa，title 必须 <= 36 字且正文穿插分镜插图标记。
+7. 正文写作必须自然像真人编辑或口播博主：直接从故事情境、人物动作或原话切入，严禁输出“前3秒：”“开场钩子：”“痛点：”“接着更绝的是”“换作别人早就”“鸡皮疙瘩起来了”等机械结构词或套话。
+8. 严禁出现“全网第一、史上最强、100%必看、稳赚不赔、绝对唯一、永久免费”等广告法高风险绝对化用词。"""
 
     return system_prompt, user_prompt

@@ -1,5 +1,24 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-08 各平台原生内容形态重规划（八渠道重构）
+
+### 改动原因
+- 此前所有平台均沿用同构的“标题加正文”文本模板，未贴合不同平台的真实投放形态，且“内容形态”全局下拉框与分渠道产出相互冲突，公域拉新、沉睡召回中也混杂了不同载体的复合渠道。
+
+### 改动内容
+- 回滚基线为提交 `3e14e91`。
+- 将 7 个渠道拆分为 8 个定位明确的原生格式渠道：公域拉新含抖音（漫剧短视频）、小红书（滑动图文笔记）、微信公众号（条漫长图文）；沉睡召回拆分原复合渠道为 App Push（锁屏短推）、短信通知（70 字纯文本短信）、私域社群（微信群配图卡）；追更转化保留站内弹窗（强转化弹窗）与章末引导话术（嵌入式追更卡）。
+- 更新 `backend/crm_rules.py` 与 `backend/schemas.py`，新增 `format_label`、`media_type` 与 `VideoSegment` 结构化时间轴模型；移除 `frontend/index.html` 与入参链路中的全局 `#format-select`，在分镜格数选项上联动展示对应视频时长（3 格约30秒、4 格约45秒、5 格约60秒），并将“CRM 文案”标签更名为“渠道内容”。
+- 更新 `backend/prompts/analyze_prompt.py`、`backend/prompts/copy_prompt.py`、`backend/main.py` 与 `backend/sample_data.py`，使抖音时间轴口播/花字/运镜与已确认分镜格数一致，70 字短信严格控制长度并保留签名与退订后缀，`validate_channel_copy` 扩展校验时间轴全部文本。
+- 重写 `frontend/styles.css` 与 `frontend/app.js`：抖音产出配备可点击切镜的手机播放器预览及右侧分镜时间轴在线编辑（修改花字/口播保留焦点并即时同步左侧播放器），小红书增加 4 图滑卡预览，微信公众号展示正文内的 `[插入分镜]` 排版占位，短信与私域社群提供对应载体仿真预览，Markdown 导出对抖音输出结构化时间轴表格；同步补齐 `.v-sub` 与 `.v-side` 的右侧避让间距（`margin-right: 42px`）。
+- 同步更新 `scripts/build_pages.py` 重新打包 `docs/` 静态分享版，并更新 `tests/test_schemas_and_rules.py`、`tests/test_api.py` 与 `tests/test_pages_build.py`。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 19 项测试全部通过。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）完成端到端浏览器复核，确认 Step 01 移除内容形态并展示时长与格式标签、Step 03 抖音切镜与焦点保留编辑、小红书四图卡切换、微信公众号插槽以及沉睡召回与追更转化各渠道均正常工作，零控制台报错且 `.v-sub` 与 `.v-side` 无重叠。
+
 ## 2026-12-08 精简功能排版与汇报展示优化
 
 ### 改动原因

@@ -18,7 +18,7 @@ window.__STATIC_SHARE_DATA__ = {
         "default_channels": [
           "douyin",
           "xiaohongshu",
-          "weibo"
+          "wechat_oa"
         ]
       },
       {
@@ -36,7 +36,8 @@ window.__STATIC_SHARE_DATA__ = {
         ],
         "default_channels": [
           "app_push",
-          "sms_community"
+          "sms",
+          "wechat_group"
         ]
       },
       {
@@ -63,7 +64,9 @@ window.__STATIC_SHARE_DATA__ = {
         "channel_id": "douyin",
         "channel_name": "抖音",
         "stage": "acquisition",
-        "description": "短视频口播或漫画解说，开场直接进剧情冲突并引导搜书",
+        "format_label": "漫剧短视频",
+        "media_type": "video",
+        "description": "漫剧解说短视频，分镜时间轴联动配音口播、花字与评论区搜书口令",
         "title_max_chars": 45,
         "body_min_chars": 80,
         "body_max_chars": 260
@@ -72,42 +75,63 @@ window.__STATIC_SHARE_DATA__ = {
         "channel_id": "xiaohongshu",
         "channel_name": "小红书",
         "stage": "acquisition",
-        "description": "图文种草笔记，像真实读者分享书评与情绪点",
+        "format_label": "滑动图文笔记",
+        "media_type": "carousel",
+        "description": "滑动图文种草笔记，首图封面大字配滑屏分镜与真实读者口吻分享",
         "title_max_chars": 22,
         "body_min_chars": 100,
         "body_max_chars": 320
       },
       {
-        "channel_id": "weibo",
-        "channel_name": "微博 / 公众号",
+        "channel_id": "wechat_oa",
+        "channel_name": "微信公众号",
         "stage": "acquisition",
-        "description": "短评快推与长图文导流，用原著细节和对话引流",
+        "format_label": "条漫长图文",
+        "media_type": "article",
+        "description": "条漫长图文推送，穿插分镜插图与原著关键对白，文末留悬念导流阅读原文",
         "title_max_chars": 36,
-        "body_min_chars": 70,
-        "body_max_chars": 260
+        "body_min_chars": 120,
+        "body_max_chars": 420
       },
       {
         "channel_id": "app_push",
         "channel_name": "App Push",
         "stage": "recall",
+        "format_label": "锁屏短推",
+        "media_type": "push",
         "description": "沉睡读者手机通知栏唤醒，严格控字数、高紧迫感悬念",
         "title_max_chars": 18,
         "body_min_chars": 12,
         "body_max_chars": 30
       },
       {
-        "channel_id": "sms_community",
-        "channel_name": "短信 / 私域社群",
+        "channel_id": "sms",
+        "channel_name": "短信通知",
         "stage": "recall",
-        "description": "沉睡用户短信与读者社群触达，回顾剧情断点引导回流",
+        "format_label": "70字纯文本短信",
+        "media_type": "sms",
+        "description": "运营商单条计费纯文本短信召回，严格控制在70字以内含签名与退订尾缀",
+        "title_max_chars": 16,
+        "body_min_chars": 30,
+        "body_max_chars": 70
+      },
+      {
+        "channel_id": "wechat_group",
+        "channel_name": "私域社群",
+        "stage": "recall",
+        "format_label": "微信群配图卡",
+        "media_type": "community",
+        "description": "读者微信群内管理员口吻消息，配合单格高能漫画图与小程序直达卡",
         "title_max_chars": 24,
         "body_min_chars": 40,
-        "body_max_chars": 110
+        "body_max_chars": 140
       },
       {
         "channel_id": "in_app_modal",
         "channel_name": "站内弹窗",
         "stage": "conversion",
+        "format_label": "强转化弹窗",
+        "media_type": "modal",
         "description": "追更卡点强转化弹窗，推动解锁后续章节或加入书架",
         "title_max_chars": 14,
         "body_min_chars": 20,
@@ -115,8 +139,10 @@ window.__STATIC_SHARE_DATA__ = {
       },
       {
         "channel_id": "chapter_end_guide",
-        "channel_name": "章末引导话术",
+        "channel_name": "章末引导",
         "stage": "conversion",
+        "format_label": "嵌入式追更卡",
+        "media_type": "card",
         "description": "免费章尾部嵌入式追更卡，用作者/系统口吻承接情绪并导流下一章",
         "title_max_chars": 20,
         "body_min_chars": 35,
@@ -130,7 +156,6 @@ window.__STATIC_SHARE_DATA__ = {
         "title": "嫡女重生：退婚那日，摄政王在门外等我",
         "target_audience": "18-30 女性",
         "visual_style": "自动匹配",
-        "content_format": "30 秒短视频",
         "text": "红烛燃到第三寸，苏锦宁醒了。\n\n眼前是满堂刺眼的喜红。上一世，她就是穿着这件金线绣凤的嫁衣，在拜堂前一刻，被庶妹苏锦月亲手递来的一盏安神合卺茶毒哑了嗓子、毁了清白，连同侯府满门被扣上通敌罪名。\n\n珠帘轻响，苏锦月端着白瓷茶盏莲步走来，眼眶微红，笑得像一朵无害的白莲：\n“姐姐今日大喜，世子爷在正厅候着呢。只是姐姐昨夜受了惊，快喝了这盏安神茶再出去吧。”\n\n前世，她信了这一声姐姐。今生，苏锦宁看着茶汤浮沫上那一丝几乎不可察的碧色，唇角缓缓勾起冷笑。\n她没有接茶，反而抬手将桌面那纸签了她名字的婚书直接扯成两半，迎着满厅宾客愕然的目光，清声开口：\n“这茶我喝不下，这门婚事，侯府也高攀不起。”\n\n苏锦月脸色瞬间惨白，失声尖叫：“姐姐疯了不成！今天可是与顾世子定亲的日子，你退了婚，全京城谁还敢要你！”\n话音未落，正厅朱漆大门被人从外缓缓推开。漫天风雪被玄色大氅卷入暖阁，众人屏息退避。\n那位传闻中冷酷无情、手握半壁江山的摄政王裴砚立在门廊逆光里，修长骨节分明的手缓缓摘下沾雪的狐裘披风，低沉嗓音落进死寂的大堂：\n“顾家不要的，本王来娶。”"
       },
       {
@@ -139,7 +164,6 @@ window.__STATIC_SHARE_DATA__ = {
         "title": "实习生退场那天，整个投行跪求我签字",
         "target_audience": "18-30 男性",
         "visual_style": "自动匹配",
-        "content_format": "60 秒口播",
         "text": "周五晚十点半，陆氏投行三十八楼会议室灯火通明。\n\n部门总监周明远把一叠打印好的量化风控模型拍在长桌上，当着二十多位合伙人的面，指向最末座的实习生林舟：“留用名单已经定了，林舟，你的底层代码稳定性不过关，明天把门禁卡交到行政。”\n\n全场静了一瞬。坐在周明远身侧的实习生赵凯低头掩住笑意——那套能把交易延迟压进 3 毫秒的核心回测模型，明明是林舟熬了三个通宵写出来的，周明远昨晚让他把代码署名改成了赵凯。\n\n林舟没有争辩，只是平静地合上笔记本，从西装口袋里摸出工牌放在桌面，随后在离职交接单上签完字。\n“周总监，核心风控模块里有一条授权校验密钥，是我个人名义向交易所申请的沙盒测试凭证。我的离职手续生效后，它会在十秒后自动解绑。”\n\n周明远嗤笑一声：“少拿实习生那点权限吓唬人，赵凯早就接管全套架构了。”\n\n话音刚落，会议室大屏上的实时风控监控图骤然变成刺眼的猩红，三台核心撮合服务器同时响起尖锐蜂鸣——\n“警告！底层流控权重丢失，跨境套利敞口正在扩大！”\n赵凯双手在键盘上疯狂敲击，额头冷汗直冒却一行报错都定位不到。\n\n就在周明远脸色铁青想拦住林舟时，会议室磨砂玻璃门被推开，向来只出现在财经头条的对家顶级私募掌门人沈知行，亲自拿着一份年薪千万的正式合约站在门口，冲林舟微微颔首：\n“林工，车在楼下，我们的风控台等你签字。”"
       },
       {
@@ -148,7 +172,6 @@ window.__STATIC_SHARE_DATA__ = {
         "title": "第404号病历：医生，昨天那个病人是你自己",
         "target_audience": "25-40 女性",
         "visual_style": "自动匹配",
-        "content_format": "纯图文",
         "text": "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n心理医生陈默翻开今晚刚收治的失忆患者档案——编号 404，送来时全身湿透，手里死死攥着半张烧焦的拍立得照片。\n让他脊背发凉的是，病人在评估表背面用红笔画满了一串扭曲的钟表符号，每一个指针都停在 3 点 15 分。\n\n这个标记，陈默绝不会认错。三年前妹妹陈溪在暴雨夜失踪前，最后一本日记的扉页上画着一模一样的钟表。\n\n陈默猛地抓起手电冲向 404 号单人病房。隔着观察窗往里看，病床上的被褥叠得整整齐齐，里面空无一人，只有白色瓷砖墙上用指甲刻着一行新鲜的字：\n“别信白天的院长，他在抹掉你的记忆。”\n\n陈默心脏骤停，转身冲进监控室调取走廊凌晨一点到两点半的录像。画面里根本没有别人推门进来。\n屏幕角落的时间跳到 02:18，镜头清清楚楚拍到——穿着白大褂的陈默自己走进了 404 病房，并在五分钟后，换上蓝白病号服走出来，把那张烧焦的照片塞进了值班室门缝。\n\n监控室门外突然响起轻缓的脚步声，值班护士站在门外，隔着玻璃用一种悲悯又陌生的眼神看着他，轻声问：\n“404 号，你怎么又跑到医生值班室来了？该吃今晚的镇静剂了。”"
       }
     ],
@@ -1823,7 +1846,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -1834,24 +1857,58 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "douyin",
               "channel_name": "抖音",
+              "format_label": "漫剧短视频",
+              "media_type": "video",
               "title": "#古言重生 拜堂前撕了婚书，门外摄政王却带雪来抢亲",
-              "body": "红烛燃到第三寸，苏锦宁醒过来的时候，庶妹正端着那盏合卺茶笑眯眯劝她喝下去。\n上一世她信了这一声姐姐，一杯茶下肚哑了嗓子，侯府满门跟着被扣上通敌罪名。\n这一回，她看见茶沫上那一丝淡得几乎察觉不到的碧色，没有伸手接茶，直接把桌面签着名字的婚书撕成了两半。\n庶妹当场变脸尖叫，问她退了顾家的亲全京城谁还敢娶。\n话音没落，大门被风雪推开，摄政王裴砚立在逆光里：顾家不要的，本王来娶。搜《嫡女重生：退婚那日，摄政王在门外等我》看后续。",
+              "body": "红烛燃到第三寸，苏锦宁睁开眼，上一世就是庶妹手里这杯合卺茶毒哑了她的嗓子、毁了侯府满门。\n这一回，庶妹端着白瓷茶盏笑眯眯走过来劝她饮茶，却不知她已经看穿浮沫上那一丝淡碧色剧毒。\n她没有接茶，抬手就把桌面签着名字的婚书扯成两半：这茶我喝不下，这门婚事侯府也高攀不起！\n庶妹尖叫问全京城谁还敢娶，门外风雪卷进暖阁，摄政王裴砚只留一句：顾家不要的，本王来娶。搜《嫡女重生：退婚那日，摄政王在门外等我》看后续。",
               "hashtags": [
-                "#古言推文",
+                "#古言漫剧",
                 "#重生复仇",
                 "#小说推荐",
                 "#强强"
               ],
-              "cta": "搜书名《嫡女重生：退婚那日，摄政王在门外等我》试读第一章",
+              "cta": "置顶评论搜《嫡女重生：退婚那日，摄政王在门外等我》试读第一章",
               "extra_fields": {
                 "estimated_duration": "约 45 秒",
-                "opening_3s_hook": "拜堂前夜睁眼，庶妹正笑着递来前世那杯毒茶"
+                "bgm_style": "古风燃向鼓点 + 风雪推门音效",
+                "pinned_comment": "书名《嫡女重生：退婚那日，摄政王在门外等我》，第二章摄政王直接掏出银针当场验毒",
+                "search_keyword": "嫡女重生：退婚那日，摄政王在门外等我"
               },
+              "video_segments": [
+                {
+                  "panel_index": 1,
+                  "time_range": "0-9s",
+                  "camera_audio": "红烛微晃 + 古筝悬疑拨弦",
+                  "screen_text": "睁眼认出索命毒茶",
+                  "voiceover": "红烛燃到第三寸，苏锦宁睁开眼，上一世就是庶妹手里这杯合卺茶毒哑了她的嗓子、毁了侯府满门。"
+                },
+                {
+                  "panel_index": 2,
+                  "time_range": "9-21s",
+                  "camera_audio": "茶盏近景推入 + 轻笑声",
+                  "screen_text": "白莲庶妹还在劝饮",
+                  "voiceover": "这一回，庶妹端着白瓷茶盏笑眯眯走过来劝她饮茶，却不知她已经看穿浮沫上那一丝淡碧色剧毒。"
+                },
+                {
+                  "panel_index": 3,
+                  "time_range": "21-34s",
+                  "camera_audio": "扯碎婚书慢动作 + 碎纸声效",
+                  "screen_text": "当众撕婚书退婚",
+                  "voiceover": "她没有接茶，抬手就把桌面签着名字的婚书扯成两半：这茶我喝不下，这门婚事侯府也高攀不起！"
+                },
+                {
+                  "panel_index": 4,
+                  "time_range": "34-45s",
+                  "camera_audio": "大门风雪推开 + 低沉鼓点",
+                  "screen_text": "摄政王踏雪来抢亲",
+                  "voiceover": "庶妹尖叫问全京城谁还敢娶，门外风雪卷进暖阁，摄政王裴砚只留一句：顾家不要的，本王来娶。搜《嫡女重生：退婚那日，摄政王在门外等我》看后续。"
+                }
+              ],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 25,
-                  "body_chars": 212
+                  "body_chars": 201
                 },
                 "warnings": []
               }
@@ -1859,6 +1916,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "xiaohongshu",
               "channel_name": "小红书",
+              "format_label": "滑动图文笔记",
+              "media_type": "carousel",
               "title": "刚重刷完这章，退婚那段真不憋屈",
               "body": "开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n想看女主接下来怎么收拾侯府那几位的，可以搜《嫡女重生：退婚那日，摄政王在门外等我》第一章试试。",
               "hashtags": [
@@ -1870,8 +1929,10 @@ window.__STATIC_SHARE_DATA__ = {
               "cta": "喜欢这种果断型女主的可以先码住书名",
               "extra_fields": {
                 "cover_line": "当众扯碎婚书，摄政王正好推门进来",
+                "slide_plan": "封面大字 -> 图2 毒茶试探 -> 图3 撕毁婚书 -> 图4 摄政王抢亲 -> 尾图搜书指引",
                 "interaction_question": "遇到这种局，你支持当场撕破脸退婚，还是先假意应付再算账？"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -1882,25 +1943,29 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "weibo",
-              "channel_name": "微博 / 公众号",
-              "title": "推荐一本古言开篇，退婚和抢亲衔接得很顺",
-              "body": "分享一本开篇冲突很立得住的古言《嫡女重生：退婚那日，摄政王在门外等我》。\n女主在拜堂前夜醒来，看穿庶妹茶盏里的毒计后没有隐忍周旋，直接当着全厅宾客撕碎婚书。\n就在庶妹讥讽她自断退路的那一刻，门外风雪里的摄政王踏进暖阁留下一句“顾家不要的，本王来娶”。人物立得很快，试读第一章就能看下去。",
+              "channel_id": "wechat_oa",
+              "channel_name": "微信公众号",
+              "format_label": "条漫长图文",
+              "media_type": "article",
+              "title": "拜堂前一刻她当众扯碎婚书，门外摄政王踏雪开口了",
+              "body": "红烛燃到第三寸，苏锦宁醒了。上一世她穿着这件金线绣凤的嫁衣，被庶妹苏锦月亲手递来的一盏合卺茶毒哑了嗓子，连累侯府满门。\n\n[插入分镜 1-2]\n\n珠帘轻响，苏锦月照旧端着白瓷茶盏走来，眼眶微红劝她喝了安神茶再去正厅。苏锦宁低头看见茶汤浮沫上那一丝淡得几乎察觉不到的碧色，唇角缓缓勾起冷笑。她没接茶，反手将桌面签了名字的婚书直接扯成两半：“这茶我喝不下，这门婚事，侯府也高攀不起。”\n\n[插入分镜 3-4]\n\n苏锦月失声尖叫，质问她退了顾家的亲全京城谁还敢要。话音未落，朱漆大门被风雪推开，那位权倾朝野的摄政王裴砚立在门廊逆光里，摘下沾雪狐裘，低沉嗓音落进死寂的大堂：“顾家不要的，本王来娶。”\n\n那杯还在苏锦月手里的毒茶怎么当众验明？点击左下角阅读原文，看下一章银针验毒算清旧账。",
               "hashtags": [
-                "#古言推文#",
-                "#嫡女重生：退婚那日，摄政王在门外等我#",
-                "#重生小说#"
+                "#古言重生",
+                "#条漫长图文",
+                "#嫡女重生"
               ],
-              "cta": "搜索书名免费试读第一章",
+              "cta": "点击「阅读原文」看银针验毒算账",
               "extra_fields": {
-                "topic_tag": "#嫡女重生：退婚那日，摄政王在门外等我#",
+                "digest": "嫡女重生拒饮合卺毒茶当众退婚，门外摄政王踏雪抢亲",
+                "read_more_cta": "阅读原文 · 免费试读后续反转",
                 "highlight_quote": "顾家不要的，本王来娶。"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 19,
-                  "body_chars": 143
+                  "title_chars": 23,
+                  "body_chars": 340
                 },
                 "warnings": []
               }
@@ -1912,7 +1977,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -1923,24 +1988,58 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "douyin",
               "channel_name": "抖音",
+              "format_label": "漫剧短视频",
+              "media_type": "video",
               "title": "#古言重生 拜堂前撕了婚书，门外摄政王却带雪来抢亲",
-              "body": "红烛燃到第三寸，苏锦宁醒过来的时候，庶妹正端着那盏合卺茶笑眯眯劝她喝下去。\n上一世她信了这一声姐姐，一杯茶下肚哑了嗓子，侯府满门跟着被扣上通敌罪名。\n这一回，她看见茶沫上那一丝淡得几乎察觉不到的碧色，没有伸手接茶，直接把桌面签着名字的婚书撕成了两半。\n庶妹当场变脸尖叫，问她退了顾家的亲全京城谁还敢娶。\n话音没落，大门被风雪推开，摄政王裴砚立在逆光里：顾家不要的，本王来娶。搜《嫡女重生：退婚那日，摄政王在门外等我》看后续。",
+              "body": "红烛燃到第三寸，苏锦宁睁开眼，上一世就是庶妹手里这杯合卺茶毒哑了她的嗓子、毁了侯府满门。\n这一回，庶妹端着白瓷茶盏笑眯眯走过来劝她饮茶，却不知她已经看穿浮沫上那一丝淡碧色剧毒。\n她没有接茶，抬手就把桌面签着名字的婚书扯成两半：这茶我喝不下，这门婚事侯府也高攀不起！\n庶妹尖叫问全京城谁还敢娶，门外风雪卷进暖阁，摄政王裴砚只留一句：顾家不要的，本王来娶。搜《嫡女重生：退婚那日，摄政王在门外等我》看后续。",
               "hashtags": [
-                "#古言推文",
+                "#古言漫剧",
                 "#重生复仇",
                 "#小说推荐",
                 "#强强"
               ],
-              "cta": "搜书名《嫡女重生：退婚那日，摄政王在门外等我》试读第一章",
+              "cta": "置顶评论搜《嫡女重生：退婚那日，摄政王在门外等我》试读第一章",
               "extra_fields": {
                 "estimated_duration": "约 45 秒",
-                "opening_3s_hook": "拜堂前夜睁眼，庶妹正笑着递来前世那杯毒茶"
+                "bgm_style": "古风燃向鼓点 + 风雪推门音效",
+                "pinned_comment": "书名《嫡女重生：退婚那日，摄政王在门外等我》，第二章摄政王直接掏出银针当场验毒",
+                "search_keyword": "嫡女重生：退婚那日，摄政王在门外等我"
               },
+              "video_segments": [
+                {
+                  "panel_index": 1,
+                  "time_range": "0-9s",
+                  "camera_audio": "红烛微晃 + 古筝悬疑拨弦",
+                  "screen_text": "睁眼认出索命毒茶",
+                  "voiceover": "红烛燃到第三寸，苏锦宁睁开眼，上一世就是庶妹手里这杯合卺茶毒哑了她的嗓子、毁了侯府满门。"
+                },
+                {
+                  "panel_index": 2,
+                  "time_range": "9-21s",
+                  "camera_audio": "茶盏近景推入 + 轻笑声",
+                  "screen_text": "白莲庶妹还在劝饮",
+                  "voiceover": "这一回，庶妹端着白瓷茶盏笑眯眯走过来劝她饮茶，却不知她已经看穿浮沫上那一丝淡碧色剧毒。"
+                },
+                {
+                  "panel_index": 3,
+                  "time_range": "21-34s",
+                  "camera_audio": "扯碎婚书慢动作 + 碎纸声效",
+                  "screen_text": "当众撕婚书退婚",
+                  "voiceover": "她没有接茶，抬手就把桌面签着名字的婚书扯成两半：这茶我喝不下，这门婚事侯府也高攀不起！"
+                },
+                {
+                  "panel_index": 4,
+                  "time_range": "34-45s",
+                  "camera_audio": "大门风雪推开 + 低沉鼓点",
+                  "screen_text": "摄政王踏雪来抢亲",
+                  "voiceover": "庶妹尖叫问全京城谁还敢娶，门外风雪卷进暖阁，摄政王裴砚只留一句：顾家不要的，本王来娶。搜《嫡女重生：退婚那日，摄政王在门外等我》看后续。"
+                }
+              ],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 25,
-                  "body_chars": 212
+                  "body_chars": 201
                 },
                 "warnings": []
               }
@@ -1948,6 +2047,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "xiaohongshu",
               "channel_name": "小红书",
+              "format_label": "滑动图文笔记",
+              "media_type": "carousel",
               "title": "刚重刷完这章，退婚那段真不憋屈",
               "body": "开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n想看女主接下来怎么收拾侯府那几位的，可以搜《嫡女重生：退婚那日，摄政王在门外等我》第一章试试。",
               "hashtags": [
@@ -1959,8 +2060,10 @@ window.__STATIC_SHARE_DATA__ = {
               "cta": "喜欢这种果断型女主的可以先码住书名",
               "extra_fields": {
                 "cover_line": "当众扯碎婚书，摄政王正好推门进来",
+                "slide_plan": "封面大字 -> 图2 毒茶试探 -> 图3 撕毁婚书 -> 图4 摄政王抢亲 -> 尾图搜书指引",
                 "interaction_question": "遇到这种局，你支持当场撕破脸退婚，还是先假意应付再算账？"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -1971,25 +2074,29 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "weibo",
-              "channel_name": "微博 / 公众号",
-              "title": "推荐一本古言开篇，退婚和抢亲衔接得很顺",
-              "body": "分享一本开篇冲突很立得住的古言《嫡女重生：退婚那日，摄政王在门外等我》。\n女主在拜堂前夜醒来，看穿庶妹茶盏里的毒计后没有隐忍周旋，直接当着全厅宾客撕碎婚书。\n就在庶妹讥讽她自断退路的那一刻，门外风雪里的摄政王踏进暖阁留下一句“顾家不要的，本王来娶”。人物立得很快，试读第一章就能看下去。",
+              "channel_id": "wechat_oa",
+              "channel_name": "微信公众号",
+              "format_label": "条漫长图文",
+              "media_type": "article",
+              "title": "拜堂前一刻她当众扯碎婚书，门外摄政王踏雪开口了",
+              "body": "红烛燃到第三寸，苏锦宁醒了。上一世她穿着这件金线绣凤的嫁衣，被庶妹苏锦月亲手递来的一盏合卺茶毒哑了嗓子，连累侯府满门。\n\n[插入分镜 1-2]\n\n珠帘轻响，苏锦月照旧端着白瓷茶盏走来，眼眶微红劝她喝了安神茶再去正厅。苏锦宁低头看见茶汤浮沫上那一丝淡得几乎察觉不到的碧色，唇角缓缓勾起冷笑。她没接茶，反手将桌面签了名字的婚书直接扯成两半：“这茶我喝不下，这门婚事，侯府也高攀不起。”\n\n[插入分镜 3-4]\n\n苏锦月失声尖叫，质问她退了顾家的亲全京城谁还敢要。话音未落，朱漆大门被风雪推开，那位权倾朝野的摄政王裴砚立在门廊逆光里，摘下沾雪狐裘，低沉嗓音落进死寂的大堂：“顾家不要的，本王来娶。”\n\n那杯还在苏锦月手里的毒茶怎么当众验明？点击左下角阅读原文，看下一章银针验毒算清旧账。",
               "hashtags": [
-                "#古言推文#",
-                "#嫡女重生：退婚那日，摄政王在门外等我#",
-                "#重生小说#"
+                "#古言重生",
+                "#条漫长图文",
+                "#嫡女重生"
               ],
-              "cta": "搜索书名免费试读第一章",
+              "cta": "点击「阅读原文」看银针验毒算账",
               "extra_fields": {
-                "topic_tag": "#嫡女重生：退婚那日，摄政王在门外等我#",
+                "digest": "嫡女重生拒饮合卺毒茶当众退婚，门外摄政王踏雪抢亲",
+                "read_more_cta": "阅读原文 · 免费试读后续反转",
                 "highlight_quote": "顾家不要的，本王来娶。"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 19,
-                  "body_chars": 143
+                  "title_chars": 23,
+                  "body_chars": 340
                 },
                 "warnings": []
               }
@@ -2003,7 +2110,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2014,6 +2121,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "app_push",
               "channel_name": "App Push",
+              "format_label": "锁屏短推",
+              "media_type": "push",
               "title": "撕完婚书，摄政王在门外开口了",
               "body": "他踏雪进门只说一句：本王来娶",
               "hashtags": [],
@@ -2022,6 +2131,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "deep_link_tip": "直跳第 1-2 章摄政王入府对峙处",
                 "send_timing": "晚间 20:30-22:00 睡前阅读高峰"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2032,24 +2142,51 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "sms_community",
-              "channel_name": "短信 / 私域社群",
-              "title": "《嫡女重生》退婚后续已更新",
-              "body": "{用户昵称}，上次你看到苏锦宁当众撕毁婚书、摄政王推门进来刚好停住！《嫡女重生》第2章看她当场清算旧账。拒收请回R",
-              "hashtags": [
-                "#古言更新",
-                "#剧情直达"
-              ],
-              "cta": "点击回到断点继续读",
+              "channel_id": "sms",
+              "channel_name": "短信通知",
+              "format_label": "70字纯文本短信",
+              "media_type": "sms",
+              "title": "嫡女重生退婚后续提醒",
+              "body": "【阅策书城】{用户昵称}，苏锦宁刚撕婚书，摄政王已踏雪进门！戳 t.cn/y101 看下章验茶算账，回TD退订",
+              "hashtags": [],
+              "cta": "短链直达第 2 章",
               "extra_fields": {
-                "benefit_hook": "纯剧情悬念召回",
-                "compliance_suffix": "拒收请回R"
+                "sms_signature": "【阅策书城】",
+                "compliance_suffix": "回TD退订"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 13,
-                  "body_chars": 57
+                  "title_chars": 10,
+                  "body_chars": 55
+                },
+                "warnings": []
+              }
+            },
+            {
+              "channel_id": "wechat_group",
+              "channel_name": "私域社群",
+              "format_label": "微信群配图卡",
+              "media_type": "community",
+              "title": "嫡女重生 · 退婚验毒名场面",
+              "body": "追《嫡女重生》的姐妹，第二章太解气了！裴砚进门直接递了随身银针，当着顾家和侯府长辈的面把那杯茶查了个底朝天。",
+              "hashtags": [
+                "#古言书友群",
+                "#追更分享"
+              ],
+              "cta": "点群内小程序卡直达验毒章节",
+              "extra_fields": {
+                "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
+                "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
+                "miniapp_desc": "阅策书城 · 银针验毒清算旧账后续"
+              },
+              "video_segments": [],
+              "compliance": {
+                "passed": true,
+                "char_counts": {
+                  "title_chars": 14,
+                  "body_chars": 54
                 },
                 "warnings": []
               }
@@ -2061,7 +2198,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2072,6 +2209,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "app_push",
               "channel_name": "App Push",
+              "format_label": "锁屏短推",
+              "media_type": "push",
               "title": "撕完婚书，摄政王在门外开口了",
               "body": "享前几章限免，回来接着看退婚算账",
               "hashtags": [],
@@ -2080,6 +2219,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "deep_link_tip": "直跳第 1-2 章摄政王入府对峙处",
                 "send_timing": "晚间 20:30-22:00 睡前阅读高峰"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2090,24 +2230,51 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "sms_community",
-              "channel_name": "短信 / 私域社群",
-              "title": "《嫡女重生》前几章限免已开启",
-              "body": "{用户昵称}，上次你看到苏锦宁撕毁婚书、摄政王推门刚好停住！《嫡女重生》已开启前几章限免，回来看她清算旧账。拒收请回R",
-              "hashtags": [
-                "#老读者福利",
-                "#古言更新"
-              ],
-              "cta": "点击领取福利继续读",
+              "channel_id": "sms",
+              "channel_name": "短信通知",
+              "format_label": "70字纯文本短信",
+              "media_type": "sms",
+              "title": "嫡女重生退婚后续提醒",
+              "body": "【阅策书城】{用户昵称}，嫡女重生享前几章限免！苏锦宁撕婚书后摄政王进门，戳 t.cn/y101 续读，回TD退订",
+              "hashtags": [],
+              "cta": "短链直达第 2 章",
               "extra_fields": {
-                "benefit_hook": "前几章限免",
-                "compliance_suffix": "拒收请回R"
+                "sms_signature": "【阅策书城】",
+                "compliance_suffix": "回TD退订"
               },
+              "video_segments": [],
+              "compliance": {
+                "passed": true,
+                "char_counts": {
+                  "title_chars": 10,
+                  "body_chars": 57
+                },
+                "warnings": []
+              }
+            },
+            {
+              "channel_id": "wechat_group",
+              "channel_name": "私域社群",
+              "format_label": "微信群配图卡",
+              "media_type": "community",
+              "title": "嫡女重生 · 退婚验毒名场面",
+              "body": "群里在看《嫡女重生》的书友，今天开放了前几章限免！昨天停在摄政王踏雪进门那段，点下面小程序直接接上验毒那章。",
+              "hashtags": [
+                "#古言书友群",
+                "#追更分享"
+              ],
+              "cta": "点群内小程序卡直达验毒章节",
+              "extra_fields": {
+                "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
+                "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
+                "miniapp_desc": "阅策书城 · 银针验毒清算旧账后续"
+              },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 14,
-                  "body_chars": 59
+                  "body_chars": 54
                 },
                 "warnings": []
               }
@@ -2121,7 +2288,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2132,6 +2299,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "in_app_modal",
               "channel_name": "站内弹窗",
+              "format_label": "强转化弹窗",
+              "media_type": "modal",
               "title": "摄政王当众抢亲，侯府慌了",
               "body": "顾家与庶妹的算计全盘落空，下一章看苏锦宁如何当场验茶定罪。",
               "hashtags": [],
@@ -2140,6 +2309,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "button_text": "立即解锁下章",
                 "secondary_button": "先加书架"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2152,7 +2322,9 @@ window.__STATIC_SHARE_DATA__ = {
             },
             {
               "channel_id": "chapter_end_guide",
-              "channel_name": "章末引导话术",
+              "channel_name": "章末引导",
+              "format_label": "嵌入式追更卡",
+              "media_type": "card",
               "title": "本章完 · 下一章当场验毒算账",
               "body": "婚书撕了，摄政王也开了口，可那杯还端在庶妹手里的合卺茶怎么处置？下一章裴砚递出随身银针，侯府众人脸色彻底挂不住了，点继续阅读往下看。",
               "hashtags": [
@@ -2164,6 +2336,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "next_chapter_preview": "银针验毒抓现行 + 裴砚私下留给苏锦宁的真正条件",
                 "action_prompt": "加书架继续看下一章"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2180,7 +2353,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2191,6 +2364,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "in_app_modal",
               "channel_name": "站内弹窗",
+              "format_label": "强转化弹窗",
+              "media_type": "modal",
               "title": "摄政王当众抢亲，侯府慌了",
               "body": "顾家与庶妹的算计落空，下章看她当场验茶定罪。当前可享前几章限免。",
               "hashtags": [],
@@ -2199,6 +2374,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "button_text": "立即解锁下章",
                 "secondary_button": "先加书架"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2211,7 +2387,9 @@ window.__STATIC_SHARE_DATA__ = {
             },
             {
               "channel_id": "chapter_end_guide",
-              "channel_name": "章末引导话术",
+              "channel_name": "章末引导",
+              "format_label": "嵌入式追更卡",
+              "media_type": "card",
               "title": "本章完 · 下一章当场验毒算账",
               "body": "婚书撕了，摄政王也开了口，可那杯还端在庶妹手里的合卺茶怎么处置？下一章裴砚递出随身银针，侯府众人脸色彻底挂不住了，点继续阅读往下看。",
               "hashtags": [
@@ -2223,6 +2401,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "next_chapter_preview": "银针验毒抓现行 + 裴砚私下留给苏锦宁的真正条件",
                 "action_prompt": "加书架继续看下一章"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2243,7 +2422,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2254,24 +2433,58 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "douyin",
               "channel_name": "抖音",
+              "format_label": "漫剧短视频",
+              "media_type": "video",
               "title": "#职场小说 实习生刚交工牌，投行大屏十秒后全线飙红",
-              "body": "周五晚上十点半，投行三十八楼会议室，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当着二十多个合伙人宣布林舟明天走人。\n林舟没争一句，放下工牌签完离职单，只淡淡留了一句：核心校验密钥十秒后自动解绑。\n总监嗤笑他吓唬人。十秒一到，大屏一片猩红，三台服务器齐鸣报警，关系户对着报错一行都改不动。\n正乱着呢，对家顶级私募老总拿着千万年薪合同推门进来。搜《实习生退场那天，整个投行跪求我签字》，第一章免费看。",
+              "body": "周五晚上十点半，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当众让他明天走人。\n林舟没吵一句，交回工牌签完离职单，只留下一句：核心校验用的是我个人凭证，十秒后自动解绑。\n总监嗤笑他吓唬人，可十秒一到，全厅监控一片猩红报警，接盘的关系户对着报错一行都改不动。\n正乱着呢，对家私募掌门人拿着千万合同站到门口等你签字。搜《实习生退场那天，整个投行跪求我签字》，看后面怎么收场。",
               "hashtags": [
-                "#职场爽文",
+                "#职场漫剧",
+                "#商战反转",
                 "#小说推荐",
-                "#商战",
-                "#打脸"
+                "#解气"
               ],
-              "cta": "搜《实习生退场那天，整个投行跪求我签字》看投行怎么收场",
+              "cta": "置顶评论搜《实习生退场那天，整个投行跪求我签字》看签约后续",
               "extra_fields": {
                 "estimated_duration": "约 45 秒",
-                "opening_3s_hook": "模型被改了署名，总监当着二十位合伙人宣布淘汰他"
+                "bgm_style": "节奏感鼓点电子音 + 服务器警报声效",
+                "pinned_comment": "书名《实习生退场那天，整个投行跪求我签字》，第二章总监直接追下电梯求救场",
+                "search_keyword": "实习生退场那天，整个投行跪求我签字"
               },
+              "video_segments": [
+                {
+                  "panel_index": 1,
+                  "time_range": "0-9s",
+                  "camera_audio": "会议室俯拍 + 键盘敲击声",
+                  "screen_text": "模型被改署名当众劝退",
+                  "voiceover": "周五晚上十点半，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当众让他明天走人。"
+                },
+                {
+                  "panel_index": 2,
+                  "time_range": "9-21s",
+                  "camera_audio": "特写交工牌 + 清脆落桌声",
+                  "screen_text": "密钥十秒后自动解绑",
+                  "voiceover": "林舟没吵一句，交回工牌签完离职单，只留下一句：核心校验用的是我个人凭证，十秒后自动解绑。"
+                },
+                {
+                  "panel_index": 3,
+                  "time_range": "21-34s",
+                  "camera_audio": "行情大屏爆红 + 警报蜂鸣",
+                  "screen_text": "十秒一到全厅系统报警",
+                  "voiceover": "总监嗤笑他吓唬人，可十秒一到，全厅监控一片猩红报警，接盘的关系户对着报错一行都改不动。"
+                },
+                {
+                  "panel_index": 4,
+                  "time_range": "34-45s",
+                  "camera_audio": "玻璃门推开 + 鼓点拉满",
+                  "screen_text": "对家私募递来千万合约",
+                  "voiceover": "正乱着呢，对家私募掌门人拿着千万合同站到门口等你签字。搜《实习生退场那天，整个投行跪求我签字》，看后面怎么收场。"
+                }
+              ],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 25,
-                  "body_chars": 207
+                  "body_chars": 193
                 },
                 "warnings": []
               }
@@ -2279,6 +2492,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "xiaohongshu",
               "channel_name": "小红书",
+              "format_label": "滑动图文笔记",
+              "media_type": "carousel",
               "title": "实习生刚交工牌，投行大屏就红了",
               "body": "这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《实习生退场那天，整个投行跪求我签字》，喜欢冷静技术流主角的可以看看。",
               "hashtags": [
@@ -2290,8 +2505,10 @@ window.__STATIC_SHARE_DATA__ = {
               "cta": "搜书名试读开篇两章",
               "extra_fields": {
                 "cover_line": "交完门禁卡，十秒后全厅系统报警",
+                "slide_plan": "封面大字 -> 图2-3 交工牌与十秒报错 -> 图4 门外千万合约 -> 尾图搜书指引",
                 "interaction_question": "遇到被抢功还被扫地出门的情况，你会当场掀桌还是留一手？"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2302,25 +2519,29 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "weibo",
-              "channel_name": "微博 / 公众号",
-              "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀写得很利落",
-              "body": "推荐一本都市技术流《实习生退场那天，整个投行跪求我签字》。\n核心风控模型被总监强改署名后，实习生林舟二话不说交回门禁卡走人，只提醒了一句个人测试凭证十秒后自动解绑。\n刚走出会议室，全厅行情监控瞬间飘红报警，而对家私募掌门人已经拿着千万年薪合同在玻璃门外候着。不靠大喊大叫，用专业壁垒完成反杀，节奏很顺。",
+              "channel_id": "wechat_oa",
+              "channel_name": "微信公众号",
+              "format_label": "条漫长图文",
+              "media_type": "article",
+              "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀，没吵一句赢到底",
+              "body": "周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
               "hashtags": [
-                "#小说推文#",
-                "#实习生退场那天，整个投行跪求我签字#",
-                "#都市职场#"
+                "#职场小说",
+                "#条漫推书",
+                "#实习生退场那天"
               ],
-              "cta": "点击搜索书名试读第一章",
+              "cta": "点击「阅读原文」直达第二章",
               "extra_fields": {
-                "topic_tag": "#实习生退场那天，整个投行跪求我签字#",
+                "digest": "被抢功淘汰的量化实习生交回工牌，十秒后全厅系统崩盘报警",
+                "read_more_cta": "阅读原文 · 看总监下楼拦截名场面",
                 "highlight_quote": "林工，车在楼下，我们的风控台等你签字。"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 32,
-                  "body_chars": 151
+                  "title_chars": 35,
+                  "body_chars": 341
                 },
                 "warnings": []
               }
@@ -2332,7 +2553,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2343,24 +2564,58 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "douyin",
               "channel_name": "抖音",
+              "format_label": "漫剧短视频",
+              "media_type": "video",
               "title": "#职场小说 实习生刚交工牌，投行大屏十秒后全线飙红",
-              "body": "周五晚上十点半，投行三十八楼会议室，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当着二十多个合伙人宣布林舟明天走人。\n林舟没争一句，放下工牌签完离职单，只淡淡留了一句：核心校验密钥十秒后自动解绑。\n总监嗤笑他吓唬人。十秒一到，大屏一片猩红，三台服务器齐鸣报警，关系户对着报错一行都改不动。\n正乱着呢，对家顶级私募老总拿着千万年薪合同推门进来。搜《实习生退场那天，整个投行跪求我签字》，第一章免费看。",
+              "body": "周五晚上十点半，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当众让他明天走人。\n林舟没吵一句，交回工牌签完离职单，只留下一句：核心校验用的是我个人凭证，十秒后自动解绑。\n总监嗤笑他吓唬人，可十秒一到，全厅监控一片猩红报警，接盘的关系户对着报错一行都改不动。\n正乱着呢，对家私募掌门人拿着千万合同站到门口等你签字。搜《实习生退场那天，整个投行跪求我签字》，看后面怎么收场。",
               "hashtags": [
-                "#职场爽文",
+                "#职场漫剧",
+                "#商战反转",
                 "#小说推荐",
-                "#商战",
-                "#打脸"
+                "#解气"
               ],
-              "cta": "搜《实习生退场那天，整个投行跪求我签字》看投行怎么收场",
+              "cta": "置顶评论搜《实习生退场那天，整个投行跪求我签字》看签约后续",
               "extra_fields": {
                 "estimated_duration": "约 45 秒",
-                "opening_3s_hook": "模型被改了署名，总监当着二十位合伙人宣布淘汰他"
+                "bgm_style": "节奏感鼓点电子音 + 服务器警报声效",
+                "pinned_comment": "书名《实习生退场那天，整个投行跪求我签字》，第二章总监直接追下电梯求救场",
+                "search_keyword": "实习生退场那天，整个投行跪求我签字"
               },
+              "video_segments": [
+                {
+                  "panel_index": 1,
+                  "time_range": "0-9s",
+                  "camera_audio": "会议室俯拍 + 键盘敲击声",
+                  "screen_text": "模型被改署名当众劝退",
+                  "voiceover": "周五晚上十点半，总监把林舟熬三个通宵写的风控模型拍在桌上，署名写给了关系户，当众让他明天走人。"
+                },
+                {
+                  "panel_index": 2,
+                  "time_range": "9-21s",
+                  "camera_audio": "特写交工牌 + 清脆落桌声",
+                  "screen_text": "密钥十秒后自动解绑",
+                  "voiceover": "林舟没吵一句，交回工牌签完离职单，只留下一句：核心校验用的是我个人凭证，十秒后自动解绑。"
+                },
+                {
+                  "panel_index": 3,
+                  "time_range": "21-34s",
+                  "camera_audio": "行情大屏爆红 + 警报蜂鸣",
+                  "screen_text": "十秒一到全厅系统报警",
+                  "voiceover": "总监嗤笑他吓唬人，可十秒一到，全厅监控一片猩红报警，接盘的关系户对着报错一行都改不动。"
+                },
+                {
+                  "panel_index": 4,
+                  "time_range": "34-45s",
+                  "camera_audio": "玻璃门推开 + 鼓点拉满",
+                  "screen_text": "对家私募递来千万合约",
+                  "voiceover": "正乱着呢，对家私募掌门人拿着千万合同站到门口等你签字。搜《实习生退场那天，整个投行跪求我签字》，看后面怎么收场。"
+                }
+              ],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 25,
-                  "body_chars": 207
+                  "body_chars": 193
                 },
                 "warnings": []
               }
@@ -2368,6 +2623,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "xiaohongshu",
               "channel_name": "小红书",
+              "format_label": "滑动图文笔记",
+              "media_type": "carousel",
               "title": "实习生刚交工牌，投行大屏就红了",
               "body": "这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《实习生退场那天，整个投行跪求我签字》，喜欢冷静技术流主角的可以看看。",
               "hashtags": [
@@ -2379,8 +2636,10 @@ window.__STATIC_SHARE_DATA__ = {
               "cta": "搜书名试读开篇两章",
               "extra_fields": {
                 "cover_line": "交完门禁卡，十秒后全厅系统报警",
+                "slide_plan": "封面大字 -> 图2-3 交工牌与十秒报错 -> 图4 门外千万合约 -> 尾图搜书指引",
                 "interaction_question": "遇到被抢功还被扫地出门的情况，你会当场掀桌还是留一手？"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2391,25 +2650,29 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "weibo",
-              "channel_name": "微博 / 公众号",
-              "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀写得很利落",
-              "body": "推荐一本都市技术流《实习生退场那天，整个投行跪求我签字》。\n核心风控模型被总监强改署名后，实习生林舟二话不说交回门禁卡走人，只提醒了一句个人测试凭证十秒后自动解绑。\n刚走出会议室，全厅行情监控瞬间飘红报警，而对家私募掌门人已经拿着千万年薪合同在玻璃门外候着。不靠大喊大叫，用专业壁垒完成反杀，节奏很顺。",
+              "channel_id": "wechat_oa",
+              "channel_name": "微信公众号",
+              "format_label": "条漫长图文",
+              "media_type": "article",
+              "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀，没吵一句赢到底",
+              "body": "周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
               "hashtags": [
-                "#小说推文#",
-                "#实习生退场那天，整个投行跪求我签字#",
-                "#都市职场#"
+                "#职场小说",
+                "#条漫推书",
+                "#实习生退场那天"
               ],
-              "cta": "点击搜索书名试读第一章",
+              "cta": "点击「阅读原文」直达第二章",
               "extra_fields": {
-                "topic_tag": "#实习生退场那天，整个投行跪求我签字#",
+                "digest": "被抢功淘汰的量化实习生交回工牌，十秒后全厅系统崩盘报警",
+                "read_more_cta": "阅读原文 · 看总监下楼拦截名场面",
                 "highlight_quote": "林工，车在楼下，我们的风控台等你签字。"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 32,
-                  "body_chars": 151
+                  "title_chars": 35,
+                  "body_chars": 341
                 },
                 "warnings": []
               }
@@ -2423,7 +2686,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2434,6 +2697,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "app_push",
               "channel_name": "App Push",
+              "format_label": "锁屏短推",
+              "media_type": "push",
               "title": "密钥解绑后，投行大屏全红了",
               "body": "千万年薪合同已递到门口，点开续读",
               "hashtags": [],
@@ -2442,6 +2707,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "deep_link_tip": "跳转第 2 章私募签约与总监求饶段落",
                 "send_timing": "晚间 20:30-22:00 下班通勤及睡前时段"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2452,24 +2718,51 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "sms_community",
-              "channel_name": "短信 / 私域社群",
-              "title": "投行大屏报警之后，新章节已出",
-              "body": "{用户昵称}，上次你看到林舟交完门禁卡、私募老总带着合同推门刚好停住！《实习生退场那天》第2章看总监怎么求他签字。拒收请回R",
-              "hashtags": [
-                "#职场后续",
-                "#剧情直达"
-              ],
-              "cta": "回到断点继续阅读",
+              "channel_id": "sms",
+              "channel_name": "短信通知",
+              "format_label": "70字纯文本短信",
+              "media_type": "sms",
+              "title": "投行大屏报警续读提醒",
+              "body": "【阅策书城】{用户昵称}，林舟交卡十秒投行大屏飙红！千万年薪合同已在门口，戳 t.cn/y201 看续章，回TD退订",
+              "hashtags": [],
+              "cta": "短链直达第 2 章",
               "extra_fields": {
-                "benefit_hook": "纯剧情悬念召回",
-                "compliance_suffix": "拒收请回R"
+                "sms_signature": "【阅策书城】",
+                "compliance_suffix": "回TD退订"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 14,
-                  "body_chars": 62
+                  "title_chars": 10,
+                  "body_chars": 58
+                },
+                "warnings": []
+              }
+            },
+            {
+              "channel_id": "wechat_group",
+              "channel_name": "私域社群",
+              "format_label": "微信群配图卡",
+              "media_type": "community",
+              "title": "实习生退场 · 投行求签字后续",
+              "body": "昨天聊《实习生退场那天》的朋友，后面太痛快了：赵凯根本修不动报错，周总监追到楼下电梯口拦车求林舟回去。",
+              "hashtags": [
+                "#职场爽文群",
+                "#追更打卡"
+              ],
+              "cta": "点下方小程序卡接着看第 2 章",
+              "extra_fields": {
+                "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
+                "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
+                "miniapp_desc": "阅策书城 · 投行崩盘救场后续章"
+              },
+              "video_segments": [],
+              "compliance": {
+                "passed": true,
+                "char_counts": {
+                  "title_chars": 15,
+                  "body_chars": 51
                 },
                 "warnings": []
               }
@@ -2481,7 +2774,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2492,6 +2785,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "app_push",
               "channel_name": "App Push",
+              "format_label": "锁屏短推",
+              "media_type": "push",
               "title": "密钥解绑后，投行大屏全红了",
               "body": "含前几章限免，回来看他怎么签约",
               "hashtags": [],
@@ -2500,6 +2795,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "deep_link_tip": "跳转第 2 章私募签约与总监求饶段落",
                 "send_timing": "晚间 20:30-22:00 下班通勤及睡前时段"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2510,24 +2806,51 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "sms_community",
-              "channel_name": "短信 / 私域社群",
-              "title": "投行报警后续前几章限免已开",
-              "body": "{用户昵称}，上次你看到林舟交完门禁卡、私募老总推门刚好停住！《实习生退场那天》已开启前几章限免，回来看总监求他签字。拒收请回R",
-              "hashtags": [
-                "#读者回流",
-                "#剧情直达"
-              ],
-              "cta": "领取福利继续阅读",
+              "channel_id": "sms",
+              "channel_name": "短信通知",
+              "format_label": "70字纯文本短信",
+              "media_type": "sms",
+              "title": "投行大屏报警续读提醒",
+              "body": "【阅策书城】{用户昵称}，投行逆袭享前几章限免！林舟离职十秒大屏报警，戳 t.cn/y201 续读，回TD退订",
+              "hashtags": [],
+              "cta": "短链直达第 2 章",
               "extra_fields": {
-                "benefit_hook": "前几章限免",
-                "compliance_suffix": "拒收请回R"
+                "sms_signature": "【阅策书城】",
+                "compliance_suffix": "回TD退订"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 13,
-                  "body_chars": 64
+                  "title_chars": 10,
+                  "body_chars": 55
+                },
+                "warnings": []
+              }
+            },
+            {
+              "channel_id": "wechat_group",
+              "channel_name": "私域社群",
+              "format_label": "微信群配图卡",
+              "media_type": "community",
+              "title": "实习生退场 · 投行求签字后续",
+              "body": "昨天在群里追《实习生退场那天》的书友，今天正好开了前几章限免！总监追下楼拦林舟那章可以直接从下面卡片点进去看。",
+              "hashtags": [
+                "#职场爽文群",
+                "#追更打卡"
+              ],
+              "cta": "点下方小程序卡接着看第 2 章",
+              "extra_fields": {
+                "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
+                "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
+                "miniapp_desc": "阅策书城 · 投行崩盘救场后续章"
+              },
+              "video_segments": [],
+              "compliance": {
+                "passed": true,
+                "char_counts": {
+                  "title_chars": 15,
+                  "body_chars": 55
                 },
                 "warnings": []
               }
@@ -2541,7 +2864,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2552,6 +2875,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "in_app_modal",
               "channel_name": "站内弹窗",
+              "format_label": "强转化弹窗",
+              "media_type": "modal",
               "title": "总监开始慌了，签不签？",
               "body": "对家私募千万合同就在眼前，陆氏投行敞口还在扩大，下章看林舟如何回应。",
               "hashtags": [],
@@ -2560,6 +2885,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "button_text": "立即解锁下章",
                 "secondary_button": "先加书架"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2572,7 +2898,9 @@ window.__STATIC_SHARE_DATA__ = {
             },
             {
               "channel_id": "chapter_end_guide",
-              "channel_name": "章末引导话术",
+              "channel_name": "章末引导",
+              "format_label": "嵌入式追更卡",
+              "media_type": "card",
               "title": "本章完 · 总监追下电梯求救场",
               "body": "大屏报警只是第一波冲击，陆氏投行的跨境盘口撑不过今晚。下一章沈知行开出底薪之外的对赌条款，而周明远追到楼下拦车，点击继续往下看。",
               "hashtags": [
@@ -2584,6 +2912,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "next_chapter_preview": "楼下拦车求救场 + 林舟反手提出三条硬条件",
                 "action_prompt": "加书架追更下一章"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2600,7 +2929,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2611,6 +2940,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "in_app_modal",
               "channel_name": "站内弹窗",
+              "format_label": "强转化弹窗",
+              "media_type": "modal",
               "title": "总监开始慌了，签不签？",
               "body": "对家私募合同就在眼前，下章看林舟开出什么条件。当前可享前几章限免。",
               "hashtags": [],
@@ -2619,6 +2950,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "button_text": "立即解锁下章",
                 "secondary_button": "先加书架"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2631,7 +2963,9 @@ window.__STATIC_SHARE_DATA__ = {
             },
             {
               "channel_id": "chapter_end_guide",
-              "channel_name": "章末引导话术",
+              "channel_name": "章末引导",
+              "format_label": "嵌入式追更卡",
+              "media_type": "card",
               "title": "本章完 · 总监追下电梯求救场",
               "body": "大屏报警只是第一波冲击，陆氏投行的跨境盘口撑不过今晚。下一章沈知行开出底薪之外的对赌条款，而周明远追到楼下拦车，点击继续往下看。",
               "hashtags": [
@@ -2643,6 +2977,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "next_chapter_preview": "楼下拦车求救场 + 林舟反手提出三条硬条件",
                 "action_prompt": "加书架追更下一章"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2663,7 +2998,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2674,24 +3009,58 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "douyin",
               "channel_name": "抖音",
+              "format_label": "漫剧短视频",
+              "media_type": "video",
               "title": "#悬疑小说 查完监控才发现，404号病人居然是他自己",
-              "body": "凌晨两点四十，心理医生陈默在值班室翻开刚收治的 404 号病人档案。\n病历背面画满了停在三点十五分的红色钟表——和他三年前失踪的妹妹日记里一模一样。\n他拎着手电冲去 404 病房，床铺叠得整整齐齐，墙上却用指甲刻着：别信白天的院长。\n冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。\n门外护士轻声喊他回病房吃药。搜《第404号病历：医生，昨天那个病人是你自己》，看后面到底谁在说谎。",
+              "body": "凌晨两点四十，心理医生陈默翻开404号病人档案，背面画满停在三点十五分的红色钟表——跟三年前失踪的妹妹日记一模一样。\n他抓起手电冲去404病房，床铺整齐却空无一人，瓷砖墙上用指甲刻着：别信白天的院长。\n他冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。\n门外护士轻声问他怎么跑到值班室来了。搜《第404号病历：医生，昨天那个病人是你自己》，看后面谁在说谎。",
               "hashtags": [
-                "#悬疑小说",
+                "#悬疑漫剧",
                 "#反转",
                 "#推文",
                 "#睡前故事"
               ],
-              "cta": "搜《第404号病历：医生，昨天那个病人是你自己》看下一章真相",
+              "cta": "置顶评论搜《第404号病历：医生，昨天那个病人是你自己》看下一章",
               "extra_fields": {
                 "estimated_duration": "约 45 秒",
-                "opening_3s_hook": "404 号病人的病历上，画着失踪妹妹三年前的暗号"
+                "bgm_style": "低频悬疑钢琴 + 时钟滴答声效",
+                "pinned_comment": "书名《第404号病历：医生，昨天那个病人是你自己》，点进去直接看第二章监控时间线",
+                "search_keyword": "第404号病历：医生，昨天那个病人是你自己"
               },
+              "video_segments": [
+                {
+                  "panel_index": 1,
+                  "time_range": "0-9s",
+                  "camera_audio": "特写缓推 + 滴答时钟声",
+                  "screen_text": "失踪妹妹的同款钟表",
+                  "voiceover": "凌晨两点四十，心理医生陈默翻开404号病人档案，背面画满停在三点十五分的红色钟表——跟三年前失踪的妹妹日记一模一样。"
+                },
+                {
+                  "panel_index": 2,
+                  "time_range": "9-21s",
+                  "camera_audio": "手电光扫过墙面 + 心跳低音",
+                  "screen_text": "别信白天的院长",
+                  "voiceover": "他抓起手电冲去404病房，床铺整齐却空无一人，瓷砖墙上用指甲刻着：别信白天的院长。"
+                },
+                {
+                  "panel_index": 3,
+                  "time_range": "21-34s",
+                  "camera_audio": "监控蓝光闪动 + 电流声",
+                  "screen_text": "走进病房的是他自己",
+                  "voiceover": "他冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。"
+                },
+                {
+                  "panel_index": 4,
+                  "time_range": "34-45s",
+                  "camera_audio": "门外剪影拉近 + 骤停留白",
+                  "screen_text": "404号该吃药了",
+                  "voiceover": "门外护士轻声问他怎么跑到值班室来了。搜《第404号病历：医生，昨天那个病人是你自己》，看后面谁在说谎。"
+                }
+              ],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 26,
-                  "body_chars": 205
+                  "body_chars": 192
                 },
                 "warnings": []
               }
@@ -2699,6 +3068,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "xiaohongshu",
               "channel_name": "小红书",
+              "format_label": "滑动图文笔记",
+              "media_type": "carousel",
               "title": "翻完监控那一刻，后背真凉了一下",
               "body": "昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《第404号病历：医生，昨天那个病人是你自己》。",
               "hashtags": [
@@ -2710,8 +3081,10 @@ window.__STATIC_SHARE_DATA__ = {
               "cta": "想盘时间线的可以先搜书名看第一章",
               "extra_fields": {
                 "cover_line": "监控里的 404 号病人，居然是医生自己",
+                "slide_plan": "首图封面大字 -> 图2-3 病历与病房刻字 -> 图4 监控反转 -> 尾图搜书指引",
                 "interaction_question": "到底是院长在洗记忆，还是陈默一直在发病？"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2722,25 +3095,29 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "weibo",
-              "channel_name": "微博 / 公众号",
-              "title": "这本悬疑开篇节奏很紧凑，最后一句话很抓人",
-              "body": "推一本开篇信息量很大的悬疑文《第404号病历：医生，昨天那个病人是你自己》。\n值班心理医生顺着病人留下的钟表标记去查房，结果在空病房看到“别信院长”的刻字，调出走廊监控后却看见穿着白大褂的自己走进病房换上了病号服。\n最后值班护士隔着玻璃问他“404号，你怎么又跑出来了”，悬念留得很足，喜欢烧脑线的可以试读第一章。",
+              "channel_id": "wechat_oa",
+              "channel_name": "微信公众号",
+              "format_label": "条漫长图文",
+              "media_type": "article",
+              "title": "凌晨两点查完监控，我发现404号病人是我自己",
+              "body": "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
               "hashtags": [
-                "#悬疑推文#",
-                "#第404号病历：医生，昨天那个病人是你自己#",
-                "#小说推荐#"
+                "#悬疑小说",
+                "#长图文推书",
+                "#第404号病历"
               ],
-              "cta": "搜索书名试读第一章",
+              "cta": "点击「阅读原文」直达第二章揭秘",
               "extra_fields": {
-                "topic_tag": "#第404号病历：医生，昨天那个病人是你自己#",
+                "digest": "值班医生追查病房刻字，监控里换上病号服的竟是自己",
+                "read_more_cta": "阅读原文 · 免费试读完整开篇",
                 "highlight_quote": "404 号，你怎么又跑到医生值班室来了？该吃今晚的镇静剂了。"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 20,
-                  "body_chars": 157
+                  "title_chars": 22,
+                  "body_chars": 359
                 },
                 "warnings": []
               }
@@ -2752,7 +3129,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2763,24 +3140,58 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "douyin",
               "channel_name": "抖音",
+              "format_label": "漫剧短视频",
+              "media_type": "video",
               "title": "#悬疑小说 查完监控才发现，404号病人居然是他自己",
-              "body": "凌晨两点四十，心理医生陈默在值班室翻开刚收治的 404 号病人档案。\n病历背面画满了停在三点十五分的红色钟表——和他三年前失踪的妹妹日记里一模一样。\n他拎着手电冲去 404 病房，床铺叠得整整齐齐，墙上却用指甲刻着：别信白天的院长。\n冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。\n门外护士轻声喊他回病房吃药。搜《第404号病历：医生，昨天那个病人是你自己》，看后面到底谁在说谎。",
+              "body": "凌晨两点四十，心理医生陈默翻开404号病人档案，背面画满停在三点十五分的红色钟表——跟三年前失踪的妹妹日记一模一样。\n他抓起手电冲去404病房，床铺整齐却空无一人，瓷砖墙上用指甲刻着：别信白天的院长。\n他冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。\n门外护士轻声问他怎么跑到值班室来了。搜《第404号病历：医生，昨天那个病人是你自己》，看后面谁在说谎。",
               "hashtags": [
-                "#悬疑小说",
+                "#悬疑漫剧",
                 "#反转",
                 "#推文",
                 "#睡前故事"
               ],
-              "cta": "搜《第404号病历：医生，昨天那个病人是你自己》看下一章真相",
+              "cta": "置顶评论搜《第404号病历：医生，昨天那个病人是你自己》看下一章",
               "extra_fields": {
                 "estimated_duration": "约 45 秒",
-                "opening_3s_hook": "404 号病人的病历上，画着失踪妹妹三年前的暗号"
+                "bgm_style": "低频悬疑钢琴 + 时钟滴答声效",
+                "pinned_comment": "书名《第404号病历：医生，昨天那个病人是你自己》，点进去直接看第二章监控时间线",
+                "search_keyword": "第404号病历：医生，昨天那个病人是你自己"
               },
+              "video_segments": [
+                {
+                  "panel_index": 1,
+                  "time_range": "0-9s",
+                  "camera_audio": "特写缓推 + 滴答时钟声",
+                  "screen_text": "失踪妹妹的同款钟表",
+                  "voiceover": "凌晨两点四十，心理医生陈默翻开404号病人档案，背面画满停在三点十五分的红色钟表——跟三年前失踪的妹妹日记一模一样。"
+                },
+                {
+                  "panel_index": 2,
+                  "time_range": "9-21s",
+                  "camera_audio": "手电光扫过墙面 + 心跳低音",
+                  "screen_text": "别信白天的院长",
+                  "voiceover": "他抓起手电冲去404病房，床铺整齐却空无一人，瓷砖墙上用指甲刻着：别信白天的院长。"
+                },
+                {
+                  "panel_index": 3,
+                  "time_range": "21-34s",
+                  "camera_audio": "监控蓝光闪动 + 电流声",
+                  "screen_text": "走进病房的是他自己",
+                  "voiceover": "他冲进监控室调录像，凌晨两点十八分，穿白大褂走进病房换上病号服的，正是他自己。"
+                },
+                {
+                  "panel_index": 4,
+                  "time_range": "34-45s",
+                  "camera_audio": "门外剪影拉近 + 骤停留白",
+                  "screen_text": "404号该吃药了",
+                  "voiceover": "门外护士轻声问他怎么跑到值班室来了。搜《第404号病历：医生，昨天那个病人是你自己》，看后面谁在说谎。"
+                }
+              ],
               "compliance": {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 26,
-                  "body_chars": 205
+                  "body_chars": 192
                 },
                 "warnings": []
               }
@@ -2788,6 +3199,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "xiaohongshu",
               "channel_name": "小红书",
+              "format_label": "滑动图文笔记",
+              "media_type": "carousel",
               "title": "翻完监控那一刻，后背真凉了一下",
               "body": "昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《第404号病历：医生，昨天那个病人是你自己》。",
               "hashtags": [
@@ -2799,8 +3212,10 @@ window.__STATIC_SHARE_DATA__ = {
               "cta": "想盘时间线的可以先搜书名看第一章",
               "extra_fields": {
                 "cover_line": "监控里的 404 号病人，居然是医生自己",
+                "slide_plan": "首图封面大字 -> 图2-3 病历与病房刻字 -> 图4 监控反转 -> 尾图搜书指引",
                 "interaction_question": "到底是院长在洗记忆，还是陈默一直在发病？"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2811,25 +3226,29 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "weibo",
-              "channel_name": "微博 / 公众号",
-              "title": "这本悬疑开篇节奏很紧凑，最后一句话很抓人",
-              "body": "推一本开篇信息量很大的悬疑文《第404号病历：医生，昨天那个病人是你自己》。\n值班心理医生顺着病人留下的钟表标记去查房，结果在空病房看到“别信院长”的刻字，调出走廊监控后却看见穿着白大褂的自己走进病房换上了病号服。\n最后值班护士隔着玻璃问他“404号，你怎么又跑出来了”，悬念留得很足，喜欢烧脑线的可以试读第一章。",
+              "channel_id": "wechat_oa",
+              "channel_name": "微信公众号",
+              "format_label": "条漫长图文",
+              "media_type": "article",
+              "title": "凌晨两点查完监控，我发现404号病人是我自己",
+              "body": "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
               "hashtags": [
-                "#悬疑推文#",
-                "#第404号病历：医生，昨天那个病人是你自己#",
-                "#小说推荐#"
+                "#悬疑小说",
+                "#长图文推书",
+                "#第404号病历"
               ],
-              "cta": "搜索书名试读第一章",
+              "cta": "点击「阅读原文」直达第二章揭秘",
               "extra_fields": {
-                "topic_tag": "#第404号病历：医生，昨天那个病人是你自己#",
+                "digest": "值班医生追查病房刻字，监控里换上病号服的竟是自己",
+                "read_more_cta": "阅读原文 · 免费试读完整开篇",
                 "highlight_quote": "404 号，你怎么又跑到医生值班室来了？该吃今晚的镇静剂了。"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 20,
-                  "body_chars": 157
+                  "title_chars": 22,
+                  "body_chars": 359
                 },
                 "warnings": []
               }
@@ -2843,7 +3262,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2854,6 +3273,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "app_push",
               "channel_name": "App Push",
+              "format_label": "锁屏短推",
+              "media_type": "push",
               "title": "监控里换上病号服的是他自己",
               "body": "门外护士轻笑：404号，该吃药了",
               "hashtags": [],
@@ -2862,6 +3283,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "deep_link_tip": "直跳第 2 章监控室对峙处",
                 "send_timing": "晚间 21:30-23:00 夜间阅读时段"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2872,24 +3294,51 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "sms_community",
-              "channel_name": "短信 / 私域社群",
-              "title": "第404号病历后续已更新",
-              "body": "{用户昵称}，上次你看到监控回放那一幕还没揭晓！《第404号病历》第2章已交代那五分钟的去向，点开继续看。拒收请回R",
-              "hashtags": [
-                "#悬疑更新",
-                "#剧情直达"
-              ],
-              "cta": "回到断点继续读",
+              "channel_id": "sms",
+              "channel_name": "短信通知",
+              "format_label": "70字纯文本短信",
+              "media_type": "sms",
+              "title": "第404号病历召回",
+              "body": "【阅策书城】{用户昵称}，监控里换上病号服的竟是陈默自己！第2章已揭晓去向，戳 t.cn/y404 看真相，回TD退订",
+              "hashtags": [],
+              "cta": "短链直达第 2 章",
               "extra_fields": {
-                "benefit_hook": "纯剧情悬念召回",
-                "compliance_suffix": "拒收请回R"
+                "sms_signature": "【阅策书城】",
+                "compliance_suffix": "回TD退订"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 12,
-                  "body_chars": 58
+                  "title_chars": 9,
+                  "body_chars": 59
+                },
+                "warnings": []
+              }
+            },
+            {
+              "channel_id": "wechat_group",
+              "channel_name": "私域社群",
+              "format_label": "微信群配图卡",
+              "media_type": "community",
+              "title": "第404号病历 · 监控反转后续",
+              "body": "群里昨晚追《第404号病历》的书友，刚才更新的片段太绕了：陈默自己就是监控里换病号服的人，护士还在门外喊他吃药。",
+              "hashtags": [
+                "#书友追更群",
+                "#悬疑讨论"
+              ],
+              "cta": "点击群内小程序卡直达第 2 章",
+              "extra_fields": {
+                "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
+                "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
+                "miniapp_desc": "阅策书城 · 直跳 404 病房后续章节"
+              },
+              "video_segments": [],
+              "compliance": {
+                "passed": true,
+                "char_counts": {
+                  "title_chars": 16,
+                  "body_chars": 56
                 },
                 "warnings": []
               }
@@ -2901,7 +3350,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2912,6 +3361,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "app_push",
               "channel_name": "App Push",
+              "format_label": "锁屏短推",
+              "media_type": "push",
               "title": "监控里换上病号服的是他自己",
               "body": "404号病例前几章限免，回来看真相",
               "hashtags": [],
@@ -2920,6 +3371,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "deep_link_tip": "直跳第 2 章监控室对峙处",
                 "send_timing": "晚间 21:30-23:00 夜间阅读时段"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2930,24 +3382,51 @@ window.__STATIC_SHARE_DATA__ = {
               }
             },
             {
-              "channel_id": "sms_community",
-              "channel_name": "短信 / 私域社群",
-              "title": "第404号病历前几章限免已开启",
-              "body": "{用户昵称}，上次你看到监控回放那一幕还没揭晓！《第404号病历》已开启前几章限免，点开继续看护士门外真相。拒收请回R",
-              "hashtags": [
-                "#读者福利",
-                "#剧情直达"
-              ],
-              "cta": "领取福利继续读",
+              "channel_id": "sms",
+              "channel_name": "短信通知",
+              "format_label": "70字纯文本短信",
+              "media_type": "sms",
+              "title": "第404号病历召回",
+              "body": "【阅策书城】{用户昵称}，404病历享前几章限免！监控里换上病号服的是他自己，戳 t.cn/y404 续读，回TD退订",
+              "hashtags": [],
+              "cta": "短链直达第 2 章",
               "extra_fields": {
-                "benefit_hook": "前几章限免",
-                "compliance_suffix": "拒收请回R"
+                "sms_signature": "【阅策书城】",
+                "compliance_suffix": "回TD退订"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 15,
+                  "title_chars": 9,
                   "body_chars": 59
+                },
+                "warnings": []
+              }
+            },
+            {
+              "channel_id": "wechat_group",
+              "channel_name": "私域社群",
+              "format_label": "微信群配图卡",
+              "media_type": "community",
+              "title": "第404号病历 · 监控反转后续",
+              "body": "群里追《第404号病历》的书友注意，今天开放了前几章限免！昨晚卡在监控室反转那一段，点下面小程序卡直接接上。",
+              "hashtags": [
+                "#书友追更群",
+                "#悬疑讨论"
+              ],
+              "cta": "点击群内小程序卡直达第 2 章",
+              "extra_fields": {
+                "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
+                "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
+                "miniapp_desc": "阅策书城 · 直跳 404 病房后续章节"
+              },
+              "video_segments": [],
+              "compliance": {
+                "passed": true,
+                "char_counts": {
+                  "title_chars": 16,
+                  "body_chars": 54
                 },
                 "warnings": []
               }
@@ -2961,7 +3440,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2972,6 +3451,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "in_app_modal",
               "channel_name": "站内弹窗",
+              "format_label": "强转化弹窗",
+              "media_type": "modal",
               "title": "医生还是404号病人？",
               "body": "监控画面与护士的话彻底矛盾，下一章立刻揭开三年前妹妹失踪的线索。",
               "hashtags": [],
@@ -2980,6 +3461,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "button_text": "立即解锁下章",
                 "secondary_button": "先加书架"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -2992,7 +3474,9 @@ window.__STATIC_SHARE_DATA__ = {
             },
             {
               "channel_id": "chapter_end_guide",
-              "channel_name": "章末引导话术",
+              "channel_name": "章末引导",
+              "format_label": "嵌入式追更卡",
+              "media_type": "card",
               "title": "本章完 · 下一章揭晓记忆盲区",
               "body": "墙上的刻字是真的，监控画面也是真的，究竟是谁删掉了那五分钟的记忆？下一章陈默被带回病房后发现了院长办公室的秘密，点继续阅读往下追。",
               "hashtags": [
@@ -3004,6 +3488,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "next_chapter_preview": "病房暗格里的旧病历 + 院长白天的真实身份",
                 "action_prompt": "加书架继续看下一章"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -3020,7 +3505,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各渠道阅读习惯控制篇幅与收口动作。",
+          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -3031,6 +3516,8 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "in_app_modal",
               "channel_name": "站内弹窗",
+              "format_label": "强转化弹窗",
+              "media_type": "modal",
               "title": "医生还是404号病人？",
               "body": "监控画面与护士的话彻底矛盾，下章揭开失踪线索。当前可享前几章限免。",
               "hashtags": [],
@@ -3039,6 +3526,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "button_text": "立即解锁下章",
                 "secondary_button": "先加书架"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
@@ -3051,7 +3539,9 @@ window.__STATIC_SHARE_DATA__ = {
             },
             {
               "channel_id": "chapter_end_guide",
-              "channel_name": "章末引导话术",
+              "channel_name": "章末引导",
+              "format_label": "嵌入式追更卡",
+              "media_type": "card",
               "title": "本章完 · 下一章揭晓记忆盲区",
               "body": "墙上的刻字是真的，监控画面也是真的，究竟是谁删掉了那五分钟的记忆？下一章陈默被带回病房后发现了院长办公室的秘密，点继续阅读往下追。",
               "hashtags": [
@@ -3063,6 +3553,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "next_chapter_preview": "病房暗格里的旧病历 + 院长白天的真实身份",
                 "action_prompt": "加书架继续看下一章"
               },
+              "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {

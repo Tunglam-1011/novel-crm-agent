@@ -31,7 +31,7 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
 - 当前 CRM 触达阶段：{stage_spec.stage_label}（{stage_spec.stage_id}）
 - 阶段目标人群特征：{stage_spec.target_segment} — {stage_spec.user_mindset}
 - 本阶段选点准则：{stage_spec.hook_selection_rule}
-- 计划条漫格数与内容形态：{req.panel_count} 格 / {req.content_format}
+- 计划分镜格数：{req.panel_count} 格（将直接用于分镜脚本与多平台原生载体适配）
 - 活动福利设置：{req.offer_incentive}
 
 【小说正文】

@@ -26,19 +26,35 @@ const ICON_WARN =
 
 const EXTRA_LABELS = {
   estimated_duration: "预计时长",
+  bgm_style: "BGM / 音效",
+  pinned_comment: "置顶评论导流",
+  search_keyword: "搜索关键词",
   opening_3s_hook: "开场抓手",
   cover_line: "封面大字",
+  slide_plan: "滑动图集规划",
   interaction_question: "评论区互动问题",
   topic_tag: "话题标签",
+  digest: "公众号摘要",
+  read_more_cta: "阅读原文引导",
   highlight_quote: "金句摘录",
   deep_link_tip: "落地页跳转",
   send_timing: "建议发送时段",
+  sms_signature: "短信签名",
   benefit_hook: "回流福利",
   compliance_suffix: "合规后缀",
+  attach_panel_tip: "配图使用建议",
+  group_prompt: "群内接龙提问",
+  miniapp_desc: "小程序卡说明",
   button_text: "主按钮",
   secondary_button: "次按钮",
   next_chapter_preview: "下章预告",
   action_prompt: "行动按钮",
+};
+
+const VIDEO_TIME_RANGES = {
+  3: ["0-8秒", "8-20秒", "20-30秒"],
+  4: ["0-8秒", "8-20秒", "20-34秒", "34-45秒"],
+  5: ["0-8秒", "8-18秒", "18-32秒", "32-48秒", "48-60秒"],
 };
 
 const state = {
@@ -62,6 +78,8 @@ const state = {
   copyBusy: false,
   activePane: "comic",
   activeCopyChannelId: null,
+  activeVideoSegIndex: 0,
+  activeXhsSlideIndex: 0,
   expandedPanelPrompts: new Set(),
   llmOverride: loadStoredConfig(),
 };
@@ -188,15 +206,18 @@ function validateCopyLocally(item, offerIncentive) {
     if (btn.length > 8) warnings.push(`主按钮文案共 ${btn.length} 字，建议不超过 8 字`);
   }
 
+  const segTexts = (item.video_segments || []).map(
+    (s) => `${s.camera_audio || ""} ${s.screen_text || ""} ${s.voiceover || ""}`
+  );
   const badWords = state.metadata?.forbidden_ad_words || DEFAULT_FORBIDDEN_WORDS;
-  const combined = [title, body, ...Object.values(extra)].join(" ");
+  const combined = [title, body, ...Object.values(extra), ...segTexts].join(" ");
   for (const w of badWords) {
     if (combined.includes(w)) warnings.push(`包含广告法高风险绝对化用词：${w}`);
   }
 
   if (isNoOfferValue(offerIncentive)) {
     const offerWords = state.metadata?.unauthorized_offer_words || DEFAULT_UNAUTHORIZED_OFFERS;
-    const primary = `${title} ${body}`;
+    const primary = [title, body, ...segTexts].join(" ");
     const leaked = offerWords.filter((w) => primary.includes(w));
     if (leaked.length) warnings.push(`未配置福利，包含优惠词：${leaked.join("、")}`);
   }
@@ -335,81 +356,169 @@ function buildCustomStaticComic(body) {
   };
 }
 
+function estimateVideoDurationLabel(panelCount) {
+  if (panelCount <= 3) return "约 30 秒";
+  if (panelCount === 4) return "约 45 秒";
+  return "约 60 秒";
+}
+
+function buildStaticVideoSegments(panelCount, title, hook, existingSegments = null) {
+  const count = Math.min(Math.max(Number(panelCount) || 4, 3), 5);
+  const ranges = VIDEO_TIME_RANGES[count] || VIDEO_TIME_RANGES[4];
+  let seeds;
+  if (Array.isArray(existingSegments) && existingSegments.length) {
+    seeds = existingSegments.map((s) => [s.camera_audio, s.screen_text, s.voiceover]);
+  } else {
+    seeds = [
+      ["开场近景定格 + 低频鼓点", (hook.opening_hook || title).slice(0, 12), hook.opening_hook || `开篇直接切入《${title}》主冲突。`],
+      ["动作切镜 + 情绪推近", "局势当场失控", hook.escalation || "局势急转直下，局面彻底脱离掌控。"],
+      ["特写留白 + 悬疑重音", "这一幕谁能想到", hook.cliffhanger || "最后一幕直接反转，留下悬念收口。"],
+      ["书名卡片弹出 + 引导音效", `搜《${title.slice(0, 8)}》`, `后续破局全在下一章，搜《${title}》继续往下看。`],
+    ];
+  }
+  while (seeds.length < count) {
+    seeds.push(["画面定格微推 + 悬疑重音收尾", "搜书名看后续", `后面怎么破局？去书城搜《${title}》接着看。`]);
+  }
+  const picked =
+    count === 3 && seeds.length >= 4 ? [seeds[0], seeds[2], seeds[3]] : seeds.slice(0, count);
+  return picked.map(([camera_audio, screen_text, voiceover], idx) => ({
+    panel_index: idx + 1,
+    time_range: ranges[idx],
+    camera_audio,
+    screen_text,
+    voiceover,
+  }));
+}
+
 function buildCustomStaticCopy(body) {
   const stage = body.crm_stage || "acquisition";
   const spec = stageSpec(stage);
   const title = body.novel_title || "自定义样章";
   const hook = body.selected_hook || {};
+  const panelCount = body.panel_count || state.panelCount || 4;
   const allowed = Array.isArray(body.channels) && body.channels.length ? new Set(body.channels) : null;
   const noOffer = isNoOfferValue(body.offer_incentive);
   const offerText = (body.offer_incentive || "").trim();
   const offerShort = offerText.slice(0, 8);
+  const douyinSegs = buildStaticVideoSegments(panelCount, title, hook);
   const templates = {
     douyin: {
       channel_id: "douyin",
       channel_name: "抖音",
-      title: `《${title.slice(0, 16)}》这段反转很有意思`,
-      body: `${hook.opening_hook || ""}。\n${hook.escalation || ""}。\n结果最后停在这一幕：${hook.cliffhanger || ""}。\n想看后续走向，去小说平台搜《${title}》第一章试试。`,
-      hashtags: ["#小说推荐", "#好书分享"],
-      cta: `搜《${title}》试读第一章`,
-      extra_fields: { estimated_duration: "约 40 秒", opening_3s_hook: hook.opening_hook || title },
+      format_label: "漫剧短视频",
+      media_type: "video",
+      title: `《${title.slice(0, 14)}》这段开篇反转太干脆`,
+      body: douyinSegs.map((s) => s.voiceover).join("\n"),
+      hashtags: ["#漫剧推文", "#小说反转", "#好书推荐"],
+      cta: `置顶评论搜《${title}》继续看`,
+      video_segments: douyinSegs,
+      extra_fields: {
+        estimated_duration: estimateVideoDurationLabel(panelCount),
+        bgm_style: "低频节奏鼓点 + 悬疑收尾音效",
+        pinned_comment: `书名《${title}》，点进去直接看下一章`,
+        search_keyword: title,
+      },
     },
     xiaohongshu: {
       channel_id: "xiaohongshu",
       channel_name: "小红书",
-      title: `翻到《${title.slice(0, 14)}》这段真香`,
-      body: `开头直接就把矛盾摆在桌面上了：${hook.opening_hook || ""}。\n本来以为会忍下去，结果主角直接${hook.escalation || ""}，最后还留了一手：${hook.cliffhanger || ""}。你们怎么看这个走向？`,
-      hashtags: ["#推文", "#小说分享"],
-      cta: "搜书名试读开篇章节",
-      extra_fields: { cover_line: (hook.opening_hook || title).slice(0, 20), interaction_question: "遇到这种局面你会怎么选？" },
+      format_label: "滑动图文笔记",
+      media_type: "carousel",
+      title: `翻到《${title.slice(0, 12)}》这段真有意思`,
+      body: `开头直接就把矛盾摆在桌面上了：${hook.opening_hook || ""}。\n本来以为会忍下去，结果主角直接${hook.escalation || ""}，最后还留了一手：${hook.cliffhanger || ""}。\n你们遇上这种局会怎么反击？书名叫《${title}》。`,
+      hashtags: ["#推文", "#小说分享", "#书荒推荐"],
+      cta: "想看后续的搜书名试读开篇章节",
+      video_segments: [],
+      extra_fields: {
+        cover_line: (hook.opening_hook || title).slice(0, 20),
+        slide_plan: "首图大字钩子 -> 图2-3 漫画分镜冲突 -> 图4 悬念尾帧",
+        interaction_question: "遇到这种局面你会先摊牌还是反制？",
+      },
     },
-    weibo: {
-      channel_id: "weibo",
-      channel_name: "微博 / 公众号",
-      title: `分享小说《${title.slice(0, 16)}》开篇片段`,
-      body: `${body.core_conflict || ""}\n${hook.opening_hook || ""}，接着${hook.escalation || ""}，末尾停在“${hook.cliffhanger || ""}”。`,
-      hashtags: ["#小说推文#", `#${title}#`],
-      cta: "搜索书名试读第一章",
-      extra_fields: { topic_tag: `#${title}#`, highlight_quote: hook.cliffhanger || "" },
+    wechat_oa: {
+      channel_id: "wechat_oa",
+      channel_name: "微信公众号",
+      format_label: "条漫长图文",
+      media_type: "article",
+      title: `开篇即摊牌：《${title.slice(0, 14)}》这段对峙后劲太足`,
+      body: `${body.core_conflict || hook.opening_hook || title}\n\n[插入分镜 1-2]\n\n${hook.opening_hook || ""}，局势一触即发，随后${hook.escalation || ""}。\n\n[插入分镜 3-4]\n\n就在所有人都以为收不了场时，故事停在“${hook.cliffhanger || "关键转折"}”。点击左下角阅读原文接着看。`,
+      hashtags: ["#长图文推书", `#${title.slice(0, 10)}`],
+      cta: "点击「阅读原文」直达试读",
+      video_segments: [],
+      extra_fields: {
+        digest: (hook.cliffhanger || body.core_conflict || title).slice(0, 32),
+        read_more_cta: "阅读原文 · 解锁完整开篇",
+        highlight_quote: hook.cliffhanger || "",
+      },
     },
     app_push: {
       channel_id: "app_push",
       channel_name: "App Push",
+      format_label: "锁屏短推",
+      media_type: "push",
       title: `《${title.slice(0, 10)}》后续已更新`,
       body: noOffer ? "断更处的反转已经在下一章揭晓" : `${offerShort}开放中，点开续读`,
       hashtags: [],
       cta: "直达上次断更章节",
+      video_segments: [],
       extra_fields: { deep_link_tip: "跳转用户上次断更位置", send_timing: "晚间 20:30-22:00" },
     },
-    sms_community: {
-      channel_id: "sms_community",
-      channel_name: "短信 / 私域社群",
-      title: noOffer ? `《${title.slice(0, 12)}》断更后续提醒` : `《${title.slice(0, 10)}》${offerShort}提醒`,
+    sms: {
+      channel_id: "sms",
+      channel_name: "短信通知",
+      format_label: "70字纯文本短信",
+      media_type: "sms",
+      title: noOffer ? `《${title.slice(0, 10)}》断更召回` : `《${title.slice(0, 8)}》${offerShort}`,
+      body: (noOffer
+        ? `【阅策书城】{用户昵称}，你追的《${title.slice(0, 8)}》关键反转已更新，戳 t.cn/yc 续读，回TD退订`
+        : `【阅策书城】{用户昵称}，《${title.slice(0, 7)}》享${offerShort}，戳 t.cn/yc 续读，回TD退订`).slice(0, 70),
+      hashtags: [],
+      cta: "短链直达断更章",
+      video_segments: [],
+      extra_fields: { sms_signature: "【阅策书城】", compliance_suffix: "回TD退订" },
+    },
+    wechat_group: {
+      channel_id: "wechat_group",
+      channel_name: "私域社群",
+      format_label: "微信群配图卡",
+      media_type: "community",
+      title: noOffer ? `《${title.slice(0, 10)}》剧情讨论` : `《${title.slice(0, 10)}》${offerShort}`,
       body: noOffer
-        ? `{用户昵称}，你上次看的《${title.slice(0, 12)}》正卡在关键转折处，点开接着看下一章。拒收请回R`
-        : `{用户昵称}，你上次看的《${title.slice(0, 12)}》已开启${offerText}，点开看后续转折。拒收请回R`,
-      hashtags: noOffer ? ["#追更提醒"] : ["#读者福利"],
-      cta: noOffer ? "回到断点继续读" : "领取福利继续读",
-      extra_fields: { benefit_hook: noOffer ? "纯剧情悬念召回" : offerText, compliance_suffix: "拒收请回R" },
+        ? `群里追《${title.slice(0, 10)}》的书友，刚才那段反转停在“${(hook.cliffhanger || "关键转折").slice(0, 22)}”，下一章已经把伏笔挑明了。`
+        : `群里追《${title.slice(0, 10)}》的书友注意，今天开放了${offerText}，点下面小程序卡直接接上断更那段。`,
+      hashtags: ["#书友追更群", "#剧情讨论"],
+      cta: "点击群内小程序卡直达续读",
+      video_segments: [],
+      extra_fields: {
+        attach_panel_tip: "建议随群消息附带【关键反转分镜图】提升打开率",
+        group_prompt: "大家押谁会在下一章先顶不住？",
+        miniapp_desc: `阅策书城 · 直跳《${title.slice(0, 10)}》后续章节`,
+      },
     },
     in_app_modal: {
       channel_id: "in_app_modal",
       channel_name: "站内弹窗",
+      format_label: "强转化弹窗",
+      media_type: "modal",
       title: "关键转折就在下一章",
       body: noOffer
         ? "刚才留下的悬念将在下一章直接揭晓，点击立即解锁下一章继续阅读。"
         : `刚才留下的悬念将在下一章揭晓，当前可享${offerText}。`,
       hashtags: [],
       cta: "立即解锁下一章",
+      video_segments: [],
       extra_fields: { button_text: "立即解锁下章", secondary_button: "先加书架" },
     },
     chapter_end_guide: {
       channel_id: "chapter_end_guide",
       channel_name: "章末引导话术",
+      format_label: "嵌入式追更卡",
+      media_type: "card",
       title: "本章完 · 下一章揭晓后续",
       body: `故事停在“${(hook.cliffhanger || "关键转折").slice(0, 26)}”这一幕，下一章将正面交代结果，点击继续往下看。`,
       hashtags: ["#继续阅读"],
       cta: "点击进入下一章",
+      video_segments: [],
       extra_fields: { next_chapter_preview: "承接本章末的正面交锋", action_prompt: "加书架继续看下一章" },
     },
   };
@@ -420,7 +529,7 @@ function buildCustomStaticCopy(body) {
     model_used: "static-share-preview",
     crm_stage: stage,
     stage_label: spec?.stage_label || stage,
-    strategy_rationale: `面向${spec?.target_segment || "目标读者"}，按所选渠道调整篇幅与收口动作。`,
+    strategy_rationale: `面向${spec?.target_segment || "目标读者"}，按所选渠道原生形态匹配篇幅、结构与收口动作。`,
     cta_framework: spec?.cta_framework || [],
     channel_copies: picked.map((item) => ({
       ...item,
@@ -489,11 +598,23 @@ function staticApiPost(url, body) {
       const shortOffer = customOffer.slice(0, 8);
       cloned.channel_copies.forEach((item) => {
         item.title = item.title.replaceAll("前几章限免", shortOffer);
-        item.body = item.body.replaceAll("前几章限免", item.channel_id === "app_push" ? shortOffer : customOffer);
+        item.body = item.body.replaceAll(
+          "前几章限免",
+          item.channel_id === "app_push" || item.channel_id === "sms" ? shortOffer : customOffer
+        );
         if (item.extra_fields?.benefit_hook) item.extra_fields.benefit_hook = customOffer;
         item.compliance = validateCopyLocally(item, customOffer);
       });
     }
+    const targetCount = Number(body.panel_count || state.panelCount || 4);
+    cloned.channel_copies.forEach((item) => {
+      if (item.channel_id === "douyin" && Array.isArray(item.video_segments) && item.video_segments.length !== targetCount) {
+        item.video_segments = buildStaticVideoSegments(targetCount, body.novel_title || "本作", body.selected_hook || {}, item.video_segments);
+        item.body = item.video_segments.map((s) => s.voiceover).join("\n");
+        if (item.extra_fields) item.extra_fields.estimated_duration = estimateVideoDurationLabel(targetCount);
+        item.compliance = validateCopyLocally(item, body.offer_incentive);
+      }
+    });
     if (Array.isArray(body.channels) && body.channels.length) {
       const allowed = new Set(body.channels);
       const filtered = cloned.channel_copies.filter((c) => allowed.has(c.channel_id));
@@ -597,7 +718,6 @@ function fillSample(sample) {
   $("novel-title").value = sample.title;
   $("novel-text").value = sample.text;
   $("audience-select").value = sample.target_audience;
-  $("format-select").value = sample.content_format;
   renderSampleTabs();
   renderStyleSeg();
   updateCharCount();
@@ -650,7 +770,9 @@ function renderChannelChips() {
       b.className = "chip" + (on ? " is-on" : "");
       b.title = ch.description;
       b.setAttribute("aria-pressed", String(on));
-      b.innerHTML = `${on ? `<span class="tick">${ICON_CHECK}</span>` : ""}${escapeHtml(ch.channel_name)}`;
+      b.innerHTML = `${on ? `<span class="tick">${ICON_CHECK}</span>` : ""}<span>${escapeHtml(ch.channel_name)}</span>${
+        ch.format_label ? `<span class="chip-fmt">${escapeHtml(ch.format_label)}</span>` : ""
+      }`;
       b.addEventListener("click", () => {
         if (on && state.selectedChannels.size === 1) {
           showToast("至少保留 1 个渠道");
@@ -694,7 +816,7 @@ function renderPanelSeg() {
       state.panelCount = v;
       renderPanelSeg();
     },
-    (v) => `${v} 格`
+    (v) => `${v} 格 · ${v <= 3 ? "约30秒" : v === 4 ? "约45秒" : "约60秒"}`
   );
 }
 
@@ -707,7 +829,6 @@ function collectInput() {
     crm_stage: state.crmStage,
     visual_style: state.visualStyle,
     panel_count: state.panelCount,
-    content_format: $("format-select").value,
     offer_incentive: getOfferIncentive(),
     llm_override: getEffectiveLLMOverride(),
   };
@@ -918,7 +1039,6 @@ function buildComicRequest(extra = {}) {
     crm_stage: state.analysis.crm_stage,
     visual_style: resolvedStyle,
     panel_count: input.panel_count,
-    content_format: input.content_format,
     characters: state.analysis.characters,
     selected_hook: hook,
     selected_climaxes: climaxes,
@@ -940,10 +1060,11 @@ function buildCopyRequest(stageId) {
     target_audience: input.target_audience,
     crm_stage: stageId,
     channels,
-    content_format: input.content_format,
+    panel_count: input.panel_count,
     core_conflict: state.analysis.core_conflict,
     selected_hook: hook,
     selected_climaxes: climaxes,
+    storyboard_panels: state.comicResult?.panels || null,
     offer_incentive: input.offer_incentive,
     llm_override: input.llm_override,
   };
@@ -980,6 +1101,8 @@ async function runCopy(stageId) {
     const res = await apiPost(state.isDemoMode ? "/api/demo/copy" : "/api/generate/copy", buildCopyRequest(stageId));
     state.copyResult = res;
     state.activeCopyChannelId = res.channel_copies[0]?.channel_id || null;
+    state.activeVideoSegIndex = 0;
+    state.activeXhsSlideIndex = 0;
     renderCopy();
     setTrackDot("copy", "ok");
   } catch (err) {
@@ -1166,9 +1289,13 @@ function renderCopy() {
     b.type = "button";
     b.dataset.channelId = c.channel_id;
     b.className = "ch-item" + (c.channel_id === state.activeCopyChannelId ? " is-on" : "");
-    b.innerHTML = `${escapeHtml(c.channel_name)}<span class="dot ${ok ? "dot-ok" : "dot-warn"}" title="${ok ? "校验通过" : "有提醒"}"></span>`;
+    b.innerHTML = `<div class="ch-text"><span class="ch-name">${escapeHtml(c.channel_name)}</span>${
+      c.format_label ? `<span class="ch-fmt">${escapeHtml(c.format_label)}</span>` : ""
+    }</div><span class="dot ${ok ? "dot-ok" : "dot-warn"}" title="${ok ? "校验通过" : "有提醒"}"></span>`;
     b.addEventListener("click", () => {
       state.activeCopyChannelId = c.channel_id;
+      state.activeVideoSegIndex = 0;
+      state.activeXhsSlideIndex = 0;
       renderCopy();
     });
     nav.appendChild(b);
@@ -1199,21 +1326,88 @@ function renderDevice(item) {
   let html;
 
   switch (item.channel_id) {
-    case "douyin":
+    case "douyin": {
+      const segs = Array.isArray(item.video_segments) ? item.video_segments : [];
+      const activeIdx = Math.min(state.activeVideoSegIndex || 0, Math.max(segs.length - 1, 0));
+      const seg = segs[activeIdx] || {
+        panel_index: 1,
+        time_range: ex.estimated_duration || "0-8秒",
+        camera_audio: ex.bgm_style || "开场镜头",
+        screen_text: ex.opening_3s_hook || item.title,
+        voiceover: item.body,
+      };
+      const progressHtml = segs
+        .map((_, idx) => `<span class="${idx < activeIdx ? "is-done" : idx === activeIdx ? "is-active" : ""}"></span>`)
+        .join("");
+      const frameBtnsHtml = segs
+        .map(
+          (s, idx) =>
+            `<button type="button" class="v-frame-btn${idx === activeIdx ? " is-on" : ""}" data-seg-idx="${idx}">第${s.panel_index}镜</button>`
+        )
+        .join("");
+      const pinText = ex.pinned_comment || ex.search_keyword || item.cta;
       html = `<div class="screen scr-video">
-        <div class="v-hook">${escapeHtml(ex.opening_3s_hook || item.title)}</div>
+        ${progressHtml ? `<div class="v-progress">${progressHtml}</div>` : ""}
+        <div class="v-stage">
+          <div class="v-stage-meta">
+            <span class="v-badge">第 ${seg.panel_index} 镜 · ${escapeHtml(seg.time_range)}</span>
+            <span class="v-cam" title="${escapeHtml(seg.camera_audio)}">${escapeHtml(seg.camera_audio)}</span>
+          </div>
+          <div class="v-screen-txt">${escapeHtml(seg.screen_text)}</div>
+          ${frameBtnsHtml ? `<div class="v-frames">${frameBtnsHtml}</div>` : ""}
+        </div>
+        <div class="v-sub">${escapeHtml(seg.voiceover)}</div>
         <div class="v-side"><i></i>12.4w<i></i>8392<i></i>分享</div>
-        <div class="v-user">@推书小记</div>
-        <div class="v-text">${t}</div>
-        <div class="v-tags">${tags}</div>
+        <div class="v-bottom">
+          <div class="v-user">@阅策漫剧社</div>
+          <div class="v-text">${t}</div>
+          <div class="v-tags">${tags}</div>
+          ${pinText ? `<div class="v-pin">置顶搜索：${escapeHtml(pinText)}</div>` : ""}
+        </div>
       </div>`;
       break;
-    case "xiaohongshu":
+    }
+    case "xiaohongshu": {
+      const slideIdx = Math.min(state.activeXhsSlideIndex || 0, 3);
+      const slides = [
+        { tag: "图 1 · 封面大字", text: ex.cover_line || item.title },
+        { tag: "图 2 · 冲突导入", text: (item.body || "").split("\n")[0] || item.title },
+        { tag: "图 3 · 剧情反转", text: ex.interaction_question || (item.body || "").split("\n").slice(-1)[0] || item.cta },
+        { tag: "图 4 · 搜书指路", text: item.cta || `搜《${book || "本作"}》看完整章节` },
+      ];
+      const activeSlide = slides[slideIdx];
+      const dotsHtml = slides
+        .map(
+          (_, idx) =>
+            `<button type="button" class="xhs-dot${idx === slideIdx ? " is-on" : ""}" data-slide-idx="${idx}">${idx + 1}</button>`
+        )
+        .join("");
       html = `<div class="screen scr-note">
-        <div class="note-cover">${escapeHtml(ex.cover_line || item.title)}</div>
+        <div class="note-cover">
+          <span class="note-slide-tag">${escapeHtml(activeSlide.tag)}</span>
+          <span>${escapeHtml(activeSlide.text)}</span>
+        </div>
+        <div class="xhs-dots">${dotsHtml}</div>
         <div class="note-card"><div class="note-title">${t}</div><div class="note-body">${b}</div><div class="note-tags">${tags}</div></div>
       </div>`;
       break;
+    }
+    case "wechat_oa": {
+      const renderedBody = b.replace(
+        /\[插入分镜[^\]]*\]/g,
+        (m) => `<div class="oa-insert">${m}</div>`
+      );
+      html = `<div class="screen scr-article">
+        <div class="oa-bar"><span>阅策书单</span><span>条漫长图文</span></div>
+        <div class="oa-scroll">
+          <div class="oa-title">${t}</div>
+          ${ex.digest ? `<div class="oa-digest">摘要：${escapeHtml(ex.digest)}</div>` : ""}
+          <div class="oa-body">${renderedBody}</div>
+        </div>
+        <div class="oa-foot"><span>${escapeHtml(ex.read_more_cta || item.cta)}</span><span>&gt;</span></div>
+      </div>`;
+      break;
+    }
     case "app_push":
       html = `<div class="screen scr-lock">
         <div class="lock-time">${nowClock()}</div>
@@ -1222,11 +1416,37 @@ function renderDevice(item) {
           <div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
       </div>`;
       break;
-    case "sms_community":
+    case "sms":
       html = `<div class="screen scr-sms">
-        <div class="sms-top"><i></i><small>小说平台服务号</small></div>
-        <div class="sms-thread"><div class="sms-stamp">今天 ${nowClock()}</div>
-          <div class="bubble title">${t}</div><div class="bubble">${b}</div></div>
+        <div class="sms-top"><i></i><small>1069 书城通知</small></div>
+        <div class="sms-thread">
+          <div class="sms-stamp">今天 ${nowClock()}</div>
+          <div class="bubble">${b}</div>
+          <div class="sms-count">${(item.body || "").length} / 70 字</div>
+        </div>
+      </div>`;
+      break;
+    case "wechat_group":
+      html = `<div class="screen scr-group">
+        <div class="grp-top">VIP 书友追更群</div>
+        <div class="grp-body">
+          <div class="grp-msg">
+            <div class="grp-ava">编</div>
+            <div>
+              <div class="grp-sender">群管 · 阅策小助</div>
+              <div class="grp-bubble">${b}</div>
+            </div>
+          </div>
+          ${ex.attach_panel_tip ? `<div class="grp-msg"><div class="grp-ava">图</div><div><div class="grp-img">${escapeHtml(ex.attach_panel_tip)}</div></div></div>` : ""}
+          <div class="grp-msg">
+            <div class="grp-ava">卡</div>
+            <div class="miniapp-card">
+              <div class="miniapp-brand">小说小程序</div>
+              <div class="miniapp-title">${t}</div>
+              <div class="miniapp-desc">${escapeHtml(ex.miniapp_desc || item.cta)}</div>
+            </div>
+          </div>
+        </div>
       </div>`;
       break;
     case "in_app_modal":
@@ -1256,6 +1476,23 @@ function renderDevice(item) {
       </div></div>`;
   }
   dev.innerHTML = html;
+
+  dev.querySelectorAll(".v-frame-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.activeVideoSegIndex = Number(btn.dataset.segIdx || 0);
+      renderDevice(item);
+      document.querySelectorAll(".tl-card").forEach((card) => {
+        card.classList.toggle("is-active", Number(card.dataset.segIdx) === state.activeVideoSegIndex);
+      });
+    });
+  });
+
+  dev.querySelectorAll(".xhs-dot").forEach((dot) => {
+    dot.addEventListener("click", () => {
+      state.activeXhsSlideIndex = Number(dot.dataset.slideIdx || 0);
+      renderDevice(item);
+    });
+  });
 }
 
 function buildVerdictState(item) {
@@ -1283,6 +1520,19 @@ function buildVerdictState(item) {
   };
 }
 
+function refreshCopyVerdictAndDot(item) {
+  item.compliance = validateCopyLocally(item, getOfferIncentive());
+  const nextV = buildVerdictState(item);
+  const verdictEl = $("copy-verdict");
+  verdictEl.className = nextV.cls;
+  verdictEl.innerHTML = nextV.html;
+  const dot = document.querySelector(`.ch-item[data-channel-id="${item.channel_id}"] .dot`);
+  if (dot) {
+    dot.className = `dot ${item.compliance.passed ? "dot-ok" : "dot-warn"}`;
+    dot.title = item.compliance.passed ? "校验通过" : "有提醒";
+  }
+}
+
 function renderCopyFields(item) {
   const box = $("copy-fields");
   if (!item) {
@@ -1291,50 +1541,124 @@ function renderCopyFields(item) {
   }
   const v = buildVerdictState(item);
   const extras = Object.entries(item.extra_fields || {});
+  const isVideoTimeline = item.channel_id === "douyin" && Array.isArray(item.video_segments) && item.video_segments.length;
+  const activeSegIdx = Math.min(state.activeVideoSegIndex || 0, Math.max((item.video_segments || []).length - 1, 0));
+
+  const mainEditorHtml = isVideoTimeline
+    ? `<div class="field-card">
+        <div class="field-card-head"><span class="setting-label">视频标题 / 发布文案</span><button type="button" class="copy-btn" data-copy="title">${ICON_COPY}复制</button></div>
+        <input type="text" id="copy-edit-title" class="field-edit field-edit-title" value="${escapeHtml(item.title)}" />
+      </div>
+      <div class="field-card">
+        <div class="field-card-head"><span class="setting-label">分镜时间轴口播脚本（点按可联动左侧播放器）</span><button type="button" class="copy-btn" data-copy="body">${ICON_COPY}复制口播</button></div>
+        <div class="timeline-list">
+          ${item.video_segments
+            .map(
+              (seg, idx) => `<div class="tl-card${idx === activeSegIdx ? " is-active" : ""}" data-seg-idx="${idx}">
+                <div class="tl-head">
+                  <span class="tl-idx">第 ${seg.panel_index} 镜 · ${escapeHtml(seg.time_range)}</span>
+                  <span class="tl-cam">${escapeHtml(seg.camera_audio)}</span>
+                </div>
+                <div class="tl-row">
+                  <span class="tl-lbl">花字</span>
+                  <input type="text" class="tl-input" data-seg-idx="${idx}" data-field="screen_text" value="${escapeHtml(seg.screen_text)}" />
+                </div>
+                <div class="tl-row is-top">
+                  <span class="tl-lbl">口播</span>
+                  <textarea class="tl-input tl-vo" data-seg-idx="${idx}" data-field="voiceover">${escapeHtml(seg.voiceover)}</textarea>
+                </div>
+              </div>`
+            )
+            .join("")}
+        </div>
+        ${item.hashtags?.length ? `<div class="hashtags">${item.hashtags.map((h) => `<span>${escapeHtml(h)}</span>`).join("")}</div>` : ""}
+      </div>`
+    : `<div class="field-card">
+        <div class="field-card-head"><span class="setting-label">标题</span><button type="button" class="copy-btn" data-copy="title">${ICON_COPY}复制</button></div>
+        <input type="text" id="copy-edit-title" class="field-edit field-edit-title" value="${escapeHtml(item.title)}" />
+      </div>
+      <div class="field-card">
+        <div class="field-card-head"><span class="setting-label">正文</span><button type="button" class="copy-btn" data-copy="body">${ICON_COPY}复制</button></div>
+        <textarea id="copy-edit-body" class="field-edit field-edit-body">${escapeHtml(item.body)}</textarea>
+        ${item.hashtags?.length ? `<div class="hashtags">${item.hashtags.map((h) => `<span>${escapeHtml(h)}</span>`).join("")}</div>` : ""}
+      </div>`;
+
   box.innerHTML = `
     <div id="copy-verdict" class="${v.cls}">${v.html}</div>
-    <div class="field-card">
-      <div class="field-card-head"><span class="setting-label">标题</span><button type="button" class="copy-btn" data-copy="title">${ICON_COPY}复制</button></div>
-      <input type="text" id="copy-edit-title" class="field-edit field-edit-title" value="${escapeHtml(item.title)}" />
-    </div>
-    <div class="field-card">
-      <div class="field-card-head"><span class="setting-label">正文</span><button type="button" class="copy-btn" data-copy="body">${ICON_COPY}复制</button></div>
-      <textarea id="copy-edit-body" class="field-edit field-edit-body">${escapeHtml(item.body)}</textarea>
-      ${item.hashtags?.length ? `<div class="hashtags">${item.hashtags.map((h) => `<span>${escapeHtml(h)}</span>`).join("")}</div>` : ""}
-    </div>
+    ${mainEditorHtml}
     <div class="field-card">
       <div class="field-card-head"><span class="setting-label">行动引导 CTA</span><button type="button" class="copy-btn" data-copy="all">${ICON_COPY}复制整条</button></div>
       <div class="field-card-text">${escapeHtml(item.cta)}</div>
     </div>
     ${extras.length ? `<div class="extras">${extras.map(([k, val]) => `<div class="extra"><b>${escapeHtml(EXTRA_LABELS[k] || k)}</b>${escapeHtml(val)}</div>`).join("")}</div>` : ""}`;
 
-  const onCopyEdit = () => {
+  $("copy-edit-title").addEventListener("input", () => {
     item.title = $("copy-edit-title").value;
-    item.body = $("copy-edit-body").value;
-    item.compliance = validateCopyLocally(item, getOfferIncentive());
-    const nextV = buildVerdictState(item);
-    const verdictEl = $("copy-verdict");
-    verdictEl.className = nextV.cls;
-    verdictEl.innerHTML = nextV.html;
-    const dot = document.querySelector(`.ch-item[data-channel-id="${item.channel_id}"] .dot`);
-    if (dot) {
-      dot.className = `dot ${item.compliance.passed ? "dot-ok" : "dot-warn"}`;
-      dot.title = item.compliance.passed ? "校验通过" : "有提醒";
-    }
+    refreshCopyVerdictAndDot(item);
     renderDevice(item);
-  };
+  });
 
-  $("copy-edit-title").addEventListener("input", onCopyEdit);
-  $("copy-edit-body").addEventListener("input", onCopyEdit);
+  if (isVideoTimeline) {
+    box.querySelectorAll(".tl-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".tl-input")) return;
+        const segIdx = Number(card.dataset.segIdx || 0);
+        if (state.activeVideoSegIndex !== segIdx) {
+          state.activeVideoSegIndex = segIdx;
+          box.querySelectorAll(".tl-card").forEach((c) => {
+            c.classList.toggle("is-active", Number(c.dataset.segIdx) === segIdx);
+          });
+          renderDevice(item);
+        }
+      });
+    });
+
+    box.querySelectorAll(".tl-input").forEach((inputEl) => {
+      inputEl.addEventListener("focus", () => {
+        const segIdx = Number(inputEl.dataset.segIdx || 0);
+        if (state.activeVideoSegIndex !== segIdx) {
+          state.activeVideoSegIndex = segIdx;
+          box.querySelectorAll(".tl-card").forEach((c) => {
+            c.classList.toggle("is-active", Number(c.dataset.segIdx) === segIdx);
+          });
+          renderDevice(item);
+        }
+      });
+      inputEl.addEventListener("input", () => {
+        const segIdx = Number(inputEl.dataset.segIdx || 0);
+        const field = inputEl.dataset.field;
+        const seg = item.video_segments[segIdx];
+        if (!seg || !field) return;
+        seg[field] = inputEl.value;
+        item.body = item.video_segments.map((s) => s.voiceover).join("\n");
+        state.activeVideoSegIndex = segIdx;
+        refreshCopyVerdictAndDot(item);
+        renderDevice(item);
+      });
+    });
+  } else {
+    $("copy-edit-body").addEventListener("input", () => {
+      item.body = $("copy-edit-body").value;
+      refreshCopyVerdictAndDot(item);
+      renderDevice(item);
+    });
+  }
 
   box.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const k = btn.dataset.copy;
       if (k === "title") copyText(item.title, "标题");
-      else if (k === "body") copyText(item.body, "正文");
-      else {
-        const full = [item.title, "", item.body, "", `CTA：${item.cta}`, (item.hashtags || []).join(" ")].filter(Boolean).join("\n");
-        copyText(full, `${item.channel_name}整条文案`);
+      else if (k === "body") {
+        const bodyText = isVideoTimeline
+          ? item.video_segments.map((s) => `[${s.time_range}] (${s.screen_text}) ${s.voiceover}`).join("\n")
+          : item.body;
+        copyText(bodyText, isVideoTimeline ? "口播脚本" : "正文");
+      } else {
+        const segLines = isVideoTimeline
+          ? item.video_segments.map((s) => `- 第${s.panel_index}镜 ${s.time_range} | ${s.screen_text} | ${s.voiceover}`).join("\n")
+          : item.body;
+        const full = [item.title, "", segLines, "", `CTA：${item.cta}`, (item.hashtags || []).join(" ")].filter(Boolean).join("\n");
+        copyText(full, `${item.channel_name}整条内容`);
       }
     });
   });
@@ -1359,9 +1683,20 @@ function exportComic() {
 function exportCopy() {
   const r = state.copyResult;
   if (!r) return;
-  const lines = [`# CRM 文案 · ${r.stage_label}`, "", `- 模式：${r.mode}`, `- 模型：${r.model_used}`, `- 策略：${r.strategy_rationale}`, ""];
+  const lines = [`# 渠道内容 · ${r.stage_label}`, "", `- 模式：${r.mode}`, `- 模型：${r.model_used}`, `- 策略：${r.strategy_rationale}`, ""];
   r.channel_copies.forEach((c) => {
-    lines.push(`## ${c.channel_name}`, `**标题**：${c.title}`, "", c.body, "", `**CTA**：${c.cta}`);
+    const label = c.format_label ? `${c.channel_name}（${c.format_label}）` : c.channel_name;
+    lines.push(`## ${label}`, `**标题**：${c.title}`, "");
+    if (Array.isArray(c.video_segments) && c.video_segments.length) {
+      lines.push("| 镜号 | 时长 | 镜头与音效 | 画面花字 | 口播/旁白 |", "| :--- | :--- | :--- | :--- | :--- |");
+      c.video_segments.forEach((s) => {
+        lines.push(`| 第${s.panel_index}镜 | ${s.time_range} | ${s.camera_audio} | ${s.screen_text} | ${s.voiceover} |`);
+      });
+      lines.push("");
+    } else {
+      lines.push(c.body, "");
+    }
+    lines.push(`**CTA**：${c.cta}`);
     if (c.hashtags?.length) lines.push(`**标签**：${c.hashtags.join(" ")}`);
     lines.push("");
   });

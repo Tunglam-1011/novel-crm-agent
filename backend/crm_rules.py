@@ -61,6 +61,8 @@ class ChannelSpec:
     channel_id: str
     channel_name: str
     stage: CRMStage
+    format_label: str
+    media_type: str
     description: str
     title_max_chars: int | None
     body_min_chars: int | None
@@ -88,39 +90,47 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         channel_id="douyin",
         channel_name="抖音",
         stage="acquisition",
-        description="短视频口播或漫画解说，开场直接进剧情冲突并引导搜书",
+        format_label="漫剧短视频",
+        media_type="video",
+        description="漫剧解说短视频，分镜时间轴联动配音口播、花字与评论区搜书口令",
         title_max_chars=45,
         body_min_chars=80,
         body_max_chars=260,
-        extra_keys=("estimated_duration", "opening_3s_hook"),
-        writing_rules="发布标题不超过45字；口播稿约120-230字，第一句直接抛场景或人物台词（严禁出现“前3秒：”“开场钩子：”等结构标签词），用自然口语短句讲完反转，结尾引导站内搜书。",
+        extra_keys=("estimated_duration", "bgm_style", "pinned_comment", "search_keyword"),
+        writing_rules="发布标题不超过45字；必须输出与分镜格数逐一对应的 video_segments（含时段 time_range、运镜音效 camera_audio、屏幕花字 screen_text、配音口播 voiceover），同时将完整口播串联写入 body（80-260字，严禁出现“前3秒：”“开场钩子：”等结构标签词），并在 extra_fields 提供 BGM 建议和置顶搜书口令。",
     ),
     "xiaohongshu": ChannelSpec(
         channel_id="xiaohongshu",
         channel_name="小红书",
         stage="acquisition",
-        description="图文种草笔记，像真实读者分享书评与情绪点",
+        format_label="滑动图文笔记",
+        media_type="carousel",
+        description="滑动图文种草笔记，首图封面大字配滑屏分镜与真实读者口吻分享",
         title_max_chars=22,
         body_min_chars=100,
         body_max_chars=320,
-        extra_keys=("cover_line", "interaction_question"),
-        writing_rules="笔记标题不超过22字；正文用自然分享语气聊剧情反差和看点，避免“姐妹们快看”“鸡皮疙瘩”等套话堆砌，结尾留一个自然讨论问题。",
+        extra_keys=("cover_line", "slide_plan", "interaction_question"),
+        writing_rules="笔记标题不超过22字；正文用自然分享语气聊剧情反差和看点，避免“姐妹们快看”“鸡皮疙瘩”等套话堆砌；extra_fields 包含封面大字 cover_line、滑动配图节奏 slide_plan 和评论区互动问题 interaction_question。",
     ),
-    "weibo": ChannelSpec(
-        channel_id="weibo",
-        channel_name="微博 / 公众号",
+    "wechat_oa": ChannelSpec(
+        channel_id="wechat_oa",
+        channel_name="微信公众号",
         stage="acquisition",
-        description="短评快推与长图文导流，用原著细节和对话引流",
+        format_label="条漫长图文",
+        media_type="article",
+        description="条漫长图文推送，穿插分镜插图与原著关键对白，文末留悬念导流阅读原文",
         title_max_chars=36,
-        body_min_chars=70,
-        body_max_chars=260,
-        extra_keys=("topic_tag", "highlight_quote"),
-        writing_rules="导语标题点出剧情反差；正文结合原著细节或对峙台词简述看点并附带话题标签，引导试读第一章，口吻克制自然。",
+        body_min_chars=120,
+        body_max_chars=420,
+        extra_keys=("digest", "read_more_cta", "highlight_quote"),
+        writing_rules="文章标题不超过36字；正文（120-420字）需自然穿插“[插入分镜 1-2]”“[插入分镜 3-4]”排版标记并保留原著细节或对白，卡在关键反转前引导点击“阅读原文”；extra_fields 包含摘要 digest、阅读原文话术 read_more_cta 与金句 highlight_quote。",
     ),
     "app_push": ChannelSpec(
         channel_id="app_push",
         channel_name="App Push",
         stage="recall",
+        format_label="锁屏短推",
+        media_type="push",
         description="沉睡读者手机通知栏唤醒，严格控字数、高紧迫感悬念",
         title_max_chars=18,
         body_min_chars=12,
@@ -128,21 +138,38 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         extra_keys=("deep_link_tip", "send_timing"),
         writing_rules="标题严格不超过18字，正文严格不超过30字！禁止空泛问候；若有配置福利则结合所选福利，若无福利则仅靠未完剧情悬念唤回，严禁编造优惠。",
     ),
-    "sms_community": ChannelSpec(
-        channel_id="sms_community",
-        channel_name="短信 / 私域社群",
+    "sms": ChannelSpec(
+        channel_id="sms",
+        channel_name="短信通知",
         stage="recall",
-        description="沉睡用户短信与读者社群触达，回顾剧情断点引导回流",
+        format_label="70字纯文本短信",
+        media_type="sms",
+        description="运营商单条计费纯文本短信召回，严格控制在70字以内含签名与退订尾缀",
+        title_max_chars=16,
+        body_min_chars=30,
+        body_max_chars=70,
+        extra_keys=("sms_signature", "compliance_suffix"),
+        writing_rules="正文严格不超过70字（含【阅策书城】签名、{用户昵称}、剧情断点回顾、短链占位和回TD退订尾缀）；title 写简短任务主题（<=16字）；有福利才写福利，无福利严禁编造赠币限免。",
+    ),
+    "wechat_group": ChannelSpec(
+        channel_id="wechat_group",
+        channel_name="私域社群",
+        stage="recall",
+        format_label="微信群配图卡",
+        media_type="community",
+        description="读者微信群内管理员口吻消息，配合单格高能漫画图与小程序直达卡",
         title_max_chars=24,
         body_min_chars=40,
-        body_max_chars=110,
-        extra_keys=("benefit_hook", "compliance_suffix"),
-        writing_rules="正文控制在60-95字，包含{用户昵称}称呼占位与上次读到的情绪断点回顾；若有配置福利则准确写入，若无福利则不写任何赠币限免，短信类提示退订规范占位。",
+        body_max_chars=140,
+        extra_keys=("attach_panel_tip", "group_prompt", "miniapp_desc"),
+        writing_rules="title 作为小程序卡片标题（<=24字）；body 用群主或书友管理员口吻（40-140字）唤起讨论并带出后续章节；extra_fields 给出建议附图 attach_panel_tip、群内接龙提问 group_prompt 与小程序摘要 miniapp_desc。",
     ),
     "in_app_modal": ChannelSpec(
         channel_id="in_app_modal",
         channel_name="站内弹窗",
         stage="conversion",
+        format_label="强转化弹窗",
+        media_type="modal",
         description="追更卡点强转化弹窗，推动解锁后续章节或加入书架",
         title_max_chars=14,
         body_min_chars=20,
@@ -152,8 +179,10 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
     ),
     "chapter_end_guide": ChannelSpec(
         channel_id="chapter_end_guide",
-        channel_name="章末引导话术",
+        channel_name="章末引导",
         stage="conversion",
+        format_label="嵌入式追更卡",
+        media_type="card",
         description="免费章尾部嵌入式追更卡，用作者/系统口吻承接情绪并导流下一章",
         title_max_chars=20,
         body_min_chars=35,
@@ -177,7 +206,7 @@ CRM_STAGES: Dict[CRMStage, CRMStageSpec] = {
             "尾段停在即将揭晓的关键转折前",
             "结尾给出完整书名与免费试读入口",
         ),
-        default_channels=("douyin", "xiaohongshu", "weibo"),
+        default_channels=("douyin", "xiaohongshu", "wechat_oa"),
     ),
     "recall": CRMStageSpec(
         stage_id="recall",
@@ -192,7 +221,7 @@ CRM_STAGES: Dict[CRMStage, CRMStageSpec] = {
             "叠加限免章节或赠币降低回流门槛",
             "给出直达断更处的单步点击动作",
         ),
-        default_channels=("app_push", "sms_community"),
+        default_channels=("app_push", "sms", "wechat_group"),
     ),
     "conversion": CRMStageSpec(
         stage_id="conversion",
@@ -210,6 +239,15 @@ CRM_STAGES: Dict[CRMStage, CRMStageSpec] = {
         default_channels=("in_app_modal", "chapter_end_guide"),
     ),
 }
+
+
+def estimate_video_duration(panel_count: int) -> str:
+    """Estimate natural comic-drama video duration from storyboard panel count."""
+    if panel_count <= 3:
+        return "约 30 秒"
+    if panel_count == 4:
+        return "约 45 秒"
+    return "约 60 秒"
 
 
 def get_stage_spec(stage: CRMStage) -> CRMStageSpec:
@@ -240,6 +278,7 @@ def validate_channel_copy(
     body: str,
     extra_fields: Dict[str, str],
     offer_incentive: str | None = None,
+    extra_texts: List[str] | None = None,
 ) -> tuple[bool, Dict[str, int], List[str]]:
     """Run deterministic character-limit, ad-law, and offer-guardrail checks on generated copy."""
     spec = CHANNEL_SPECS.get(channel_id)
@@ -268,13 +307,14 @@ def validate_channel_copy(
         if len(btn) > 8:
             warnings.append(f"主按钮文案共 {len(btn)} 字，建议不超过 8 字")
 
-    combined = " ".join([title or "", body or "", *extra_fields.values()])
+    extra_pool = " ".join(extra_texts or [])
+    combined = " ".join([title or "", body or "", *extra_fields.values(), extra_pool])
     for bad in FORBIDDEN_AD_WORDS:
         if bad in combined:
             warnings.append(f"包含广告法高风险绝对化用词：{bad}")
 
     if offer_incentive is not None and is_no_offer(offer_incentive):
-        primary_text = f"{title or ''} {body or ''}"
+        primary_text = f"{title or ''} {body or ''} {extra_pool}"
         leaked = [w for w in UNAUTHORIZED_OFFER_WORDS if w in primary_text]
         if leaked:
             warnings.append(f"未配置福利，包含优惠词：{'、'.join(leaked)}")
