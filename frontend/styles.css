@@ -799,6 +799,17 @@ h1, h2, h3 { text-wrap: balance; }
 .modal-foot { border-top: 1px solid var(--line); background: var(--paper-2); flex-wrap: wrap; }
 .modal-foot-left, .modal-foot-right { display: flex; gap: 8px; }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.cfg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 10px; background: var(--paper-2); }
+.cfg-tab {
+  height: 31px; border: none; border-radius: 7px; background: transparent; color: var(--ink-2);
+  font-family: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  transition-property: background-color, color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease);
+}
+.cfg-tab.is-on { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); }
+.cfg-pane { display: flex; flex-direction: column; gap: 11px; }
+.cfg-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .preset {
   height: 29px; padding: 0 10px; border: none; border-radius: 7px; background: var(--paper-2); color: var(--ink-2);
   font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line);

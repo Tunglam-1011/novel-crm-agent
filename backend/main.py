@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from backend.config import BASE_DIR, load_llm_settings
+from backend.config import BASE_DIR, load_image_settings, load_llm_settings
 from backend.crm_rules import (
     CHANNEL_SPECS,
     CRM_STAGES,
@@ -22,7 +22,7 @@ from backend.crm_rules import (
     resolve_channels,
     validate_channel_copy,
 )
-from backend.llm_client import LLMClientError, generate_structured, test_connection
+from backend.llm_client import LLMClientError, generate_structured, test_connection, test_image_connection
 from backend.prompts.analyze_prompt import build_analyze_prompts
 from backend.prompts.comic_prompt import build_comic_prompts, build_single_panel_prompts
 from backend.prompts.copy_prompt import build_copy_prompts
@@ -40,10 +40,12 @@ from backend.schemas import (
     ComplianceReport,
     ConfigTestRequest,
     CopyLLMOutput,
+    GenerateComicImagesRequest,
     GenerateComicRequest,
     GenerateComicResponse,
     GenerateCopyRequest,
     GenerateCopyResponse,
+    ImageConfigTestRequest,
     NovelInputRequest,
     PanelLLMOutput,
     Phase2ImageSlot,
@@ -76,6 +78,18 @@ def _resolve_override_settings(override):
     )
 
 
+def _resolve_image_settings(override):
+    if override is None:
+        return load_image_settings()
+    return load_image_settings(
+        override_base_url=override.base_url,
+        override_api_key=override.api_key,
+        override_model=override.model,
+        override_size=override.size,
+        override_quality=override.quality,
+    )
+
+
 def _to_storyboard_panel(raw: PanelLLMOutput) -> StoryboardPanel:
     return StoryboardPanel(
         panel_index=raw.panel_index,
@@ -98,14 +112,20 @@ def _to_storyboard_panel(raw: PanelLLMOutput) -> StoryboardPanel:
 
 @app.get("/api/health")
 async def health_check():
-    """Return runtime status and masked default LLM configuration."""
+    """Return runtime status and masked default LLM and reserved Phase 2 image configuration."""
     settings = load_llm_settings()
+    image_settings = load_image_settings()
     return {
         "status": "ok",
         "phase": "phase1",
         "llm_configured": settings.is_configured,
         "default_base_url": settings.base_url,
         "default_model": settings.model,
+        "image_configured": image_settings.is_configured,
+        "default_image_base_url": image_settings.base_url,
+        "default_image_model": image_settings.model,
+        "default_image_size": image_settings.size,
+        "default_image_quality": image_settings.quality,
     }
 
 
@@ -162,6 +182,33 @@ async def verify_llm_config(req: ConfigTestRequest):
         "base_url": settings.base_url,
         "reply": reply,
     }
+
+
+@app.post("/api/image/config/test")
+async def verify_image_config(req: ImageConfigTestRequest):
+    """Test live connectivity against the reserved Phase 2 OpenAI-compatible image endpoint."""
+    settings = _resolve_image_settings(req.image_override)
+    try:
+        reply = await test_image_connection(settings)
+    except LLMClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+    return {
+        "ok": True,
+        "model": settings.model,
+        "base_url": settings.base_url,
+        "size": settings.size,
+        "quality": settings.quality,
+        "reply": reply,
+    }
+
+
+@app.post("/api/generate/comic-images")
+async def reserve_generate_comic_images(req: GenerateComicImagesRequest):
+    """Reserved Phase 2 endpoint contract for batch storyboard panel rendering."""
+    raise HTTPException(
+        status_code=501,
+        detail="Phase 2 生图执行尚未启用；当前已完成生图 API 配置与连通性预留（POST /api/image/config/test），正式出图流程将在 Phase 2 接入。",
+    )
 
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)

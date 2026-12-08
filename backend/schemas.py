@@ -16,6 +16,16 @@ class LLMOverride(BaseModel):
     model: Optional[str] = None
 
 
+class ImageOverride(BaseModel):
+    """Optional per-request Phase 2 image API override (never persisted on server)."""
+
+    base_url: Optional[str] = None
+    api_key: Optional[str] = None
+    model: Optional[str] = None
+    size: Optional[str] = None
+    quality: Optional[str] = None
+
+
 class NovelInputRequest(BaseModel):
     """Input payload for Stage 1 novel understanding and hook planning."""
 
@@ -218,6 +228,21 @@ class ConfigTestRequest(BaseModel):
     """Connectivity check request for an OpenAI-compatible model endpoint."""
 
     llm_override: Optional[LLMOverride] = None
+
+
+class ImageConfigTestRequest(BaseModel):
+    """Connectivity check request for the reserved Phase 2 image generation endpoint."""
+
+    image_override: Optional[ImageOverride] = None
+
+
+class GenerateComicImagesRequest(BaseModel):
+    """Reserved Phase 2 payload contract for generating panel illustrations."""
+
+    panels: List[StoryboardPanel] = Field(..., min_length=1)
+    character_lock: List[CharacterVisualLock] = Field(default_factory=list)
+    visual_style: str = Field(default="全彩条漫", max_length=60)
+    image_override: Optional[ImageOverride] = None
 
 
 class AnalyzeLLMOutput(BaseModel):

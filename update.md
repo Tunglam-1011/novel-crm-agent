@@ -1,5 +1,23 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-08 补充 OpenAI 文本预设与 Phase 2 生图接口配置入口
+
+### 改动原因
+- 设置弹窗的快捷预设中缺少 OpenAI 选项，同时后期 Phase 2 生图接口尚无服务端配置与前端预留入口。
+
+### 改动内容
+- 回滚基线为提交 `c260f34`。
+- 在 `frontend/index.html`、`frontend/styles.css` 与 `frontend/app.js` 将设置弹窗改为“文本脚本模型”和“生图接口（Phase 2 预留）”双标签页：文本页新增 `OpenAI` 快捷预设（`https://api.openai.com/v1`，默认模型 `gpt-6-terra`）；生图页提供 OpenAI Images 协议预设（`gpt-image-1`、`dall-e-3`、兼容代理）、URL/Model/Key 输入、画幅尺寸与质量选择器，并通过 `sessionStorage`（`novel_crm_image_override`）持久保存，支持分标签页测试连接与统一保存清空。
+- 更新 `.env.example` 与 `backend/config.py`，新增 `ImageSettings` 与 `load_image_settings`（读取 `IMAGE_BASE_URL`、`IMAGE_API_KEY`、`IMAGE_MODEL`、`IMAGE_SIZE`、`IMAGE_QUALITY`、`IMAGE_TIMEOUT_SECONDS`）。
+- 更新 `backend/schemas.py`、`backend/llm_client.py` 与 `backend/main.py`：新增 `ImageOverride`、`ImageConfigTestRequest`、`GenerateComicImagesRequest` 契约与 `test_image_connection`（优先校验 `/models/{model}`，若返回 404/405 则回退 `/models` 列表校验鉴权，避免测试阶段产生生图计费）；新增 `POST /api/image/config/test` 与预留接口 `POST /api/generate/comic-images`（返回 HTTP 501 提示将在 Phase 2 接入），并在 `GET /api/health` 返回非敏感默认生图配置状态。
+- 同步重新打包 `docs/` 静态分享版，并在 `tests/test_llm_client.py` 与 `tests/test_api.py` 补充单元测试与接口契约测试。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 20 项测试全部通过。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）完成设置弹窗浏览器复核：确认 `OpenAI` 预设填入 `gpt-6-terra`、“生图接口（Phase 2 预留）”标签页默认 `gpt-image-1` 与画幅/质量下拉正常、无 Key 测试弹出对应错误提示、保存后重开弹窗双页配置均保留，零控制台报错与零布局溢出。
+
 ## 2026-12-08 各平台原生内容形态重规划（八渠道重构）
 
 ### 改动原因

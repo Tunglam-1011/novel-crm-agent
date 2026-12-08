@@ -81,7 +81,9 @@ const state = {
   activeVideoSegIndex: 0,
   activeXhsSlideIndex: 0,
   expandedPanelPrompts: new Set(),
+  activeCfgTab: "llm",
   llmOverride: loadStoredConfig(),
+  imageOverride: loadStoredImageConfig(),
 };
 
 const $ = (id) => document.getElementById(id);
@@ -114,10 +116,40 @@ function saveStoredConfig(cfg) {
   }
 }
 
+function loadStoredImageConfig() {
+  try {
+    const raw = sessionStorage.getItem("novel_crm_image_override");
+    return raw ? JSON.parse(raw) : { base_url: "", model: "", api_key: "", size: "", quality: "" };
+  } catch {
+    return { base_url: "", model: "", api_key: "", size: "", quality: "" };
+  }
+}
+
+function saveStoredImageConfig(cfg) {
+  state.imageOverride = cfg;
+  try {
+    sessionStorage.setItem("novel_crm_image_override", JSON.stringify(cfg));
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
 function getEffectiveLLMOverride() {
   const { base_url, model, api_key } = state.llmOverride || {};
   if (!base_url && !model && !api_key) return null;
   return { base_url: base_url || null, model: model || null, api_key: api_key || null };
+}
+
+function getEffectiveImageOverride() {
+  const { base_url, model, api_key, size, quality } = state.imageOverride || {};
+  if (!base_url && !model && !api_key && !size && !quality) return null;
+  return {
+    base_url: base_url || null,
+    model: model || null,
+    api_key: api_key || null,
+    size: size || null,
+    quality: quality || null,
+  };
 }
 
 function showToast(msg) {
@@ -542,8 +574,8 @@ function staticApiPost(url, body) {
   const store = window.__STATIC_SHARE_DATA__;
   if (!store) throw new Error("静态分享数据未加载。");
 
-  if (url === "/api/config/test") {
-    throw new Error("当前为 GitHub Pages 纯静态分享页，无 Python 后端。如需实测模型 API，请拉取项目后本地执行 python run.py。");
+  if (url === "/api/config/test" || url === "/api/image/config/test" || url === "/api/generate/comic-images") {
+    throw new Error("当前为 GitHub Pages 纯静态分享页，无 Python 后端。如需实测模型或生图接口，请拉取项目后本地执行 python run.py。");
   }
 
   const sid = detectStaticSampleId(body.novel_text, body.novel_title);
@@ -1705,11 +1737,28 @@ function exportCopy() {
 }
 
 /* ---------- Config modal ---------- */
+function setCfgTab(tab) {
+  state.activeCfgTab = tab === "image" ? "image" : "llm";
+  document.querySelectorAll(".cfg-tab").forEach((btn) => {
+    const active = btn.dataset.cfgTab === state.activeCfgTab;
+    btn.classList.toggle("is-on", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+  $("cfg-pane-llm").classList.toggle("hidden", state.activeCfgTab !== "llm");
+  $("cfg-pane-image").classList.toggle("hidden", state.activeCfgTab !== "image");
+  $("cfg-test-result").classList.add("hidden");
+}
+
 function openConfig() {
   $("cfg-base-url").value = state.llmOverride?.base_url || state.health?.default_base_url || "";
   $("cfg-model").value = state.llmOverride?.model || state.health?.default_model || "";
   $("cfg-api-key").value = state.llmOverride?.api_key || "";
-  $("cfg-test-result").classList.add("hidden");
+  $("cfg-img-base-url").value = state.imageOverride?.base_url || state.health?.default_image_base_url || "";
+  $("cfg-img-model").value = state.imageOverride?.model || state.health?.default_image_model || "";
+  $("cfg-img-api-key").value = state.imageOverride?.api_key || "";
+  $("cfg-img-size").value = state.imageOverride?.size || state.health?.default_image_size || "1024x1024";
+  $("cfg-img-quality").value = state.imageOverride?.quality || state.health?.default_image_quality || "medium";
+  setCfgTab(state.activeCfgTab || "llm");
   $("config-modal").classList.remove("hidden");
 }
 
@@ -1725,12 +1774,37 @@ function readConfig() {
   };
 }
 
+function readImageConfig() {
+  return {
+    base_url: $("cfg-img-base-url").value.trim(),
+    model: $("cfg-img-model").value.trim(),
+    api_key: $("cfg-img-api-key").value.trim(),
+    size: $("cfg-img-size").value,
+    quality: $("cfg-img-quality").value,
+  };
+}
+
 async function testConfig() {
   const box = $("cfg-test-result");
-  const cfg = readConfig();
   box.className = "cfg-result pending";
   box.textContent = "正在测试连接…";
   try {
+    if (state.activeCfgTab === "image") {
+      const cfg = readImageConfig();
+      const res = await apiPost("/api/image/config/test", {
+        image_override: {
+          base_url: cfg.base_url || null,
+          model: cfg.model || null,
+          api_key: cfg.api_key || null,
+          size: cfg.size || null,
+          quality: cfg.quality || null,
+        },
+      });
+      box.className = "cfg-result ok";
+      box.textContent = `生图接口连通：${res.reply}`;
+      return;
+    }
+    const cfg = readConfig();
     const res = await apiPost("/api/config/test", {
       llm_override: { base_url: cfg.base_url || null, model: cfg.model || null, api_key: cfg.api_key || null },
     });
@@ -1762,7 +1836,7 @@ async function init() {
     state.metadata = window.__STATIC_SHARE_DATA__.metadata;
     updateModeChip("mock_preview");
     $("btn-analyze-demo").classList.add("hidden");
-    const modalNote = document.querySelector(".modal-note");
+    const modalNote = $("cfg-llm-note");
     if (modalNote) {
       modalNote.innerHTML =
         "当前为纯前端演示模式，已内置三篇小说与三阶段渠道文案。如需接入真实大模型 API，请在本地运行 <code>python run.py</code>。";
@@ -1864,21 +1938,31 @@ async function init() {
     runAnalyze(true);
   });
   $("error-close").addEventListener("click", hideError);
+  document.querySelectorAll(".cfg-tab").forEach((b) =>
+    b.addEventListener("click", () => setCfgTab(b.dataset.cfgTab))
+  );
   document.querySelectorAll(".preset").forEach((b) =>
     b.addEventListener("click", () => {
-      $("cfg-base-url").value = b.dataset.url;
-      $("cfg-model").value = b.dataset.model;
+      if (b.dataset.target === "image") {
+        $("cfg-img-base-url").value = b.dataset.url;
+        $("cfg-img-model").value = b.dataset.model;
+      } else {
+        $("cfg-base-url").value = b.dataset.url;
+        $("cfg-model").value = b.dataset.model;
+      }
     })
   );
   $("btn-test-cfg").addEventListener("click", testConfig);
   $("btn-save-cfg").addEventListener("click", () => {
     saveStoredConfig(readConfig());
+    saveStoredImageConfig(readImageConfig());
     refreshLLMStatus();
     closeConfig();
     showToast("已保存到当前标签页");
   });
   $("btn-clear-cfg").addEventListener("click", () => {
     saveStoredConfig({ base_url: "", model: "", api_key: "" });
+    saveStoredImageConfig({ base_url: "", model: "", api_key: "", size: "", quality: "" });
     refreshLLMStatus();
     closeConfig();
     showToast("已清空，改用服务端 .env");

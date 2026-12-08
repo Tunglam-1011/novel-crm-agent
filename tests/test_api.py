@@ -25,12 +25,18 @@ def test_root_and_metadata_endpoints():
     assert "阅策 CRM" in root_res.text
     assert "古言 · 重生复仇" not in root_res.text
     assert "福利权益" in root_res.text
+    assert "https://api.openai.com/v1" in root_res.text
+    assert "gpt-6-terra" in root_res.text
+    assert "生图接口（Phase 2 预留）" in root_res.text
 
     health_res = client.get("/api/health")
     assert health_res.status_code == 200
     health = health_res.json()
     assert health["status"] == "ok"
     assert "api_key" not in health
+    assert "image_configured" in health
+    assert health["default_image_base_url"] == "https://api.openai.com/v1"
+    assert health["default_image_model"] == "gpt-image-1"
 
     meta_res = client.get("/api/metadata")
     assert meta_res.status_code == 200
@@ -255,14 +261,36 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
     async def fake_test_connection(settings):
         return "OK"
 
+    async def fake_test_image_connection(settings):
+        return f"模型 {settings.model} 可访问（规格 {settings.size} / {settings.quality}）"
+
     monkeypatch.setattr("backend.main.generate_structured", fake_generate_structured)
     monkeypatch.setattr("backend.main.test_connection", fake_test_connection)
+    monkeypatch.setattr("backend.main.test_image_connection", fake_test_image_connection)
 
     override = {"base_url": "https://api.deepseek.com/v1", "api_key": "sk-live-test", "model": "deepseek-chat"}
 
     cfg_res = client.post("/api/config/test", json={"llm_override": override})
     assert cfg_res.status_code == 200
     assert cfg_res.json()["ok"] is True
+
+    img_cfg_res = client.post(
+        "/api/image/config/test",
+        json={
+            "image_override": {
+                "base_url": "https://api.openai.com/v1",
+                "api_key": "sk-img-test",
+                "model": "gpt-image-1",
+                "size": "1024x1536",
+                "quality": "high",
+            }
+        },
+    )
+    assert img_cfg_res.status_code == 200
+    img_cfg_data = img_cfg_res.json()
+    assert img_cfg_data["ok"] is True
+    assert img_cfg_data["model"] == "gpt-image-1"
+    assert img_cfg_data["size"] == "1024x1536"
 
     a_res = client.post(
         "/api/analyze",
@@ -291,6 +319,17 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
     )
     assert c_res.status_code == 200
     assert len(c_res.json()["panels"]) == 3
+
+    img_reserved_res = client.post(
+        "/api/generate/comic-images",
+        json={
+            "panels": c_res.json()["panels"],
+            "character_lock": c_res.json()["character_lock"],
+            "visual_style": "现代都市漫",
+        },
+    )
+    assert img_reserved_res.status_code == 501
+    assert "Phase 2" in img_reserved_res.json()["detail"]
 
     cp_res = client.post(
         "/api/generate/copy",

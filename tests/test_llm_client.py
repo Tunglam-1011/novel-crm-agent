@@ -3,10 +3,11 @@
 import asyncio
 from types import SimpleNamespace
 import httpx
-from openai import BadRequestError
+from openai import APIStatusError, BadRequestError
 import pytest
 
-from backend.config import LLMSettings
+from backend.config import ImageSettings, LLMSettings
+from backend import llm_client
 from backend.llm_client import MissingAPIKeyError, extract_json_text, generate_structured
 from backend.schemas import PanelLLMOutput
 
@@ -96,3 +97,60 @@ def test_generate_structured_fallback_and_repair_retry():
     assert len(completions.calls) == 3
     assert "response_format" in completions.calls[0]
     assert "response_format" not in completions.calls[1]
+
+
+def test_image_connection_retrieve_and_404_fallback():
+    missing = ImageSettings(
+        base_url="https://api.openai.com/v1",
+        api_key="your_image_api_key_here",
+        model="gpt-image-1",
+        size="1024x1024",
+        quality="medium",
+        timeout_seconds=30.0,
+    )
+    with pytest.raises(MissingAPIKeyError):
+        asyncio.run(llm_client.test_image_connection(missing))
+
+    active = ImageSettings(
+        base_url="https://api.openai.com/v1",
+        api_key="sk-img-test",
+        model="gpt-image-1",
+        size="1024x1536",
+        quality="high",
+        timeout_seconds=30.0,
+    )
+
+    class _OkModels:
+        async def retrieve(self, model_name):
+            return SimpleNamespace(id=model_name)
+
+        async def list(self):
+            return SimpleNamespace(data=[])
+
+    reply_ok = asyncio.run(
+        llm_client.test_image_connection(active, client_factory=lambda _s: SimpleNamespace(models=_OkModels()))
+    )
+    assert "gpt-image-1" in reply_ok
+    assert "1024x1536" in reply_ok
+
+    req = httpx.Request("GET", "https://api.openai.com/v1/models/gpt-image-1")
+    resp = httpx.Response(404, request=req)
+    not_found = APIStatusError("not found", response=resp, body=None)
+
+    class _FallbackModels:
+        def __init__(self):
+            self.list_called = False
+
+        async def retrieve(self, _model_name):
+            raise not_found
+
+        async def list(self):
+            self.list_called = True
+            return SimpleNamespace(data=[])
+
+    models_obj = _FallbackModels()
+    reply_fallback = asyncio.run(
+        llm_client.test_image_connection(active, client_factory=lambda _s: SimpleNamespace(models=models_obj))
+    )
+    assert models_obj.list_called is True
+    assert "接口鉴权通过" in reply_fallback

@@ -9,7 +9,7 @@ from typing import Any, Callable, Optional, Type, TypeVar
 from openai import APIConnectionError, APIStatusError, APITimeoutError, AsyncOpenAI, BadRequestError
 from pydantic import BaseModel, ValidationError
 
-from backend.config import LLMSettings
+from backend.config import ImageSettings, LLMSettings
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -26,9 +26,10 @@ class LLMClientError(Exception):
 class MissingAPIKeyError(LLMClientError):
     """Raised when live model invocation is requested without a configured API key."""
 
-    def __init__(self) -> None:
+    def __init__(self, message: str | None = None) -> None:
         super().__init__(
-            "未检测到有效的大模型 API Key。请在项目根目录配置 .env，或点击右上角“模型配置”填入兼容 OpenAI 协议的 Key，也可先点击“载入离线演示流程”体验界面。",
+            message
+            or "未检测到有效的大模型 API Key。请在项目根目录配置 .env，或点击右上角“设置”填入兼容 OpenAI 协议的 Key，也可点击“使用演示数据体验”。",
             status_code=400,
         )
 
@@ -83,13 +84,24 @@ def parse_and_validate(raw_text: str, response_model: Type[T]) -> T:
 ClientFactory = Callable[[LLMSettings], Any]
 
 
-def _default_client_factory(settings: LLMSettings) -> AsyncOpenAI:
+def _default_client_factory(settings: LLMSettings | ImageSettings) -> AsyncOpenAI:
     return AsyncOpenAI(
         api_key=settings.api_key,
         base_url=settings.base_url,
         timeout=settings.timeout_seconds,
         max_retries=1,
     )
+
+
+def _raise_connectivity_error(exc: Exception, base_url: str) -> None:
+    """Translate OpenAI transport or HTTP errors into user-readable LLMClientError."""
+    if isinstance(exc, APITimeoutError):
+        raise LLMClientError("连接测试超时，请检查 API 地址或网络。", status_code=504) from exc
+    if isinstance(exc, APIConnectionError):
+        raise LLMClientError(f"无法连接 {base_url}，请检查 URL 或本地代理。", status_code=502) from exc
+    if isinstance(exc, APIStatusError):
+        raise LLMClientError(f"模型接口校验失败（HTTP {exc.status_code}）：{exc.message}", status_code=400) from exc
+    raise exc
 
 
 async def _request_completion(
@@ -190,9 +202,32 @@ async def test_connection(
         )
         text = (response.choices[0].message.content or "").strip() if response.choices else ""
         return text or "OK"
-    except APITimeoutError as exc:
-        raise LLMClientError("连接测试超时，请检查 API 地址或网络。", status_code=504) from exc
-    except APIConnectionError as exc:
-        raise LLMClientError(f"无法连接 {settings.base_url}，请检查 URL 或本地代理。", status_code=502) from exc
+    except (APITimeoutError, APIConnectionError, APIStatusError) as exc:
+        _raise_connectivity_error(exc, settings.base_url)
+
+
+async def test_image_connection(
+    settings: ImageSettings,
+    client_factory: ClientFactory = _default_client_factory,
+) -> str:
+    """Verify API reachability and auth for the reserved Phase 2 OpenAI Images endpoint without billing."""
+    if not settings.is_configured:
+        raise MissingAPIKeyError(
+            "未检测到有效的生图 API Key。请在右上角“设置 -> 生图接口”填写 Key，或在 .env 中配置 IMAGE_API_KEY。"
+        )
+
+    client = client_factory(settings)
+    try:
+        model_info = await client.models.retrieve(settings.model)
+        model_id = getattr(model_info, "id", settings.model) or settings.model
+        return f"模型 {model_id} 可访问（规格 {settings.size} / {settings.quality}）"
     except APIStatusError as exc:
-        raise LLMClientError(f"模型接口校验失败（HTTP {exc.status_code}）：{exc.message}", status_code=400) from exc
+        if exc.status_code in (404, 405):
+            try:
+                await client.models.list()
+                return f"接口鉴权通过（生图阶段将按模型 {settings.model} 请求）"
+            except (APITimeoutError, APIConnectionError, APIStatusError) as fallback_exc:
+                _raise_connectivity_error(fallback_exc, settings.base_url)
+        _raise_connectivity_error(exc, settings.base_url)
+    except (APITimeoutError, APIConnectionError) as exc:
+        _raise_connectivity_error(exc, settings.base_url)
