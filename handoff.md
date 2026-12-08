@@ -15,15 +15,15 @@
 - `backend/prompts/` 存放第一步分析（`analyze_prompt.py`）、漫画分镜与单格精修（`comic_prompt.py`）、三阶段 CRM 文案（`copy_prompt.py`）提示词模板
 - `backend/sample_data.py` 提供三篇中性标签演示样章（样章一、样章二、样章三）及显式标明 `mock_preview` 的离线演示数据，覆盖无福利与有福利两种模式
 - `backend/main.py` FastAPI 路由与静态页托管
-- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js` 独立设计的三步向导界面（阅策 CRM）。01 素材页去除题材限定下拉框并新增福利权益与清空按钮，02 策划页展示并支持微调识别题材，03 产出页支持在线编辑文案标题与正文并实时刷新手机预览与合规校验
+- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js` 独立设计的三步向导界面（阅策 CRM）。01 素材页去除引导长文并将设置分为“触达目标”与“内容规格”两组，02 策划页采用横向人物条、单行核心矛盾与流式底部操作栏，03 产出页默认折叠角色锚点细节与策略说明以突出分镜格及三栏手机预览与文案编辑区；模型配置与演示数据入口收进右上角设置弹窗
 - `scripts/build_pages.py` 与 `docs/` 静态分享打包脚本及生成物，支持在 GitHub Pages（无 Python 后端）下完整运行三步演示与自定义片段预览
 - `tests/` 包含规则与校验单元测试、LLM 客户端容错测试、API 端到端测试、静态分享包构建测试及启动器测试
 
 ## 已验证事项
 
-- 运行 `python -m pytest -v` 共 18 项测试全部通过（包含规则与无福利拦截校验、JSON 解析修复重试、全样本双福利三阶段离线预览、模拟真实模型接口、静态打包测试及 `start.bat` 与 `run.py` 启动器测试）。
-- 运行 `node --check` 检查 `frontend/app.js`、`docs/app.js`、`docs/static_data.js` 全部通过。
-- 通过真实浏览器完成端到端交互检查，确认 Step 01 已移除题材下拉框、样章按钮改为中性标签、画风支持自动匹配、Step 02 展示识别题材、Step 03 在线修改正文可保焦并实时触发无福利优惠词告警与手机预览更新；另通过实机启动 `run.py --no-reload --port 8771` 验证 `/api/health` 与首页均可正常访问。
+- 运行 `python -m pytest tests -v` 共 18 项测试全部通过（包含规则与无福利拦截校验、JSON 解析修复重试、全样本双福利三阶段离线预览、模拟真实模型接口、静态打包测试及 `start.bat` 与 `run.py` 启动器测试）。
+- 运行 `node --check` 检查 `frontend/app.js` 与 `docs/app.js` 全部通过。
+- 通过真实浏览器在 `1440×900` 与 `1100×800` 分辨率下完成三步流程验证，确认主界面无开发期字样、四处折叠说明开关正常展开收起、策划页底部操作栏无遮挡、单格重写与在线改字同步手机预览均正常工作，零控制台报错与零失败请求。
 
 ## 尚未验证与 Phase 2 待办
 

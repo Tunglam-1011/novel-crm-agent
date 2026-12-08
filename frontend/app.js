@@ -303,7 +303,7 @@ function buildCustomStaticComic(body) {
     model_used: "static-share-preview",
     comic_title: title,
     story_arc_summary: `按当前确认的 ${count} 格结构生成静态分镜预览。`,
-    consistency_strategy: "锁定角色核心描述并在 Phase 2 引用第 1 格作为参考图。",
+    consistency_strategy: "锁定角色核心描述并在后续生图阶段引用第 1 格作为参考图。",
     character_lock: [
       {
         character_name: "主角",
@@ -559,29 +559,22 @@ function refreshStepper() {
   });
 }
 
-function updateModeChip(mode) {
-  const chip = $("mode-chip");
-  if (state.isStaticMode) {
-    chip.textContent = "GitHub 在线演示版";
-    chip.classList.remove("hidden");
-    return;
-  }
-  chip.textContent = "离线演示数据";
-  chip.classList.toggle("hidden", mode !== "mock_preview");
+function updateModeChip() {
+  /* Mode badge removed from main chrome for clean presentation UI. */
 }
 
 function refreshLLMStatus() {
   if (state.isStaticMode) {
     $("llm-dot").className = "dot dot-ok";
-    $("llm-status-text").textContent = "静态分享预览";
+    $("llm-status-text").textContent = "演示模式";
     return;
   }
   const o = state.llmOverride || {};
   const local = (o.base_url || "").includes("localhost") || (o.base_url || "").includes("127.0.0.1");
   const configured = Boolean((o.api_key || "").trim() || local || state.health?.llm_configured);
-  const model = (o.model || "").trim() || state.health?.default_model || "未命名模型";
+  const model = (o.model || "").trim() || state.health?.default_model || "";
   $("llm-dot").className = `dot ${configured ? "dot-ok" : "dot-warn"}`;
-  $("llm-status-text").textContent = configured ? model : "未配置 API Key";
+  $("llm-status-text").textContent = configured && model ? model : "设置";
 }
 
 /* ---------- Source view ---------- */
@@ -624,8 +617,7 @@ function renderJourney() {
     b.setAttribute("aria-checked", String(s.stage_id === state.crmStage));
     b.className = "j-node" + (s.stage_id === state.crmStage ? " is-on" : "");
     b.innerHTML = `<span class="j-dot">${STAGE_ICONS[s.stage_id] || ""}</span>
-      <span class="j-name">${escapeHtml(s.stage_label)}</span>
-      <span class="j-sub">${s.default_channels.length} 个渠道</span>`;
+      <span class="j-name">${escapeHtml(s.stage_label)}</span>`;
     b.addEventListener("click", () => selectStage(s.stage_id));
     box.appendChild(b);
   });
@@ -739,10 +731,10 @@ async function runAnalyze(useDemo) {
     state.hookEdits = {};
     state.expandedPanelPrompts.clear();
     $("comic-content").classList.add("hidden");
-    $("comic-empty").textContent = "尚未生成分镜，可回上一步点击“只生成分镜”或“确认方案，生成分镜与文案”。";
+    $("comic-empty").textContent = "尚未生成分镜，可返回策划页生成。";
     $("comic-empty").classList.remove("hidden");
     $("copy-content").classList.add("hidden");
-    $("copy-empty").textContent = "尚未生成文案，可回上一步点击“只生成文案”或“确认方案，生成分镜与文案”。";
+    $("copy-empty").textContent = "尚未生成文案，可返回策划页生成。";
     $("copy-empty").classList.remove("hidden");
     setTrackDot("comic", "idle");
     setTrackDot("copy", "idle");
@@ -779,18 +771,16 @@ function renderPlan() {
   }
   $("plan-summary").textContent = d.chapter_summary;
   $("plan-conflict").textContent = d.core_conflict;
-  $("plan-model-tag").textContent = d.mode === "mock_preview" ? "离线演示" : d.model_used;
   const spec = stageSpec(d.crm_stage);
   $("hook-stage-tag").textContent = spec ? `面向 ${spec.stage_label}` : d.crm_stage;
 
   $("cast-list").innerHTML = d.characters
     .map(
-      (c) => `<li>
+      (c) => `<li title="${escapeHtml(`${c.traits} · ${c.relationship}`)}">
         <span class="avatar ${roleClass(c.role)}">${escapeHtml((c.name || "?").slice(0, 1))}</span>
-        <div>
+        <div class="cast-body">
           <div class="cast-name">${escapeHtml(c.name)}<span class="cast-role">${escapeHtml(c.role)}</span></div>
           <div class="cast-line">${escapeHtml(c.traits)}</div>
-          <div class="cast-line">${escapeHtml(c.relationship)}</div>
         </div>
       </li>`
     )
@@ -808,6 +798,7 @@ function renderClimaxBoard() {
     const on = state.selectedClimaxIds.has(c.id);
     const li = document.createElement("li");
     li.className = "heat-item" + (on ? " is-on" : "");
+    li.title = c.reason || "";
     li.setAttribute("role", "checkbox");
     li.setAttribute("aria-checked", String(on));
     li.tabIndex = 0;
@@ -820,7 +811,6 @@ function renderClimaxBoard() {
         </div>
         <div class="heat-bar"><span style="width:${Math.max(4, Math.min(100, c.score))}%"></span></div>
         <div class="heat-quote">“${escapeHtml(c.source_quote)}”</div>
-        <div class="heat-reason">${escapeHtml(c.reason)}</div>
       </div>
       <div class="heat-score">${c.score}<small> 分</small></div>`;
     const toggle = () => {
@@ -864,7 +854,7 @@ function renderHooks() {
     b.type = "button";
     b.setAttribute("role", "tab");
     b.className = "hook-tab" + (p.id === state.selectedHookId ? " is-on" : "");
-    b.innerHTML = `<div class="hook-tab-name">${i === 0 ? "推荐 · " : ""}${escapeHtml(p.name)}</div>
+    b.innerHTML = `<div class="hook-tab-name">${escapeHtml(p.name)}</div>
       <div class="hook-tab-angle">${escapeHtml(p.angle)}</div>`;
     b.addEventListener("click", () => {
       stashHookEdits();
@@ -1078,7 +1068,17 @@ function renderComic() {
   $("comic-content").classList.remove("hidden");
   $("comic-title").textContent = `${d.comic_title} · ${d.panels.length} 格`;
   $("comic-arc").textContent = d.story_arc_summary;
-  $("comic-consistency").textContent = d.consistency_strategy;
+  $("comic-consistency").textContent = (d.consistency_strategy || "").replace(/Phase\s*2\s*/gi, "生图阶段");
+
+  $("lock-summary").innerHTML = d.character_lock
+    .map(
+      (l) => `<span class="lock-pill">
+        <span class="avatar ${roleClass(l.role)}">${escapeHtml((l.character_name || "?").slice(0, 1))}</span>
+        <span>${escapeHtml(l.character_name)}</span>
+        <span class="swatches">${paletteSwatches(l.color_palette)}</span>
+      </span>`
+    )
+    .join("");
 
   $("lock-cards").innerHTML = d.character_lock
     .map(
@@ -1100,7 +1100,7 @@ function renderComic() {
   page.innerHTML = "";
   d.panels.forEach((p) => {
     const ref =
-      p.phase2_spec?.reference_panel_index == null ? "定妆参考格" : `参考第 ${p.phase2_spec.reference_panel_index} 格生图`;
+      p.phase2_spec?.reference_panel_index == null ? "定妆参考格" : `延续第 ${p.phase2_spec.reference_panel_index} 格角色`;
     const open = state.expandedPanelPrompts.has(p.panel_index);
     const el = document.createElement("article");
     el.className = "frame";
@@ -1109,7 +1109,7 @@ function renderComic() {
         <span class="frame-no">${String(p.panel_index).padStart(2, "0")}</span>
         <span class="frame-shot">${escapeHtml(p.shot_type)}</span>
         <div class="frame-action">${escapeHtml(p.action_description)}</div>
-        <span class="frame-ref">PHASE 2 · ${ref}</span>
+        <span class="frame-ref">${ref}</span>
       </div>
       <div class="frame-caption">${escapeHtml(p.dialogue_caption)}</div>
       <div class="frame-meta">
@@ -1352,8 +1352,8 @@ function download(name, content, type) {
 
 function exportComic() {
   if (!state.comicResult) return;
-  download(`phase2-storyboard-${Date.now()}.json`, JSON.stringify(state.comicResult, null, 2), "application/json");
-  showToast("已导出 Phase 2 JSON");
+  download(`storyboard-${Date.now()}.json`, JSON.stringify(state.comicResult, null, 2), "application/json");
+  showToast("已导出分镜 JSON");
 }
 
 function exportCopy() {
@@ -1407,20 +1407,30 @@ async function testConfig() {
   }
 }
 
+function bindToggle(btnId, panelId, openLabel, closedLabel) {
+  const btn = $(btnId);
+  const panel = $(panelId);
+  if (!btn || !panel) return;
+  btn.addEventListener("click", () => {
+    const willOpen = panel.classList.contains("hidden");
+    panel.classList.toggle("hidden", !willOpen);
+    btn.setAttribute("aria-expanded", String(willOpen));
+    btn.textContent = willOpen ? openLabel : closedLabel;
+  });
+}
+
 /* ---------- Init ---------- */
 async function init() {
   if (window.__STATIC_SHARE_DATA__) {
     state.isStaticMode = true;
-    state.health = { status: "static", llm_configured: false, default_model: "静态分享版" };
+    state.health = { status: "static", llm_configured: false, default_model: "演示模式" };
     state.metadata = window.__STATIC_SHARE_DATA__.metadata;
     updateModeChip("mock_preview");
     $("btn-analyze-demo").classList.add("hidden");
-    const liveBtn = $("btn-analyze-live");
-    liveBtn.firstChild.textContent = "查看剧情拆解与演示方案 ";
     const modalNote = document.querySelector(".modal-note");
     if (modalNote) {
       modalNote.innerHTML =
-        "当前页面运行在 GitHub Pages 纯静态环境，已预置三篇小说与三阶段 CRM 完整演示。如需接入自己的大模型 Key 对任意文本实时生成，请克隆仓库后在本地运行 <code>python run.py</code>。";
+        "当前为纯前端演示模式，已内置三篇小说与三阶段渠道文案。如需接入真实大模型 API，请在本地运行 <code>python run.py</code>。";
     }
   } else {
     try {
@@ -1484,7 +1494,14 @@ async function init() {
   document.querySelectorAll(".out-tab").forEach((b) => b.addEventListener("click", () => setPane(b.dataset.pane)));
 
   $("btn-analyze-live").addEventListener("click", () => runAnalyze(false));
-  $("btn-analyze-demo").addEventListener("click", () => runAnalyze(true));
+  $("btn-analyze-demo").addEventListener("click", () => {
+    closeConfig();
+    runAnalyze(true);
+  });
+  bindToggle("btn-toggle-journey-detail", "journey-detail", "收起说明", "策略说明");
+  bindToggle("btn-toggle-hook-fit", "hook-fit", "收起依据", "策略依据");
+  bindToggle("btn-toggle-locks", "lock-drawer", "收起设定", "展开细节与锚点");
+  bindToggle("btn-toggle-strategy", "copy-strategy-drawer", "收起策略", "策略说明");
   $("btn-run-both").addEventListener("click", () => runTracks(true, true));
   $("btn-run-comic-only").addEventListener("click", () => runTracks(true, false));
   $("btn-run-copy-only").addEventListener("click", () => runTracks(false, true));
