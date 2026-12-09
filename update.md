@@ -1,5 +1,23 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 流式逐格实时出图与全格并发优化
+
+### 改动原因
+- 此前批量生图需等待全部格数完成并拼版后一次性返回，且取消“首格参考图一致”时第 1 格仍会阻塞其余格起跑，前端全屏遮罩也会阻塞查看已出画格。
+
+### 改动内容
+- 回滚基线为提交 `0df4b12`。
+- 更新 `backend/image_service.py`：新增 `iter_generate_comic_images` 与 `iter_demo_comic_images` 异步事件流生成器，保留 `generate_comic_images` 同步汇总接口兼容；开启首格参考且使用 `gpt-image-*` 时第 1 格完成后立即推送并展示，随后其余格以 `asyncio.Semaphore(5)` 并发并通过 `asyncio.as_completed` 出一张推一张；取消勾选首格参考或使用非参考模型时第 1 格至末格同时并发起跑；全部完成后在后台线程完成 Pillow 条漫拼版。
+- 更新 `backend/main.py`：新增 `POST /api/generate/comic-images/stream` 与 `POST /api/demo/comic-images/stream`（`application/x-ndjson`），实时推送 `batch_started`、`panel_started`、`panel_done`、`panel_failed`、`stitching` 与 `completed` 事件。
+- 更新 `frontend/styles.css` 与 `frontend/app.js`：新增流式请求解析器 `apiPostStream`、分镜卡片内联加载态（`.frame-loading` / `.frame-loading.is-waiting`）与实时进度条状态，去掉出图期间全屏遮罩阻塞，每完成一格立即刷新分镜画面与渠道真机预览。
+- 同步重新打包 `docs/` 静态分享版，并在 `tests/test_image_service.py` 与 `tests/test_api.py` 补充全格并发、乱序完成流式顺序与 NDJSON 流式接口测试。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 29 项测试全部通过（全量采用本地 Mock 与离线测试，未调用任何外部实时 API）。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）仅使用离线演示模式完成浏览器复核，确认开启与取消“首格参考图保持画风一致”两种模式下 `/api/demo/comic-images/stream` 均返回 HTTP 200、无全屏遮罩阻塞、长图灯箱正常打开关闭、零控制台报错且无横向溢出。
+
 ## 2026-12-09 真实接口实测与生图模型校验修复
 
 ### 改动原因

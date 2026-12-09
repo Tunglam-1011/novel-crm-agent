@@ -301,3 +301,100 @@ def test_panel1_auth_error_fails_fast(tmp_path: Path, monkeypatch):
         )
     assert exc_info.value.status_code == 400
     assert calls["count"] == 1
+
+
+def test_full_concurrency_when_reference_consistency_disabled(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(image_service, "OUTPUTS_DIR", tmp_path)
+    png_b64 = base64.b64encode(_make_png_bytes((60, 120, 200))).decode("ascii")
+    state = {"active": 0, "max_active": 0}
+
+    class _ConcurrentImages:
+        async def generate(self, **kwargs):
+            state["active"] += 1
+            state["max_active"] = max(state["max_active"], state["active"])
+            await asyncio.sleep(0.05)
+            state["active"] -= 1
+            return SimpleNamespace(data=[SimpleNamespace(b64_json=png_b64, revised_prompt="ok")])
+
+    settings = ImageSettings(
+        base_url="https://api.openai.com/v1",
+        api_key="sk-concurrent",
+        model="gpt-image-2.5",
+        size="1024x1024",
+        quality="medium",
+        timeout_seconds=30.0,
+    )
+    req = GenerateComicImagesRequest(
+        panels=_sample_panels(3),
+        character_lock=_sample_locks(),
+        batch_id="batch-full-concurrent",
+        use_reference_consistency=False,
+    )
+
+    async def _collect():
+        events = []
+        async for ev in image_service.iter_generate_comic_images(
+            req,
+            settings,
+            client_factory=lambda _s: SimpleNamespace(images=_ConcurrentImages()),
+        ):
+            events.append(ev)
+        return events
+
+    events = asyncio.run(_collect())
+    assert state["max_active"] == 3
+    started_ev = next(e for e in events if e["type"] == "batch_started")
+    assert started_ev["panel1_first"] is False
+    completed_ev = next(e for e in events if e["type"] == "completed")
+    assert completed_ev["result"]["succeeded_count"] == 3
+
+
+def test_stream_yields_panels_progressively_as_completed(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(image_service, "OUTPUTS_DIR", tmp_path)
+    png_b64 = base64.b64encode(_make_png_bytes((200, 90, 40))).decode("ascii")
+
+    class _ProgressiveImages:
+        async def generate(self, **kwargs):
+            return SimpleNamespace(data=[SimpleNamespace(b64_json=png_b64, revised_prompt="p1")])
+
+        async def edit(self, **kwargs):
+            prompt = kwargs.get("prompt", "")
+            # Make Panel 2 slower than Panel 3 so Panel 3 finishes and streams first
+            delay = 0.08 if "panel 2" in prompt else 0.01
+            await asyncio.sleep(delay)
+            return SimpleNamespace(data=[SimpleNamespace(b64_json=png_b64, revised_prompt="edit")])
+
+    settings = ImageSettings(
+        base_url="https://api.openai.com/v1",
+        api_key="sk-stream",
+        model="gpt-image-2.5",
+        size="1024x1024",
+        quality="medium",
+        timeout_seconds=30.0,
+    )
+    req = GenerateComicImagesRequest(
+        panels=_sample_panels(3),
+        character_lock=_sample_locks(),
+        batch_id="batch-stream-order",
+        use_reference_consistency=True,
+    )
+
+    async def _collect():
+        events = []
+        async for ev in image_service.iter_generate_comic_images(
+            req,
+            settings,
+            client_factory=lambda _s: SimpleNamespace(images=_ProgressiveImages()),
+        ):
+            events.append(ev)
+        return events
+
+    events = asyncio.run(_collect())
+    types = [e["type"] for e in events]
+    assert types[0] == "batch_started"
+    assert events[0]["panel1_first"] is True
+    done_order = [e["panel"]["panel_index"] for e in events if e["type"] == "panel_done"]
+    assert done_order == [1, 3, 2]
+    assert "stitching" in types
+    assert types[-1] == "completed"
+    assert events[-1]["result"]["succeeded_count"] == 3

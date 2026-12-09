@@ -80,6 +80,9 @@ const state = {
   imageBatchId: null,
   stitchedImageUrl: null,
   imageRenderMeta: null,
+  renderingPanels: new Set(),
+  waitingPanels: new Set(),
+  renderProgressText: "",
   activePane: "comic",
   activeCopyChannelId: null,
   activeVideoSegIndex: 0,
@@ -752,6 +755,45 @@ async function apiPost(url, body) {
   return data;
 }
 
+async function apiPostStream(url, body, onEvent) {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    let msg = data.detail || `请求失败（HTTP ${res.status}）`;
+    if (Array.isArray(msg)) msg = msg.map((d) => d.msg || JSON.stringify(d)).join("；");
+    throw new Error(msg);
+  }
+  if (!res.body) {
+    const rawText = await res.text();
+    for (const line of rawText.split("\n")) {
+      const trimmed = line.trim();
+      if (trimmed) onEvent(JSON.parse(trimmed));
+    }
+    return;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let nl = buffer.indexOf("\n");
+    while (nl !== -1) {
+      const line = buffer.slice(0, nl).trim();
+      buffer = buffer.slice(nl + 1);
+      if (line) onEvent(JSON.parse(line));
+      nl = buffer.indexOf("\n");
+    }
+  }
+  const tail = buffer.trim();
+  if (tail) onEvent(JSON.parse(tail));
+}
+
 function stageSpec(stageId) {
   return (state.metadata?.crm_stages || []).find((s) => s.stage_id === stageId);
 }
@@ -960,6 +1002,9 @@ async function runAnalyze(useDemo) {
     state.imageBatchId = null;
     state.stitchedImageUrl = null;
     state.imageRenderMeta = null;
+    state.renderingPanels.clear();
+    state.waitingPanels.clear();
+    state.renderProgressText = "";
     state.hookEdits = {};
     state.expandedPanelPrompts.clear();
     $("comic-content").classList.add("hidden");
@@ -1192,6 +1237,9 @@ async function runComic() {
     state.imageBatchId = null;
     state.stitchedImageUrl = null;
     state.imageRenderMeta = null;
+    state.renderingPanels.clear();
+    state.waitingPanels.clear();
+    state.renderProgressText = "";
     state.expandedPanelPrompts.clear();
     renderComic();
     setTrackDot("comic", "ok");
@@ -1286,58 +1334,162 @@ async function runComicImages(targetPanelIndices = null) {
   hideError();
   const useRef = $("chk-ref-consistency")?.checked ?? true;
   const isSingle = Array.isArray(targetPanelIndices) && targetPanelIndices.length === 1;
-  const busyMsg = state.isDemoMode
-    ? isSingle
-      ? `正在生成第 ${targetPanelIndices[0]} 格离线预览图`
-      : "正在生成全部预览成图并拼版"
-    : isSingle
-      ? `正在调用 OpenAI 重绘第 ${targetPanelIndices[0]} 格`
-      : useRef
-        ? "正在调用 OpenAI 生图（第 1 格定妆 + 其余格参考联绘）"
-        : "正在调用 OpenAI 批量生成漫画分镜";
+  const targets = Array.isArray(targetPanelIndices) && targetPanelIndices.length
+    ? targetPanelIndices
+    : (state.comicResult.panels || []).map((p) => p.panel_index);
+
+  const payload = {
+    panels: state.comicResult.panels,
+    character_lock: state.comicResult.character_lock || [],
+    visual_style: state.analysis?.suggested_visual_style || state.visualStyle || "全彩条漫",
+    comic_title: state.comicResult.comic_title || state.analysis?.inferred_title || "漫画分镜",
+    batch_id: state.imageBatchId,
+    target_panel_indices: targetPanelIndices,
+    use_reference_consistency: useRef,
+    stitch_strip: true,
+    overlay_captions: true,
+    image_override: getEffectiveImageOverride(),
+  };
+
+  if (state.isStaticMode) {
+    state.imageBusy = true;
+    setBusy("正在生成静态预览成图");
+    try {
+      const res = await apiPost("/api/generate/comic-images", payload);
+      state.comicResult.panels = res.panels;
+      state.imageBatchId = res.batch_id;
+      state.stitchedImageUrl = res.stitched_image_url;
+      state.imageRenderMeta = {
+        mode: res.mode,
+        model_used: res.model_used,
+        size_used: res.size_used,
+        quality_used: res.quality_used,
+        consistency_used: res.consistency_used,
+        succeeded_count: res.succeeded_count,
+        failed_count: res.failed_count,
+      };
+      renderComic();
+      if (state.copyResult) renderCopy();
+      showToast("已生成静态演示预览图（本地运行 python run.py 可接入真实 OpenAI 生图）");
+    } catch (err) {
+      showError("漫画生图失败", err.message);
+    } finally {
+      state.imageBusy = false;
+      setBusy(null);
+    }
+    return;
+  }
 
   state.imageBusy = true;
-  setBusy(busyMsg);
+  state.renderingPanels.clear();
+  state.waitingPanels.clear();
+  if (!isSingle && useRef && targets.includes(1) && targets.length > 1) {
+    state.renderingPanels.add(1);
+    targets.filter((idx) => idx !== 1).forEach((idx) => state.waitingPanels.add(idx));
+    state.renderProgressText = "正在绘制第 1 格定妆参考图（完成后其余格立即并发出图）…";
+  } else {
+    targets.forEach((idx) => state.renderingPanels.add(idx));
+    state.renderProgressText = isSingle
+      ? `正在重绘第 ${targets[0]} 格…`
+      : `正在全格并发绘制（共 ${targets.length} 格）…`;
+  }
+  renderComic();
+
+  const mergePanel = (updatedPanel) => {
+    const idx = (state.comicResult.panels || []).findIndex((p) => p.panel_index === updatedPanel.panel_index);
+    if (idx !== -1) state.comicResult.panels[idx] = updatedPanel;
+  };
+
+  let finalResult = null;
   try {
-    const endpoint = state.isDemoMode ? "/api/demo/comic-images" : "/api/generate/comic-images";
-    const res = await apiPost(endpoint, {
-      panels: state.comicResult.panels,
-      character_lock: state.comicResult.character_lock || [],
-      visual_style: state.analysis?.suggested_visual_style || state.visualStyle || "全彩条漫",
-      comic_title: state.comicResult.comic_title || state.analysis?.inferred_title || "漫画分镜",
-      batch_id: state.imageBatchId,
-      target_panel_indices: targetPanelIndices,
-      use_reference_consistency: useRef,
-      stitch_strip: true,
-      overlay_captions: true,
-      image_override: getEffectiveImageOverride(),
+    const streamEndpoint = state.isDemoMode ? "/api/demo/comic-images/stream" : "/api/generate/comic-images/stream";
+    await apiPostStream(streamEndpoint, payload, (ev) => {
+      if (ev.type === "error") {
+        throw new Error(ev.detail || "生图失败");
+      }
+      if (ev.type === "batch_started") {
+        state.imageBatchId = ev.batch_id;
+        state.renderingPanels.clear();
+        state.waitingPanels.clear();
+        if (ev.panel1_first) {
+          state.renderingPanels.add(1);
+          (ev.target_panel_indices || []).filter((i) => i !== 1).forEach((i) => state.waitingPanels.add(i));
+        } else {
+          (ev.target_panel_indices || []).forEach((i) => state.renderingPanels.add(i));
+        }
+        renderComic();
+        return;
+      }
+      if (ev.type === "panel_started") {
+        (ev.panel_indices || []).forEach((i) => {
+          state.waitingPanels.delete(i);
+          state.renderingPanels.add(i);
+        });
+        state.renderProgressText =
+          ev.stage === "anchor"
+            ? "正在绘制第 1 格定妆参考图…"
+            : `正在并发绘制第 ${(ev.panel_indices || []).join("、")} 格…`;
+        renderComic();
+        return;
+      }
+      if (ev.type === "panel_done" && ev.panel) {
+        state.renderingPanels.delete(ev.panel.panel_index);
+        state.waitingPanels.delete(ev.panel.panel_index);
+        mergePanel(ev.panel);
+        const remaining = state.renderingPanels.size;
+        state.renderProgressText = remaining
+          ? `已出图 ${ev.completed_count}/${ev.total_count} 格 · 其余 ${remaining} 格并发绘制中…`
+          : `已出图 ${ev.completed_count}/${ev.total_count} 格`;
+        renderComic();
+        if (state.copyResult) renderCopy();
+        return;
+      }
+      if (ev.type === "panel_failed" && ev.panel) {
+        state.renderingPanels.delete(ev.panel.panel_index);
+        state.waitingPanels.delete(ev.panel.panel_index);
+        mergePanel(ev.panel);
+        state.renderProgressText = `已完成 ${ev.completed_count}/${ev.total_count} 格（第 ${ev.panel.panel_index} 格失败）`;
+        renderComic();
+        return;
+      }
+      if (ev.type === "stitching") {
+        state.renderProgressText = "全部格数已出图，正在自动拼版条漫长图…";
+        renderComic();
+        return;
+      }
+      if (ev.type === "completed" && ev.result) {
+        finalResult = ev.result;
+        state.comicResult.panels = ev.result.panels;
+        state.imageBatchId = ev.result.batch_id;
+        state.stitchedImageUrl = ev.result.stitched_image_url;
+        state.imageRenderMeta = {
+          mode: ev.result.mode,
+          model_used: ev.result.model_used,
+          size_used: ev.result.size_used,
+          quality_used: ev.result.quality_used,
+          consistency_used: ev.result.consistency_used,
+          succeeded_count: ev.result.succeeded_count,
+          failed_count: ev.result.failed_count,
+        };
+      }
     });
-    state.comicResult.panels = res.panels;
-    state.imageBatchId = res.batch_id;
-    state.stitchedImageUrl = res.stitched_image_url;
-    state.imageRenderMeta = {
-      mode: res.mode,
-      model_used: res.model_used,
-      size_used: res.size_used,
-      quality_used: res.quality_used,
-      consistency_used: res.consistency_used,
-      succeeded_count: res.succeeded_count,
-      failed_count: res.failed_count,
-    };
-    renderComic();
-    if (state.copyResult) renderCopy();
-    if (res.failed_count > 0) {
-      showToast(`已生成 ${res.succeeded_count} 格，${res.failed_count} 格失败（可单独重绘）`);
-    } else if (state.isStaticMode) {
-      showToast("已生成静态演示预览图（本地运行 python run.py 可接入真实 OpenAI 生图）");
-    } else {
-      showToast(isSingle ? `第 ${targetPanelIndices[0]} 格成图已更新` : `已生成全部 ${res.succeeded_count} 格漫画并完成拼版`);
+
+    if (finalResult) {
+      if (finalResult.failed_count > 0) {
+        showToast(`已生成 ${finalResult.succeeded_count} 格，${finalResult.failed_count} 格失败（可单独重绘）`);
+      } else {
+        showToast(isSingle ? `第 ${targets[0]} 格成图已更新` : `已生成全部 ${finalResult.succeeded_count} 格漫画并完成拼版`);
+      }
     }
   } catch (err) {
     showError("漫画生图失败", err.message);
   } finally {
     state.imageBusy = false;
-    setBusy(null);
+    state.renderingPanels.clear();
+    state.waitingPanels.clear();
+    state.renderProgressText = "";
+    renderComic();
+    if (state.copyResult) renderCopy();
   }
 }
 
@@ -1432,7 +1584,10 @@ function renderComic() {
     offline_preview: "离线预览画板",
     static_preview: "静态预览画板",
   };
-  if (generatedCount > 0) {
+  if (state.imageBusy && state.renderProgressText) {
+    $("img-render-status").textContent = state.renderProgressText;
+    $("btn-render-images").textContent = "出图进行中…";
+  } else if (generatedCount > 0) {
     const cLabel = consistencyLabelMap[meta?.consistency_used] || "已成图";
     $("img-render-status").textContent = `${generatedCount}/${d.panels.length} 格已成图 · ${activeImgModel} (${activeImgSize}) · ${cLabel}`;
     $("btn-render-images").textContent = "重绘全部成图";
@@ -1440,6 +1595,7 @@ function renderComic() {
     $("img-render-status").textContent = `尚未出图 · 当前预设 ${activeImgModel} (${activeImgSize})`;
     $("btn-render-images").textContent = state.isDemoMode ? "生成离线预览成图" : "生成全部漫画成图";
   }
+  $("btn-render-images").disabled = state.imageBusy;
   $("btn-preview-strip").classList.toggle("hidden", !state.stitchedImageUrl);
   $("btn-download-strip").classList.toggle("hidden", !state.stitchedImageUrl);
 
@@ -1450,6 +1606,13 @@ function renderComic() {
       p.phase2_spec?.reference_panel_index == null ? "定妆参考格" : `延续第 ${p.phase2_spec.reference_panel_index} 格角色`;
     const imgUrl = p.phase2_spec?.image_url || "";
     const isFailed = p.phase2_spec?.status === "failed";
+    const isRendering = state.renderingPanels.has(p.panel_index);
+    const isWaiting = state.waitingPanels.has(p.panel_index);
+    const loadingHtml = isRendering
+      ? `<div class="frame-loading"><span class="spinner" aria-hidden="true"></span><span>正在绘制第 ${p.panel_index} 格…</span></div>`
+      : isWaiting
+        ? `<div class="frame-loading is-waiting"><span>等待第 1 格定妆完成后并发绘制…</span></div>`
+        : "";
     const open = state.expandedPanelPrompts.has(p.panel_index);
     const el = document.createElement("article");
     el.className = "frame";
@@ -1460,6 +1623,7 @@ function renderComic() {
             ? `<img class="frame-img" src="${escapeHtml(imgUrl)}" alt="第 ${p.panel_index} 格：${escapeHtml(p.title)}" />`
             : `<div class="frame-action">${escapeHtml(p.action_description)}</div>`
         }
+        ${loadingHtml}
         <span class="frame-no">${String(p.panel_index).padStart(2, "0")}</span>
         <span class="frame-shot">${escapeHtml(p.shot_type)}</span>
         <span class="frame-ref">${ref}</span>
@@ -1472,7 +1636,7 @@ function renderComic() {
         <div class="frame-tags"><span>${escapeHtml(p.hook_role)}</span><span class="emo">${escapeHtml(p.emotion)}</span></div>
         ${isFailed && p.phase2_spec?.error ? `<div class="frame-error">${escapeHtml(p.phase2_spec.error)}</div>` : ""}
         <div class="frame-bar-actions">
-          <button type="button" class="btn btn-ghost btn-sm js-render-one">${imgUrl ? "重绘此格" : "生成此格"}</button>
+          <button type="button" class="btn btn-ghost btn-sm js-render-one"${state.imageBusy ? " disabled" : ""}>${imgUrl ? "重绘此格" : "生成此格"}</button>
           ${imgUrl ? `<a class="btn btn-ghost btn-sm js-download-img" href="${escapeHtml(imgUrl)}" download="panel-${p.panel_index}.png">下载原图</a>` : ""}
         </div>
         <details ${open ? "open" : ""}>

@@ -533,7 +533,20 @@ h1, h2, h3 { text-wrap: balance; }
     linear-gradient(160deg, #fafafa, #e9eaee);
 }
 .frame-art.has-img { aspect-ratio: auto; background: #14161c; }
-.frame-img { width: 100%; height: auto; display: block; cursor: zoom-in; }
+.frame-img { width: 100%; height: auto; display: block; cursor: zoom-in; animation: rise 240ms var(--ease) both; }
+.frame-art .frame-no,
+.frame-art .frame-shot,
+.frame-art .frame-ref { z-index: 3; }
+.frame-loading {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  padding: 28px 14px; text-align: center;
+  background: rgba(18, 20, 26, 0.72); backdrop-filter: blur(2px);
+  color: #fff; font-size: 12px; font-weight: 600;
+}
+.frame-loading.is-waiting {
+  background: rgba(236, 238, 242, 0.78); color: var(--ink-2); backdrop-filter: blur(1px);
+}
 .frame-art.has-img .frame-no {
   padding: 3px 8px; border-radius: 7px; font-size: 18px;
   background: rgba(20, 22, 28, 0.82); color: #fff;

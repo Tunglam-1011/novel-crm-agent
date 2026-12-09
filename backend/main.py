@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Dict
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import BASE_DIR, load_image_settings, load_llm_settings
@@ -25,6 +26,8 @@ from backend.crm_rules import (
 from backend.image_service import (
     generate_comic_images,
     generate_demo_comic_images,
+    iter_demo_comic_images,
+    iter_generate_comic_images,
     resolve_output_file,
 )
 from backend.llm_client import LLMClientError, generate_structured, test_connection, test_image_connection
@@ -218,10 +221,52 @@ async def render_comic_images(req: GenerateComicImagesRequest):
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
+@app.post("/api/generate/comic-images/stream")
+async def stream_comic_images(req: GenerateComicImagesRequest):
+    """Phase 2 streaming endpoint: emit NDJSON progress events as each panel completes."""
+    settings = _resolve_image_settings(req.image_override)
+    if not settings.is_configured:
+        raise HTTPException(
+            status_code=400,
+            detail="未检测到有效的生图 API Key。请在右上角“设置 -> 生图模型”填写 Key，或在 .env 中配置 IMAGE_API_KEY。",
+        )
+
+    async def _ndjson_stream():
+        try:
+            async for event in iter_generate_comic_images(req, settings):
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+        except LLMClientError as exc:
+            yield json.dumps(
+                {"type": "error", "status_code": exc.status_code, "detail": exc.message},
+                ensure_ascii=False,
+            ) + "\n"
+
+    return StreamingResponse(
+        _ndjson_stream(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @app.post("/api/demo/comic-images", response_model=GenerateComicImagesResponse)
 async def demo_render_comic_images(req: GenerateComicImagesRequest):
     """Offline preview endpoint for Phase 2 panel rendering and vertical strip stitching."""
     return generate_demo_comic_images(req)
+
+
+@app.post("/api/demo/comic-images/stream")
+async def demo_stream_comic_images(req: GenerateComicImagesRequest):
+    """Offline streaming preview endpoint emitting NDJSON progress events."""
+
+    async def _demo_ndjson_stream():
+        async for event in iter_demo_comic_images(req):
+            yield json.dumps(event, ensure_ascii=False) + "\n"
+
+    return StreamingResponse(
+        _demo_ndjson_stream(),
+        media_type="application/x-ndjson",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
 
 
 @app.get("/outputs/comics/{batch_id}/{filename}")

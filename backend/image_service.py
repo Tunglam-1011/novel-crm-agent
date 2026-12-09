@@ -8,7 +8,7 @@ from io import BytesIO
 from pathlib import Path
 import re
 import time
-from typing import Any, Callable, Optional
+from typing import Any, AsyncIterator, Callable, Optional
 from uuid import uuid4
 
 import httpx
@@ -500,6 +500,29 @@ def _render_demo_panel_png(
     return buf.getvalue()
 
 
+def _render_and_save_demo_panel(
+    panel: StoryboardPanel,
+    batch_id: str,
+    panel_path: Path,
+    visual_style: str,
+    dims: tuple[int, int],
+) -> StoryboardPanel:
+    """Render and persist one demo preview PNG and update its Phase2ImageSlot."""
+    clone = panel.model_copy(deep=True)
+    png_bytes = _render_demo_panel_png(clone, visual_style, dims)
+    panel_path.write_bytes(png_bytes)
+    clone.phase2_spec = Phase2ImageSlot(
+        status="generated",
+        reference_panel_index=None if clone.panel_index == 1 else 1,
+        image_url=_build_output_url(batch_id, panel_path.name),
+        overlay_text=clone.dialogue_caption,
+        revised_prompt=None,
+        consistency_mode="offline_preview",
+        error=None,
+    )
+    return clone
+
+
 def generate_demo_comic_images(req: GenerateComicImagesRequest) -> GenerateComicImagesResponse:
     """Generate local Pillow preview panels and stitched strip without calling external OpenAI APIs."""
     batch_id = sanitize_batch_id(req.batch_id)
@@ -522,17 +545,7 @@ def generate_demo_comic_images(req: GenerateComicImagesRequest) -> GenerateComic
         panel_path = resolve_output_file(batch_id, f"panel_{clone.panel_index}.png")
 
         if clone.panel_index in target_set or not panel_path.exists():
-            png_bytes = _render_demo_panel_png(clone, req.visual_style, dims)
-            panel_path.write_bytes(png_bytes)
-            clone.phase2_spec = Phase2ImageSlot(
-                status="generated",
-                reference_panel_index=None if clone.panel_index == 1 else 1,
-                image_url=_build_output_url(batch_id, panel_path.name),
-                overlay_text=clone.dialogue_caption,
-                revised_prompt=None,
-                consistency_mode="offline_preview",
-                error=None,
-            )
+            clone = _render_and_save_demo_panel(clone, batch_id, panel_path, req.visual_style, dims)
         else:
             if not clone.phase2_spec.image_url:
                 clone.phase2_spec.image_url = _build_output_url(batch_id, panel_path.name)
@@ -566,12 +579,142 @@ def generate_demo_comic_images(req: GenerateComicImagesRequest) -> GenerateComic
     )
 
 
-async def generate_comic_images(
+async def iter_demo_comic_images(req: GenerateComicImagesRequest) -> AsyncIterator[dict[str, Any]]:
+    """Stream offline demo panel rendering events progressively."""
+    batch_id = sanitize_batch_id(req.batch_id)
+    batch_dir = OUTPUTS_DIR / batch_id
+    batch_dir.mkdir(parents=True, exist_ok=True)
+
+    sorted_panels = sorted(req.panels, key=lambda p: p.panel_index)
+    target_set = (
+        {idx for idx in req.target_panel_indices}
+        if req.target_panel_indices
+        else {p.panel_index for p in sorted_panels}
+    )
+    size_str = req.image_override.size if req.image_override and req.image_override.size else "1024x1024"
+    dims = _parse_dimensions(size_str)
+    panel1_first = bool(req.use_reference_consistency and 1 in target_set and len(target_set) > 1)
+
+    yield {
+        "type": "batch_started",
+        "batch_id": batch_id,
+        "target_panel_indices": sorted(target_set),
+        "panel1_first": panel1_first,
+        "model": "offline-preview-renderer",
+        "size": f"{dims[0]}x{dims[1]}",
+        "quality": "preview",
+    }
+
+    results_by_idx: dict[int, StoryboardPanel] = {}
+    panel_paths: dict[int, Path] = {}
+    done_count = 0
+    total_targets = len(target_set)
+
+    async def _render_one(panel: StoryboardPanel) -> tuple[StoryboardPanel, Path]:
+        out_path = resolve_output_file(batch_id, f"panel_{panel.panel_index}.png")
+        rendered = await asyncio.to_thread(
+            _render_and_save_demo_panel,
+            panel,
+            batch_id,
+            out_path,
+            req.visual_style,
+            dims,
+        )
+        return rendered, out_path
+
+    if panel1_first:
+        panel1_obj = next((p for p in sorted_panels if p.panel_index == 1), None)
+        if panel1_obj is not None:
+            yield {"type": "panel_started", "panel_indices": [1], "stage": "anchor"}
+            rendered_1, path_1 = await _render_one(panel1_obj)
+            results_by_idx[1] = rendered_1
+            panel_paths[1] = path_1
+            done_count += 1
+            yield {
+                "type": "panel_done",
+                "panel": rendered_1.model_dump(),
+                "completed_count": done_count,
+                "total_count": total_targets,
+            }
+        concurrent_targets = [p for p in sorted_panels if p.panel_index in target_set and p.panel_index != 1]
+    else:
+        concurrent_targets = [p for p in sorted_panels if p.panel_index in target_set]
+
+    if concurrent_targets:
+        yield {
+            "type": "panel_started",
+            "panel_indices": [p.panel_index for p in concurrent_targets],
+            "stage": "concurrent",
+        }
+        tasks = [asyncio.create_task(_render_one(p)) for p in concurrent_targets]
+        try:
+            for finished in asyncio.as_completed(tasks):
+                rendered, out_path = await finished
+                results_by_idx[rendered.panel_index] = rendered
+                panel_paths[rendered.panel_index] = out_path
+                done_count += 1
+                yield {
+                    "type": "panel_done",
+                    "panel": rendered.model_dump(),
+                    "completed_count": done_count,
+                    "total_count": total_targets,
+                }
+        finally:
+            for t in tasks:
+                if not t.done():
+                    t.cancel()
+
+    final_panels: list[StoryboardPanel] = []
+    strip_entries: list[tuple[StoryboardPanel, Path]] = []
+    for panel in sorted_panels:
+        if panel.panel_index in results_by_idx:
+            current = results_by_idx[panel.panel_index]
+        else:
+            current = panel.model_copy(deep=True)
+            existing_path = resolve_output_file(batch_id, f"panel_{current.panel_index}.png")
+            if existing_path.exists():
+                panel_paths[current.panel_index] = existing_path
+                if not current.phase2_spec.image_url:
+                    current.phase2_spec.image_url = _build_output_url(batch_id, existing_path.name)
+                current.phase2_spec.status = "generated"
+        if current.panel_index in panel_paths:
+            strip_entries.append((current, panel_paths[current.panel_index]))
+        final_panels.append(current)
+
+    stitched_url: Optional[str] = None
+    if req.stitch_strip and strip_entries:
+        yield {"type": "stitching", "batch_id": batch_id}
+        strip_path = resolve_output_file(batch_id, "strip.png")
+        await asyncio.to_thread(
+            stitch_comic_strip,
+            strip_entries,
+            req.comic_title,
+            strip_path,
+            req.overlay_captions,
+        )
+        stitched_url = _build_output_url(batch_id, "strip.png")
+
+    resp = GenerateComicImagesResponse(
+        mode="mock_preview",
+        model_used="offline-preview-renderer",
+        size_used=f"{dims[0]}x{dims[1]}",
+        quality_used="preview",
+        batch_id=batch_id,
+        consistency_used="offline_preview",
+        panels=final_panels,
+        stitched_image_url=stitched_url,
+        succeeded_count=len(final_panels),
+        failed_count=0,
+    )
+    yield {"type": "completed", "result": resp.model_dump()}
+
+
+async def iter_generate_comic_images(
     req: GenerateComicImagesRequest,
     settings: ImageSettings,
     client_factory: Optional[ClientFactory] = None,
-) -> GenerateComicImagesResponse:
-    """Render storyboard panels via OpenAI Images API with Panel-1 consistency and strip stitching."""
+) -> AsyncIterator[dict[str, Any]]:
+    """Stream OpenAI image rendering progress per panel, then stitch vertical comic strip."""
     if not settings.is_configured:
         raise MissingAPIKeyError(
             "未检测到有效的生图 API Key。请在右上角“设置 -> 生图模型”填写 Key，或在 .env 中配置 IMAGE_API_KEY。"
@@ -592,19 +735,37 @@ async def generate_comic_images(
     factory = client_factory or _default_client_factory
     client = factory(settings)
 
+    use_ref_flow = bool(req.use_reference_consistency and is_gpt_image(settings.model))
+    need_panel1_first = bool(use_ref_flow and 1 in target_set and len(target_set) > 1)
+
     try:
         results_by_idx: dict[int, StoryboardPanel] = {}
         panel_paths: dict[int, Path] = {}
         ref_png_bytes: Optional[bytes] = None
         consistency_modes: list[str] = []
         first_fatal_error: Optional[LLMClientError] = None
+        done_count = 0
+        total_targets = len(target_set)
 
         # Pre-load Panel 1 reference bytes when redrawing panels 2..N without regenerating Panel 1
         panel1_path = resolve_output_file(batch_id, "panel_1.png")
-        if 1 not in target_set and panel1_path.exists():
+        if use_ref_flow and 1 not in target_set and panel1_path.exists():
             ref_png_bytes = panel1_path.read_bytes()
 
-        async def _render_single(panel: StoryboardPanel, ref_bytes: Optional[bytes]) -> tuple[StoryboardPanel, Optional[Path], Optional[bytes], Optional[LLMClientError]]:
+        yield {
+            "type": "batch_started",
+            "batch_id": batch_id,
+            "target_panel_indices": sorted(target_set),
+            "panel1_first": need_panel1_first,
+            "model": settings.model,
+            "size": norm_size,
+            "quality": norm_quality,
+        }
+
+        async def _render_single(
+            panel: StoryboardPanel,
+            ref_bytes: Optional[bytes],
+        ) -> tuple[StoryboardPanel, Optional[Path], Optional[bytes], Optional[LLMClientError]]:
             clone = panel.model_copy(deep=True)
             use_ref = bool(ref_bytes is not None and req.use_reference_consistency and clone.panel_index != 1)
             prompt = build_panel_image_prompt(
@@ -649,42 +810,85 @@ async def generate_comic_images(
                 )
                 return clone, None, None, err
 
-        # Step 1: Render Panel 1 first if targeted, so subsequent panels can reference it
-        panel1_obj = next((p for p in sorted_panels if p.panel_index == 1), None)
-        if panel1_obj is not None and 1 in target_set:
-            rendered_1, path_1, bytes_1, err_1 = await _render_single(panel1_obj, None)
-            results_by_idx[1] = rendered_1
-            if path_1 is not None and bytes_1 is not None:
-                panel_paths[1] = path_1
-                ref_png_bytes = bytes_1
-                if rendered_1.phase2_spec.consistency_mode:
-                    consistency_modes.append(rendered_1.phase2_spec.consistency_mode)
-            elif err_1 is not None:
-                first_fatal_error = err_1
-                # Fail fast on auth / connection / quota errors during full batch render
-                if len(target_set) > 1 and err_1.status_code in (400, 401, 403, 429, 502, 504):
-                    raise err_1
+        # Step 1: Render Panel 1 first only when reference-consistency flow needs it
+        if need_panel1_first:
+            panel1_obj = next((p for p in sorted_panels if p.panel_index == 1), None)
+            if panel1_obj is not None:
+                yield {"type": "panel_started", "panel_indices": [1], "stage": "anchor"}
+                rendered_1, path_1, bytes_1, err_1 = await _render_single(panel1_obj, None)
+                results_by_idx[1] = rendered_1
+                done_count += 1
+                if path_1 is not None and bytes_1 is not None:
+                    panel_paths[1] = path_1
+                    ref_png_bytes = bytes_1
+                    if rendered_1.phase2_spec.consistency_mode:
+                        consistency_modes.append(rendered_1.phase2_spec.consistency_mode)
+                    yield {
+                        "type": "panel_done",
+                        "panel": rendered_1.model_dump(),
+                        "completed_count": done_count,
+                        "total_count": total_targets,
+                    }
+                elif err_1 is not None:
+                    first_fatal_error = err_1
+                    if err_1.status_code in (400, 401, 403, 429, 502, 504):
+                        raise err_1
+                    yield {
+                        "type": "panel_failed",
+                        "panel": rendered_1.model_dump(),
+                        "error": err_1.message,
+                        "completed_count": done_count,
+                        "total_count": total_targets,
+                    }
+            concurrent_targets = [
+                p for p in sorted_panels if p.panel_index in target_set and p.panel_index != 1
+            ]
+        else:
+            concurrent_targets = [p for p in sorted_panels if p.panel_index in target_set]
 
-        # Step 2: Render remaining targeted panels concurrently with bounded concurrency
-        semaphore = asyncio.Semaphore(3)
+        # Step 2: Render concurrent targets and yield each panel immediately via as_completed
+        if concurrent_targets:
+            semaphore = asyncio.Semaphore(5)
 
-        async def _render_bounded(panel: StoryboardPanel):
-            async with semaphore:
-                return await _render_single(panel, ref_png_bytes)
+            async def _render_bounded(panel: StoryboardPanel):
+                async with semaphore:
+                    return await _render_single(panel, ref_png_bytes)
 
-        remaining_targets = [
-            p for p in sorted_panels if p.panel_index in target_set and p.panel_index != 1
-        ]
-        if remaining_targets:
-            batch_out = await asyncio.gather(*(_render_bounded(p) for p in remaining_targets))
-            for rendered, path_obj, _, err_obj in batch_out:
-                results_by_idx[rendered.panel_index] = rendered
-                if path_obj is not None:
-                    panel_paths[rendered.panel_index] = path_obj
-                    if rendered.phase2_spec.consistency_mode:
-                        consistency_modes.append(rendered.phase2_spec.consistency_mode)
-                elif err_obj is not None and first_fatal_error is None:
-                    first_fatal_error = err_obj
+            yield {
+                "type": "panel_started",
+                "panel_indices": [p.panel_index for p in concurrent_targets],
+                "stage": "concurrent",
+            }
+            tasks = [asyncio.create_task(_render_bounded(p)) for p in concurrent_targets]
+            try:
+                for finished in asyncio.as_completed(tasks):
+                    rendered, path_obj, _, err_obj = await finished
+                    results_by_idx[rendered.panel_index] = rendered
+                    done_count += 1
+                    if path_obj is not None:
+                        panel_paths[rendered.panel_index] = path_obj
+                        if rendered.phase2_spec.consistency_mode:
+                            consistency_modes.append(rendered.phase2_spec.consistency_mode)
+                        yield {
+                            "type": "panel_done",
+                            "panel": rendered.model_dump(),
+                            "completed_count": done_count,
+                            "total_count": total_targets,
+                        }
+                    else:
+                        if err_obj is not None and first_fatal_error is None:
+                            first_fatal_error = err_obj
+                        yield {
+                            "type": "panel_failed",
+                            "panel": rendered.model_dump(),
+                            "error": err_obj.message if err_obj else "生图失败",
+                            "completed_count": done_count,
+                            "total_count": total_targets,
+                        }
+            finally:
+                for t in tasks:
+                    if not t.done():
+                        t.cancel()
 
         # Step 3: Preserve non-targeted panels and collect any existing PNGs on disk for stitching
         final_panels: list[StoryboardPanel] = []
@@ -717,12 +921,14 @@ async def generate_comic_images(
 
         stitched_url: Optional[str] = None
         if req.stitch_strip and strip_entries:
+            yield {"type": "stitching", "batch_id": batch_id}
             strip_path = resolve_output_file(batch_id, "strip.png")
-            stitch_comic_strip(
+            await asyncio.to_thread(
+                stitch_comic_strip,
                 strip_entries,
-                comic_title=req.comic_title,
-                output_path=strip_path,
-                overlay_captions=req.overlay_captions,
+                req.comic_title,
+                strip_path,
+                req.overlay_captions,
             )
             stitched_url = _build_output_url(batch_id, "strip.png")
 
@@ -735,7 +941,7 @@ async def generate_comic_images(
         else:
             summary_consistency = "prompt_anchor"
 
-        return GenerateComicImagesResponse(
+        response = GenerateComicImagesResponse(
             mode="live",
             model_used=settings.model,
             size_used=norm_size,
@@ -747,5 +953,21 @@ async def generate_comic_images(
             succeeded_count=succeeded,
             failed_count=failed,
         )
+        yield {"type": "completed", "result": response.model_dump()}
     finally:
         await _close_client(client)
+
+
+async def generate_comic_images(
+    req: GenerateComicImagesRequest,
+    settings: ImageSettings,
+    client_factory: Optional[ClientFactory] = None,
+) -> GenerateComicImagesResponse:
+    """Render storyboard panels via OpenAI Images API with Panel-1 consistency and strip stitching."""
+    final_result: Optional[dict[str, Any]] = None
+    async for event in iter_generate_comic_images(req, settings, client_factory=client_factory):
+        if event.get("type") == "completed":
+            final_result = event["result"]
+    if final_result is None:
+        raise LLMClientError("生图流程未返回完整结果。", status_code=502)
+    return GenerateComicImagesResponse.model_validate(final_result)

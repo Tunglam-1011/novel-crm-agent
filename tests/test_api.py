@@ -417,6 +417,66 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch, tmp_path: Path):
     demo_strip_url = demo_img_data["stitched_image_url"].split("?")[0]
     assert client.get(demo_strip_url).content[:4] == b"\x89PNG"
 
+    # Streaming endpoints (missing key returns 400; mocked live & demo return NDJSON)
+    import json as _json
+
+    stream_missing_res = client.post(
+        "/api/generate/comic-images/stream",
+        json={
+            "panels": c_res.json()["panels"],
+            "character_lock": c_res.json()["character_lock"],
+            "visual_style": "现代都市漫",
+        },
+    )
+    assert stream_missing_res.status_code == 400
+
+    with client.stream(
+        "POST",
+        "/api/generate/comic-images/stream",
+        json={
+            "panels": c_res.json()["panels"],
+            "character_lock": c_res.json()["character_lock"],
+            "visual_style": "现代都市漫",
+            "comic_title": "流式测试条漫",
+            "batch_id": "api-live-stream",
+            "image_override": {
+                "base_url": "https://api.openai.com/v1",
+                "api_key": "sk-img-test",
+                "model": "gpt-image-2.5",
+                "size": "1024x1024",
+                "quality": "medium",
+            },
+        },
+    ) as stream_res:
+        assert stream_res.status_code == 200
+        assert "application/x-ndjson" in stream_res.headers.get("content-type", "")
+        stream_events = [_json.loads(line) for line in stream_res.iter_lines() if line]
+
+    assert stream_events[0]["type"] == "batch_started"
+    assert sum(1 for e in stream_events if e["type"] == "panel_done") == 3
+    assert any(e["type"] == "stitching" for e in stream_events)
+    assert stream_events[-1]["type"] == "completed"
+    assert stream_events[-1]["result"]["succeeded_count"] == 3
+    stream_strip_url = stream_events[-1]["result"]["stitched_image_url"].split("?")[0]
+    assert client.get(stream_strip_url).content[:4] == b"\x89PNG"
+
+    with client.stream(
+        "POST",
+        "/api/demo/comic-images/stream",
+        json={
+            "panels": c_res.json()["panels"],
+            "character_lock": c_res.json()["character_lock"],
+            "visual_style": "现代都市漫",
+            "comic_title": "离线流式测试",
+            "batch_id": "api-demo-stream",
+        },
+    ) as demo_stream_res:
+        assert demo_stream_res.status_code == 200
+        demo_events = [_json.loads(line) for line in demo_stream_res.iter_lines() if line]
+    assert demo_events[0]["type"] == "batch_started"
+    assert sum(1 for e in demo_events if e["type"] == "panel_done") == 3
+    assert demo_events[-1]["type"] == "completed"
+
     cp_res = client.post(
         "/api/generate/copy",
         json={
