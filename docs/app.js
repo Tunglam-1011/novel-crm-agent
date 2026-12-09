@@ -76,6 +76,10 @@ const state = {
   copyResult: null,
   comicBusy: false,
   copyBusy: false,
+  imageBusy: false,
+  imageBatchId: null,
+  stitchedImageUrl: null,
+  imageRenderMeta: null,
   activePane: "comic",
   activeCopyChannelId: null,
   activeVideoSegIndex: 0,
@@ -570,12 +574,84 @@ function buildCustomStaticCopy(body) {
   };
 }
 
+function buildStaticPanelSvgDataUrl(panel, visualStyle) {
+  const palettes = [
+    ["#1a2038", "#3a4d8f", "#f2a81d"],
+    ["#2a1624", "#7a2e4d", "#f5b8c8"],
+    ["#122629", "#28656e", "#74d4d0"],
+    ["#241b16", "#6b432c", "#f3b165"],
+  ];
+  const [c1, c2, acc] = palettes[(Number(panel.panel_index || 1) - 1) % palettes.length];
+  const title = escapeHtml((panel.title || "").slice(0, 26));
+  const action = escapeHtml((panel.action_description || "").slice(0, 56));
+  const meta = escapeHtml(`${visualStyle || "全彩条漫"} · ${panel.shot_type || "中景"}`);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="960" height="720" fill="url(#g)"/>
+    <rect x="52" y="108" width="856" height="504" rx="20" fill="#14161c" stroke="${acc}" stroke-width="4"/>
+    <text x="86" y="182" fill="${acc}" font-family="sans-serif" font-size="38" font-weight="700">PANEL ${String(panel.panel_index).padStart(2, "0")}</text>
+    <text x="86" y="226" fill="#b9bfd0" font-family="sans-serif" font-size="22">${meta}</text>
+    <text x="86" y="294" fill="#ffffff" font-family="sans-serif" font-size="30" font-weight="700">${title}</text>
+    <text x="86" y="360" fill="#dde1ec" font-family="sans-serif" font-size="22">${action}</text>
+    <text x="86" y="574" fill="#8b92a6" font-family="sans-serif" font-size="20">离线静态演示预览 · 本地运行 python run.py 可调用 OpenAI 实图</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+function buildStaticStripSvgDataUrl(panels, comicTitle) {
+  const cardH = 380;
+  const totalH = 120 + panels.length * (cardH + 24);
+  const items = panels
+    .map((p, idx) => {
+      const y = 96 + idx * (cardH + 24);
+      return `<g>
+        <rect x="32" y="${y}" width="896" height="${cardH}" rx="8" fill="#14161c"/>
+        <text x="58" y="${y + 52}" fill="#f2a81d" font-family="sans-serif" font-size="24" font-weight="700">${String(p.panel_index).padStart(2, "0")} · ${escapeHtml(p.title || "")}</text>
+        <text x="58" y="${y + 110}" fill="#dde1ec" font-family="sans-serif" font-size="20">${escapeHtml((p.action_description || "").slice(0, 44))}</text>
+        <rect x="32" y="${y + cardH - 76}" width="896" height="76" fill="#0d0e12"/>
+        <text x="58" y="${y + cardH - 30}" fill="#ffffff" font-family="sans-serif" font-size="22">${escapeHtml((p.dialogue_caption || "").slice(0, 38))}</text>
+      </g>`;
+    })
+    .join("");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${totalH}" viewBox="0 0 960 ${totalH}">
+    <rect width="960" height="${totalH}" fill="#f3f4f7"/>
+    <text x="32" y="56" fill="#14161c" font-family="sans-serif" font-size="30" font-weight="700">${escapeHtml(comicTitle || "漫画分镜拼版")}</text>
+    ${items}
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
 function staticApiPost(url, body) {
   const store = window.__STATIC_SHARE_DATA__;
   if (!store) throw new Error("静态分享数据未加载。");
 
-  if (url === "/api/config/test" || url === "/api/image/config/test" || url === "/api/generate/comic-images") {
+  if (url === "/api/config/test" || url === "/api/image/config/test") {
     throw new Error("当前为 GitHub Pages 纯静态分享页，无 Python 后端。如需实测模型或生图接口，请拉取项目后本地执行 python run.py。");
+  }
+
+  if (url === "/api/generate/comic-images" || url === "/api/demo/comic-images") {
+    const panels = structuredClone(body.panels || []).map((p) => ({
+      ...p,
+      phase2_spec: {
+        ...(p.phase2_spec || {}),
+        status: "generated",
+        image_url: buildStaticPanelSvgDataUrl(p, body.visual_style),
+        consistency_mode: "static_preview",
+        error: null,
+      },
+    }));
+    return {
+      mode: "mock_preview",
+      model_used: "static-share-preview",
+      size_used: "960x720",
+      quality_used: "preview",
+      batch_id: body.batch_id || "static-preview",
+      consistency_used: "static_preview",
+      panels,
+      stitched_image_url: body.stitch_strip === false ? null : buildStaticStripSvgDataUrl(panels, body.comic_title),
+      succeeded_count: panels.length,
+      failed_count: 0,
+    };
   }
 
   const sid = detectStaticSampleId(body.novel_text, body.novel_title);
@@ -881,6 +957,9 @@ async function runAnalyze(useDemo) {
     state.analysis = data;
     state.comicResult = null;
     state.copyResult = null;
+    state.imageBatchId = null;
+    state.stitchedImageUrl = null;
+    state.imageRenderMeta = null;
     state.hookEdits = {};
     state.expandedPanelPrompts.clear();
     $("comic-content").classList.add("hidden");
@@ -1110,6 +1189,9 @@ async function runComic() {
   try {
     const res = await apiPost(state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic", buildComicRequest());
     state.comicResult = res;
+    state.imageBatchId = null;
+    state.stitchedImageUrl = null;
+    state.imageRenderMeta = null;
     state.expandedPanelPrompts.clear();
     renderComic();
     setTrackDot("comic", "ok");
@@ -1171,6 +1253,9 @@ async function rewritePanel(idx) {
   if (!state.comicResult) return;
   hideError();
   setBusy(`正在重写第 ${idx} 格`);
+  const prevMap = new Map(
+    (state.comicResult.panels || []).map((p) => [p.panel_index, p.phase2_spec])
+  );
   try {
     const req = buildComicRequest({
       panel_count: state.comicResult.panels.length,
@@ -1178,15 +1263,99 @@ async function rewritePanel(idx) {
       existing_character_lock: state.comicResult.character_lock,
       existing_panels: state.comicResult.panels,
     });
-    state.comicResult = await apiPost(state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic", req);
+    const nextComic = await apiPost(state.isDemoMode ? "/api/demo/comic" : "/api/generate/comic", req);
+    nextComic.panels = (nextComic.panels || []).map((p) => {
+      if (p.panel_index !== idx && prevMap.has(p.panel_index)) {
+        return { ...p, phase2_spec: prevMap.get(p.panel_index) };
+      }
+      return p;
+    });
+    state.comicResult = nextComic;
     state.expandedPanelPrompts.add(idx);
     renderComic();
-    showToast(`第 ${idx} 格已更新`);
+    showToast(`第 ${idx} 格脚本已更新，可点击“重绘此格”刷新画面`);
   } catch (err) {
     showError("单格重写失败", err.message);
   } finally {
     setBusy(null);
   }
+}
+
+async function runComicImages(targetPanelIndices = null) {
+  if (!state.comicResult || state.imageBusy) return;
+  hideError();
+  const useRef = $("chk-ref-consistency")?.checked ?? true;
+  const isSingle = Array.isArray(targetPanelIndices) && targetPanelIndices.length === 1;
+  const busyMsg = state.isDemoMode
+    ? isSingle
+      ? `正在生成第 ${targetPanelIndices[0]} 格离线预览图`
+      : "正在生成全部预览成图并拼版"
+    : isSingle
+      ? `正在调用 OpenAI 重绘第 ${targetPanelIndices[0]} 格`
+      : useRef
+        ? "正在调用 OpenAI 生图（第 1 格定妆 + 其余格参考联绘）"
+        : "正在调用 OpenAI 批量生成漫画分镜";
+
+  state.imageBusy = true;
+  setBusy(busyMsg);
+  try {
+    const endpoint = state.isDemoMode ? "/api/demo/comic-images" : "/api/generate/comic-images";
+    const res = await apiPost(endpoint, {
+      panels: state.comicResult.panels,
+      character_lock: state.comicResult.character_lock || [],
+      visual_style: state.analysis?.suggested_visual_style || state.visualStyle || "全彩条漫",
+      comic_title: state.comicResult.comic_title || state.analysis?.inferred_title || "漫画分镜",
+      batch_id: state.imageBatchId,
+      target_panel_indices: targetPanelIndices,
+      use_reference_consistency: useRef,
+      stitch_strip: true,
+      overlay_captions: true,
+      image_override: getEffectiveImageOverride(),
+    });
+    state.comicResult.panels = res.panels;
+    state.imageBatchId = res.batch_id;
+    state.stitchedImageUrl = res.stitched_image_url;
+    state.imageRenderMeta = {
+      mode: res.mode,
+      model_used: res.model_used,
+      size_used: res.size_used,
+      quality_used: res.quality_used,
+      consistency_used: res.consistency_used,
+      succeeded_count: res.succeeded_count,
+      failed_count: res.failed_count,
+    };
+    renderComic();
+    if (state.copyResult) renderCopy();
+    if (res.failed_count > 0) {
+      showToast(`已生成 ${res.succeeded_count} 格，${res.failed_count} 格失败（可单独重绘）`);
+    } else if (state.isStaticMode) {
+      showToast("已生成静态演示预览图（本地运行 python run.py 可接入真实 OpenAI 生图）");
+    } else {
+      showToast(isSingle ? `第 ${targetPanelIndices[0]} 格成图已更新` : `已生成全部 ${res.succeeded_count} 格漫画并完成拼版`);
+    }
+  } catch (err) {
+    showError("漫画生图失败", err.message);
+  } finally {
+    state.imageBusy = false;
+    setBusy(null);
+  }
+}
+
+function openLightbox(title, imgUrl, filename) {
+  if (!imgUrl) return;
+  $("lightbox-title").textContent = title || "漫画预览";
+  $("lightbox-img").src = imgUrl;
+  const dl = $("lightbox-download");
+  dl.href = imgUrl;
+  dl.download = filename || "comic-panel.png";
+  $("image-lightbox").classList.remove("hidden");
+}
+
+function closeLightbox() {
+  const modal = $("image-lightbox");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  $("lightbox-img").src = "";
 }
 
 /* ---------- Comic render ---------- */
@@ -1251,19 +1420,48 @@ function renderComic() {
     )
     .join("");
 
+  const generatedCount = d.panels.filter((p) => p.phase2_spec?.image_url).length;
+  const meta = state.imageRenderMeta;
+  const activeImgModel = meta?.model_used || state.imageOverride?.model || state.health?.default_image_model || "gpt-image-1";
+  const activeImgSize = meta?.size_used || state.imageOverride?.size || state.health?.default_image_size || "1024x1024";
+  const consistencyLabelMap = {
+    reference_edit: "首格参考图联绘",
+    anchor_panel: "角色锚点生成",
+    prompt_anchor: "角色锚点提示词",
+    prompt_anchor_fallback: "提示词锚点回退",
+    offline_preview: "离线预览画板",
+    static_preview: "静态预览画板",
+  };
+  if (generatedCount > 0) {
+    const cLabel = consistencyLabelMap[meta?.consistency_used] || "已成图";
+    $("img-render-status").textContent = `${generatedCount}/${d.panels.length} 格已成图 · ${activeImgModel} (${activeImgSize}) · ${cLabel}`;
+    $("btn-render-images").textContent = "重绘全部成图";
+  } else {
+    $("img-render-status").textContent = `尚未出图 · 当前预设 ${activeImgModel} (${activeImgSize})`;
+    $("btn-render-images").textContent = state.isDemoMode ? "生成离线预览成图" : "生成全部漫画成图";
+  }
+  $("btn-preview-strip").classList.toggle("hidden", !state.stitchedImageUrl);
+  $("btn-download-strip").classList.toggle("hidden", !state.stitchedImageUrl);
+
   const page = $("comic-page");
   page.innerHTML = "";
   d.panels.forEach((p) => {
     const ref =
       p.phase2_spec?.reference_panel_index == null ? "定妆参考格" : `延续第 ${p.phase2_spec.reference_panel_index} 格角色`;
+    const imgUrl = p.phase2_spec?.image_url || "";
+    const isFailed = p.phase2_spec?.status === "failed";
     const open = state.expandedPanelPrompts.has(p.panel_index);
     const el = document.createElement("article");
     el.className = "frame";
     el.innerHTML = `
-      <div class="frame-art">
+      <div class="frame-art${imgUrl ? " has-img" : ""}">
+        ${
+          imgUrl
+            ? `<img class="frame-img" src="${escapeHtml(imgUrl)}" alt="第 ${p.panel_index} 格：${escapeHtml(p.title)}" />`
+            : `<div class="frame-action">${escapeHtml(p.action_description)}</div>`
+        }
         <span class="frame-no">${String(p.panel_index).padStart(2, "0")}</span>
         <span class="frame-shot">${escapeHtml(p.shot_type)}</span>
-        <div class="frame-action">${escapeHtml(p.action_description)}</div>
         <span class="frame-ref">${ref}</span>
       </div>
       <div class="frame-caption">${escapeHtml(p.dialogue_caption)}</div>
@@ -1272,19 +1470,34 @@ function renderComic() {
           <span class="frame-title">${escapeHtml(p.title)}</span>
         </div>
         <div class="frame-tags"><span>${escapeHtml(p.hook_role)}</span><span class="emo">${escapeHtml(p.emotion)}</span></div>
+        ${isFailed && p.phase2_spec?.error ? `<div class="frame-error">${escapeHtml(p.phase2_spec.error)}</div>` : ""}
+        <div class="frame-bar-actions">
+          <button type="button" class="btn btn-ghost btn-sm js-render-one">${imgUrl ? "重绘此格" : "生成此格"}</button>
+          ${imgUrl ? `<a class="btn btn-ghost btn-sm js-download-img" href="${escapeHtml(imgUrl)}" download="panel-${p.panel_index}.png">下载原图</a>` : ""}
+        </div>
         <details ${open ? "open" : ""}>
-          <summary>生图 Prompt</summary>
-          <div class="prompt-box">${escapeHtml(p.image_prompt)}</div>
+          <summary>生图 Prompt（可微调后重绘）</summary>
+          <textarea class="prompt-edit">${escapeHtml(p.image_prompt)}</textarea>
           <div class="prompt-box neg">Negative: ${escapeHtml(p.negative_prompt)}</div>
           <div class="frame-actions">
             <button type="button" class="btn btn-ghost btn-sm js-copy">复制 Prompt</button>
-            <button type="button" class="btn btn-ghost btn-sm js-rewrite">重写这一格</button>
+            <button type="button" class="btn btn-ghost btn-sm js-rewrite">AI 重写脚本</button>
           </div>
         </details>
       </div>`;
     el.querySelector("details").addEventListener("toggle", (e) => {
       e.target.open ? state.expandedPanelPrompts.add(p.panel_index) : state.expandedPanelPrompts.delete(p.panel_index);
     });
+    el.querySelector(".prompt-edit").addEventListener("input", (e) => {
+      p.image_prompt = e.target.value;
+    });
+    const imgEl = el.querySelector(".frame-img");
+    if (imgEl) {
+      imgEl.addEventListener("click", () =>
+        openLightbox(`第 ${p.panel_index} 格 · ${p.title}`, imgUrl, `panel-${p.panel_index}.png`)
+      );
+    }
+    el.querySelector(".js-render-one").addEventListener("click", () => runComicImages([p.panel_index]));
     el.querySelector(".js-copy").addEventListener("click", () => copyText(p.image_prompt, `第 ${p.panel_index} 格 Prompt`));
     el.querySelector(".js-rewrite").addEventListener("click", () => rewritePanel(p.panel_index));
     page.appendChild(el);
@@ -1343,6 +1556,15 @@ function nowClock() {
   return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
 }
 
+function getPanelImageUrl(panelIndex) {
+  const panels = state.comicResult?.panels;
+  if (!Array.isArray(panels) || !panels.length) return "";
+  const hit = panels.find((p) => Number(p.panel_index) === Number(panelIndex));
+  if (hit?.phase2_spec?.image_url) return hit.phase2_spec.image_url;
+  const fallback = panels[Math.min(Math.max((Number(panelIndex) || 1) - 1, 0), panels.length - 1)];
+  return fallback?.phase2_spec?.image_url || "";
+}
+
 function renderDevice(item) {
   const dev = $("device");
   if (!item) {
@@ -1378,7 +1600,9 @@ function renderDevice(item) {
         )
         .join("");
       const pinText = ex.pinned_comment || ex.search_keyword || item.cta;
-      html = `<div class="screen scr-video">
+      const segImgUrl = getPanelImageUrl(seg.panel_index);
+      html = `<div class="screen scr-video${segImgUrl ? " has-panel-img" : ""}">
+        ${segImgUrl ? `<img class="v-bg-img" src="${escapeHtml(segImgUrl)}" alt="第 ${seg.panel_index} 镜画面" />` : ""}
         ${progressHtml ? `<div class="v-progress">${progressHtml}</div>` : ""}
         <div class="v-stage">
           <div class="v-stage-meta">
@@ -1408,6 +1632,7 @@ function renderDevice(item) {
         { tag: "图 4 · 搜书指路", text: item.cta || `搜《${book || "本作"}》看完整章节` },
       ];
       const activeSlide = slides[slideIdx];
+      const slideImgUrl = getPanelImageUrl(slideIdx + 1);
       const dotsHtml = slides
         .map(
           (_, idx) =>
@@ -1415,7 +1640,8 @@ function renderDevice(item) {
         )
         .join("");
       html = `<div class="screen scr-note">
-        <div class="note-cover">
+        <div class="note-cover${slideImgUrl ? " has-panel-img" : ""}">
+          ${slideImgUrl ? `<img class="note-cover-img" src="${escapeHtml(slideImgUrl)}" alt="小红书配图 ${slideIdx + 1}" />` : ""}
           <span class="note-slide-tag">${escapeHtml(activeSlide.tag)}</span>
           <span>${escapeHtml(activeSlide.text)}</span>
         </div>
@@ -1425,10 +1651,17 @@ function renderDevice(item) {
       break;
     }
     case "wechat_oa": {
-      const renderedBody = b.replace(
-        /\[插入分镜[^\]]*\]/g,
-        (m) => `<div class="oa-insert">${m}</div>`
-      );
+      let oaSlotSeq = 0;
+      const renderedBody = b.replace(/\[插入分镜[^\]]*\]/g, (m) => {
+        oaSlotSeq += 1;
+        const mNum = m.match(/\d+/);
+        const panelIdx = mNum ? Number(mNum[0]) : oaSlotSeq;
+        const slotImgUrl = getPanelImageUrl(panelIdx);
+        if (slotImgUrl) {
+          return `<div class="oa-insert-img"><img src="${escapeHtml(slotImgUrl)}" alt="${m}" /><div class="oa-insert-cap">${m}</div></div>`;
+        }
+        return `<div class="oa-insert">${m}</div>`;
+      });
       html = `<div class="screen scr-article">
         <div class="oa-bar"><span>阅策书单</span><span>条漫长图文</span></div>
         <div class="oa-scroll">
@@ -1458,7 +1691,13 @@ function renderDevice(item) {
         </div>
       </div>`;
       break;
-    case "wechat_group":
+    case "wechat_group": {
+      const grpImgUrl = getPanelImageUrl(1);
+      const grpImgBlock = grpImgUrl
+        ? `<div class="grp-msg"><div class="grp-ava">图</div><div class="grp-img-preview"><img src="${escapeHtml(grpImgUrl)}" alt="分镜配图" /><div class="grp-img-cap">${escapeHtml(ex.attach_panel_tip || "第 1 格悬念配图")}</div></div></div>`
+        : ex.attach_panel_tip
+          ? `<div class="grp-msg"><div class="grp-ava">图</div><div><div class="grp-img">${escapeHtml(ex.attach_panel_tip)}</div></div></div>`
+          : "";
       html = `<div class="screen scr-group">
         <div class="grp-top">VIP 书友追更群</div>
         <div class="grp-body">
@@ -1469,7 +1708,7 @@ function renderDevice(item) {
               <div class="grp-bubble">${b}</div>
             </div>
           </div>
-          ${ex.attach_panel_tip ? `<div class="grp-msg"><div class="grp-ava">图</div><div><div class="grp-img">${escapeHtml(ex.attach_panel_tip)}</div></div></div>` : ""}
+          ${grpImgBlock}
           <div class="grp-msg">
             <div class="grp-ava">卡</div>
             <div class="miniapp-card">
@@ -1481,6 +1720,7 @@ function renderDevice(item) {
         </div>
       </div>`;
       break;
+    }
     case "in_app_modal":
       html = `<div class="screen scr-modal">
         <div class="read-text">${excerpt}</div>
@@ -1922,6 +2162,23 @@ async function init() {
   });
   $("btn-export-comic").addEventListener("click", exportComic);
   $("btn-export-copy").addEventListener("click", exportCopy);
+  $("btn-render-images").addEventListener("click", () => runComicImages(null));
+  $("btn-preview-strip").addEventListener("click", () => {
+    if (state.stitchedImageUrl) {
+      openLightbox(`${state.comicResult?.comic_title || "条漫"} · 拼版长图`, state.stitchedImageUrl, "comic-strip.png");
+    }
+  });
+  $("btn-download-strip").addEventListener("click", () => {
+    if (!state.stitchedImageUrl) return;
+    const a = document.createElement("a");
+    a.href = state.stitchedImageUrl;
+    a.download = `comic-strip-${Date.now()}.png`;
+    a.click();
+  });
+  $("close-lightbox-btn").addEventListener("click", closeLightbox);
+  $("image-lightbox").addEventListener("click", (e) => {
+    if (e.target.id === "image-lightbox") closeLightbox();
+  });
 
   $("open-config-btn").addEventListener("click", openConfig);
   $("close-config-btn").addEventListener("click", closeConfig);
@@ -1929,7 +2186,10 @@ async function init() {
     if (e.target.id === "config-modal") closeConfig();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeConfig();
+    if (e.key === "Escape") {
+      closeConfig();
+      closeLightbox();
+    }
   });
   $("error-open-config").addEventListener("click", openConfig);
   $("error-use-demo").addEventListener("click", () => {

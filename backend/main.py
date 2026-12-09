@@ -22,6 +22,11 @@ from backend.crm_rules import (
     resolve_channels,
     validate_channel_copy,
 )
+from backend.image_service import (
+    generate_comic_images,
+    generate_demo_comic_images,
+    resolve_output_file,
+)
 from backend.llm_client import LLMClientError, generate_structured, test_connection, test_image_connection
 from backend.prompts.analyze_prompt import build_analyze_prompts
 from backend.prompts.comic_prompt import build_comic_prompts, build_single_panel_prompts
@@ -41,6 +46,7 @@ from backend.schemas import (
     ConfigTestRequest,
     CopyLLMOutput,
     GenerateComicImagesRequest,
+    GenerateComicImagesResponse,
     GenerateComicRequest,
     GenerateComicResponse,
     GenerateCopyRequest,
@@ -56,8 +62,8 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 
 app = FastAPI(
     title="Novel CRM Agent API",
-    version="0.1.0",
-    description="Phase 1 CRM Agent for novel climax extraction, Phase-2-ready comic storyboards, and stage-specific CRM copy.",
+    version="0.2.0",
+    description="Phase 2 CRM Agent for novel climax extraction, OpenAI comic image rendering & stitching, and stage-specific CRM copy.",
 )
 
 app.add_middleware(
@@ -117,7 +123,7 @@ async def health_check():
     image_settings = load_image_settings()
     return {
         "status": "ok",
-        "phase": "phase1",
+        "phase": "phase2",
         "llm_configured": settings.is_configured,
         "default_base_url": settings.base_url,
         "default_model": settings.model,
@@ -202,13 +208,32 @@ async def verify_image_config(req: ImageConfigTestRequest):
     }
 
 
-@app.post("/api/generate/comic-images")
-async def reserve_generate_comic_images(req: GenerateComicImagesRequest):
-    """Reserved Phase 2 endpoint contract for batch storyboard panel rendering."""
-    raise HTTPException(
-        status_code=501,
-        detail="Phase 2 生图执行尚未启用；当前已完成生图 API 配置与连通性预留（POST /api/image/config/test），正式出图流程将在 Phase 2 接入。",
-    )
+@app.post("/api/generate/comic-images", response_model=GenerateComicImagesResponse)
+async def render_comic_images(req: GenerateComicImagesRequest):
+    """Phase 2: Generate storyboard panel illustrations via OpenAI Images and stitch comic strip."""
+    settings = _resolve_image_settings(req.image_override)
+    try:
+        return await generate_comic_images(req, settings)
+    except LLMClientError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@app.post("/api/demo/comic-images", response_model=GenerateComicImagesResponse)
+async def demo_render_comic_images(req: GenerateComicImagesRequest):
+    """Offline preview endpoint for Phase 2 panel rendering and vertical strip stitching."""
+    return generate_demo_comic_images(req)
+
+
+@app.get("/outputs/comics/{batch_id}/{filename}")
+async def serve_comic_output(batch_id: str, filename: str):
+    """Serve generated panel or stitched comic strip PNGs safely from outputs/comics/."""
+    try:
+        file_path = resolve_output_file(batch_id, filename)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not file_path.is_file():
+        raise HTTPException(status_code=404, detail="Comic output image not found.")
+    return FileResponse(file_path, media_type="image/png", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/analyze", response_model=AnalyzeResponse)

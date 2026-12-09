@@ -104,12 +104,15 @@ class CharacterVisualLock(BaseModel):
 
 
 class Phase2ImageSlot(BaseModel):
-    """Interface contract reserved for Phase 2 image generation and stitching."""
+    """Interface contract for Phase 2 image generation and stitching."""
 
-    status: Literal["ready_for_phase2"] = "ready_for_phase2"
+    status: Literal["ready_for_phase2", "generated", "failed"] = "ready_for_phase2"
     reference_panel_index: Optional[int] = None
     image_url: Optional[str] = None
     overlay_text: str
+    revised_prompt: Optional[str] = None
+    consistency_mode: Optional[str] = None
+    error: Optional[str] = None
 
 
 class StoryboardPanel(BaseModel):
@@ -237,12 +240,33 @@ class ImageConfigTestRequest(BaseModel):
 
 
 class GenerateComicImagesRequest(BaseModel):
-    """Reserved Phase 2 payload contract for generating panel illustrations."""
+    """Phase 2 payload contract for batch or single-panel storyboard illustration rendering."""
 
     panels: List[StoryboardPanel] = Field(..., min_length=1)
     character_lock: List[CharacterVisualLock] = Field(default_factory=list)
     visual_style: str = Field(default="全彩条漫", max_length=60)
+    comic_title: str = Field(default="漫画分镜", max_length=120)
+    batch_id: Optional[str] = Field(default=None, max_length=64)
+    target_panel_indices: Optional[List[int]] = Field(default=None)
+    use_reference_consistency: bool = Field(default=True)
+    stitch_strip: bool = Field(default=True)
+    overlay_captions: bool = Field(default=True)
     image_override: Optional[ImageOverride] = None
+
+
+class GenerateComicImagesResponse(BaseModel):
+    """Output of Phase 2 batch or single-panel comic image generation."""
+
+    mode: Literal["live", "mock_preview"] = "live"
+    model_used: str
+    size_used: str
+    quality_used: str
+    batch_id: str
+    consistency_used: str
+    panels: List[StoryboardPanel]
+    stitched_image_url: Optional[str] = None
+    succeeded_count: int
+    failed_count: int
 
 
 class AnalyzeLLMOutput(BaseModel):

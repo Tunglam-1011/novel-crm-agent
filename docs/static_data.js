@@ -1027,7 +1027,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "前世就是这杯合卺茶，要了我和全府的命。"
+              "overlay_text": "前世就是这杯合卺茶，要了我和全府的命。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1044,7 +1047,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "姐姐大喜，快喝了这盏安神茶吧。"
+              "overlay_text": "姐姐大喜，快喝了这盏安神茶吧。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1061,7 +1067,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "这茶我喝不下，这门婚事，侯府高攀不起！"
+              "overlay_text": "这茶我喝不下，这门婚事，侯府高攀不起！",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1107,7 +1116,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "前世就是这杯合卺茶，要了我和全府的命。"
+              "overlay_text": "前世就是这杯合卺茶，要了我和全府的命。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1124,7 +1136,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "姐姐大喜，快喝了这盏安神茶吧。"
+              "overlay_text": "姐姐大喜，快喝了这盏安神茶吧。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1141,7 +1156,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "这茶我喝不下，这门婚事，侯府高攀不起！"
+              "overlay_text": "这茶我喝不下，这门婚事，侯府高攀不起！",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1158,7 +1176,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "顾家不要的，本王来娶。"
+              "overlay_text": "顾家不要的，本王来娶。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1204,7 +1225,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "前世就是这杯合卺茶，要了我和全府的命。"
+              "overlay_text": "前世就是这杯合卺茶，要了我和全府的命。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1221,7 +1245,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "姐姐大喜，快喝了这盏安神茶吧。"
+              "overlay_text": "姐姐大喜，快喝了这盏安神茶吧。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1238,7 +1265,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "这茶我喝不下，这门婚事，侯府高攀不起！"
+              "overlay_text": "这茶我喝不下，这门婚事，侯府高攀不起！",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1255,7 +1285,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "顾家不要的，本王来娶。"
+              "overlay_text": "顾家不要的，本王来娶。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1272,7 +1305,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "下一刻，全场所有人的命运彻底改写。"
+              "overlay_text": "下一刻，全场所有人的命运彻底改写。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1320,7 +1356,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "核心代码改别人名字，现在让我交门禁卡？"
+              "overlay_text": "核心代码改别人名字，现在让我交门禁卡？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1337,7 +1376,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "我的离职生效后，风控密钥十秒后自动解绑。"
+              "overlay_text": "我的离职生效后，风控密钥十秒后自动解绑。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1354,7 +1396,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "底层敞口失控！快叫他回来！"
+              "overlay_text": "底层敞口失控！快叫他回来！",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1400,7 +1445,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "核心代码改别人名字，现在让我交门禁卡？"
+              "overlay_text": "核心代码改别人名字，现在让我交门禁卡？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1417,7 +1465,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "我的离职生效后，风控密钥十秒后自动解绑。"
+              "overlay_text": "我的离职生效后，风控密钥十秒后自动解绑。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1434,7 +1485,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "底层敞口失控！快叫他回来！"
+              "overlay_text": "底层敞口失控！快叫他回来！",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1451,7 +1505,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "车在楼下，千万年薪等你签字。"
+              "overlay_text": "车在楼下，千万年薪等你签字。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1497,7 +1554,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "核心代码改别人名字，现在让我交门禁卡？"
+              "overlay_text": "核心代码改别人名字，现在让我交门禁卡？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1514,7 +1574,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "我的离职生效后，风控密钥十秒后自动解绑。"
+              "overlay_text": "我的离职生效后，风控密钥十秒后自动解绑。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1531,7 +1594,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "底层敞口失控！快叫他回来！"
+              "overlay_text": "底层敞口失控！快叫他回来！",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1548,7 +1614,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "车在楼下，千万年薪等你签字。"
+              "overlay_text": "车在楼下，千万年薪等你签字。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1565,7 +1634,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "下一刻，全场所有人的命运彻底改写。"
+              "overlay_text": "下一刻，全场所有人的命运彻底改写。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1604,7 +1676,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "这个标记，和我三年前失踪的妹妹一模一样。"
+              "overlay_text": "这个标记，和我三年前失踪的妹妹一模一样。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1621,7 +1696,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "别信院长？那病人去哪了？"
+              "overlay_text": "别信院长？那病人去哪了？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1638,7 +1716,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "昨晚走进404病房的人……是我自己？"
+              "overlay_text": "昨晚走进404病房的人……是我自己？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1675,7 +1756,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "这个标记，和我三年前失踪的妹妹一模一样。"
+              "overlay_text": "这个标记，和我三年前失踪的妹妹一模一样。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1692,7 +1776,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "别信院长？那病人去哪了？"
+              "overlay_text": "别信院长？那病人去哪了？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1709,7 +1796,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "昨晚走进404病房的人……是我自己？"
+              "overlay_text": "昨晚走进404病房的人……是我自己？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1726,7 +1816,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "404号，你怎么又跑出来了？该吃镇静剂了。"
+              "overlay_text": "404号，你怎么又跑出来了？该吃镇静剂了。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]
@@ -1763,7 +1856,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": null,
               "image_url": null,
-              "overlay_text": "这个标记，和我三年前失踪的妹妹一模一样。"
+              "overlay_text": "这个标记，和我三年前失踪的妹妹一模一样。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1780,7 +1876,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "别信院长？那病人去哪了？"
+              "overlay_text": "别信院长？那病人去哪了？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1797,7 +1896,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "昨晚走进404病房的人……是我自己？"
+              "overlay_text": "昨晚走进404病房的人……是我自己？",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1814,7 +1916,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "404号，你怎么又跑出来了？该吃镇静剂了。"
+              "overlay_text": "404号，你怎么又跑出来了？该吃镇静剂了。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           },
           {
@@ -1831,7 +1936,10 @@ window.__STATIC_SHARE_DATA__ = {
               "status": "ready_for_phase2",
               "reference_panel_index": 1,
               "image_url": null,
-              "overlay_text": "下一刻，全场所有人的命运彻底改写。"
+              "overlay_text": "下一刻，全场所有人的命运彻底改写。",
+              "revised_prompt": null,
+              "consistency_mode": null,
+              "error": null
             }
           }
         ]

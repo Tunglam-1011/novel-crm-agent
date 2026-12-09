@@ -253,6 +253,22 @@
             </div>
           </div>
 
+          <div class="render-bar">
+            <div class="render-bar-info">
+              <span class="setting-label">漫画成图</span>
+              <span id="img-render-status" class="render-status">尚未出图 · 可一键调用 OpenAI 生图</span>
+            </div>
+            <div class="render-bar-actions">
+              <label class="ref-toggle">
+                <input type="checkbox" id="chk-ref-consistency" checked />
+                <span>首格参考图保持画风一致</span>
+              </label>
+              <button type="button" id="btn-render-images" class="btn btn-primary btn-sm">生成全部漫画成图</button>
+              <button type="button" id="btn-preview-strip" class="btn btn-ghost btn-sm hidden">查看条漫拼版</button>
+              <button type="button" id="btn-download-strip" class="btn btn-ink btn-sm hidden">下载拼版长图</button>
+            </div>
+          </div>
+
           <div id="comic-page" class="comic-page"></div>
         </div>
       </div>
@@ -309,7 +325,7 @@
       <div class="modal-body">
         <div class="cfg-tabs" role="tablist" aria-label="接口配置分类">
           <button type="button" class="cfg-tab is-on" role="tab" aria-selected="true" data-cfg-tab="llm">文本脚本模型</button>
-          <button type="button" class="cfg-tab" role="tab" aria-selected="false" data-cfg-tab="image">生图接口（Phase 2 预留）</button>
+          <button type="button" class="cfg-tab" role="tab" aria-selected="false" data-cfg-tab="image">生图模型</button>
         </div>
 
         <div id="cfg-pane-llm" class="cfg-pane">
@@ -328,9 +344,10 @@
         </div>
 
         <div id="cfg-pane-image" class="cfg-pane hidden">
-          <p class="modal-note" id="cfg-img-note">预留后期漫画出图接口（OpenAI Images <code>/v1/images/generations</code>）；留空则读取服务端 <code>.env</code> 配置。</p>
+          <p class="modal-note" id="cfg-img-note">接入 OpenAI Images 接口（支持 <code>gpt-image-1</code> / <code>gpt-image-1.5</code> 首格参考图一致性联绘与 <code>dall-e-3</code>）；留空则读取服务端 <code>.env</code> 配置。</p>
           <div class="presets">
             <button type="button" class="preset" data-target="image" data-url="https://api.openai.com/v1" data-model="gpt-image-1">OpenAI gpt-image-1</button>
+            <button type="button" class="preset" data-target="image" data-url="https://api.openai.com/v1" data-model="gpt-image-1.5">OpenAI gpt-image-1.5</button>
             <button type="button" class="preset" data-target="image" data-url="https://api.openai.com/v1" data-model="dall-e-3">OpenAI dall-e-3</button>
             <button type="button" class="preset" data-target="image" data-url="http://127.0.0.1:11434/v1" data-model="gpt-image-1">兼容代理</button>
           </div>
@@ -353,6 +370,7 @@
                 <option value="medium">medium（均衡）</option>
                 <option value="high">high（高清）</option>
                 <option value="low">low（快速预览）</option>
+                <option value="auto">auto（自动）</option>
               </select>
             </label>
           </div>
@@ -370,6 +388,24 @@
           <button type="button" id="btn-save-cfg" class="btn btn-primary btn-sm">保存</button>
         </div>
       </footer>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div id="image-lightbox" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="modal-card lightbox-card">
+      <header class="modal-head">
+        <h3 id="lightbox-title">图片预览</h3>
+        <div class="lightbox-head-actions">
+          <a id="lightbox-download" class="btn btn-ink btn-sm" href="#" download="comic.png">下载 PNG</a>
+          <button type="button" id="close-lightbox-btn" class="icon-btn" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="漫画预览" />
+      </div>
     </div>
   </div>
 

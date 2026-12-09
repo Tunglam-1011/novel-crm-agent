@@ -1,5 +1,38 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 真实接口实测与生图模型校验修复
+
+### 改动原因
+- 在真实 `.env`（DeepSeek 文本模型与 OpenAI 中转生图接口）全流程测试中，发现两项待改进问题：一是 `test_image_connection` 在 `/models/{model}` 返回 404 后回退 `/models` 列表时未核对目标模型是否在可用列表中，导致配置不支持的模型时测试连接误报通过；二是异步 `AsyncOpenAI` 客户端未在请求结束后显式关闭，在 `TestClient` 退出时触发 `Event loop is closed` 清理警告。
+
+### 改动内容
+- 在 `backend/llm_client.py` 新增 `_close_client` 并在 `generate_structured`、`test_connection` 与 `test_image_connection` 的 `finally` 块中统一释放客户端；同步完善 `test_image_connection` 的 404 回退逻辑，当 `/models` 列表非空且不包含目标 `settings.model` 时返回 HTTP 400 并列出可用模型。
+- 在 `backend/image_service.py` 的 `generate_comic_images` 的 `finally` 块中补充 `_close_client(client)` 资源清理。
+- 在 `tests/test_llm_client.py` 补充 `/models` 列表不含目标模型时的报错断言。
+
+### 测试与检查结果
+- 运行 `python -m pytest tests -v` 共 27 项测试全部通过。
+- 完成真实接口全流程实测：`deepseek-flash` 跑通 `/api/config/test`、`/api/analyze`、`/api/generate/comic` 与 `/api/generate/copy`；`gpt-image-2.5` 跑通 `/api/image/config/test`（2.13 秒）与 `/api/generate/comic-images`（308.92 秒），3 格分镜全部成功（`reference_edit` 首格参考图联绘生效，输出 `panel_1.png` 1254×1254、`panel_2.png` 1672×941、`panel_3.png` 1254×1254 及条漫拼版 `strip.png` 1024×2912），清理警告已消除。
+
+## 2026-12-09 接入 Phase 2 OpenAI 生图、参考图联绘与条漫自动拼版
+
+### 改动原因
+- 此前 `POST /api/generate/comic-images` 仅返回 HTTP 501 预留响应，03 产出页“漫画分镜”仅展示文字脚本与生图 Prompt，无法直接调用 OpenAI 生图模型出图、保持人物画风一致或拼版导出长图。
+
+### 改动内容
+- 回滚基线为提交 `7c9dad5`。
+- 在 `requirements.txt` 增加 `Pillow>=10.0.0`，并在 `backend/schemas.py` 扩展 `Phase2ImageSlot`（支持 `generated` / `failed` 状态、`revised_prompt`、`consistency_mode` 与 `error`）、`GenerateComicImagesRequest`（支持 `comic_title`、`batch_id`、`target_panel_indices`、`use_reference_consistency`、`stitch_strip`、`overlay_captions`）及 `GenerateComicImagesResponse`。
+- 新增 `backend/image_service.py`：实现模型参数规范化（区分 `gpt-image-1` / `gpt-image-1.5` 与 `dall-e-3`，避免向 `gpt-image-*` 传递 `response_format` 报错）、第 1 格定妆先行生图 + 后续格 `images.edit` 参考图一致性联绘（不支持 `/v1/images/edits` 的代理自动回退 `images.generate`）、单格局部重绘复用 `batch_id`、单格失败隔离与首格鉴权/配额快速失败、Pillow 中文台词叠字与竖版条漫长图拼版（`outputs/comics/{batch_id}/`），以及离线演示渲染函数 `generate_demo_comic_images`。
+- 更新 `backend/main.py`：将 `GET /api/health` 的 `phase` 升级为 `phase2`，将 `POST /api/generate/comic-images` 接入真实 `generate_comic_images` 执行流程，新增 `POST /api/demo/comic-images` 离线成图预览接口与防路径穿越的 `GET /outputs/comics/{batch_id}/{filename}` 图片托管路由。
+- 更新 `frontend/index.html`、`frontend/styles.css` 与 `frontend/app.js`：设置弹窗“生图模型”标签页新增 `OpenAI gpt-image-1.5` 预设与 `auto` 质量选项；“漫画分镜”新增成图控制栏（一键批量出图、首格参考图一致性开关、单格生成/重绘、Prompt 文本框在线微调、原图下载与条漫拼版灯箱预览）；“渠道内容”中抖音短视频、小红书滑卡、微信公众号插槽与微信群配图自动联动展示已生成的分镜图片；同步在静态分享模式中补充客户端 SVG 预览图生成。
+- 同步重新打包 `docs/` 静态分享版，新增 `tests/test_image_service.py` 并更新 `tests/test_api.py`。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 27 项测试全部通过（包含 `test_image_service.py` 新增 7 项单元测试与 `test_api.py` 的生图端到端接口测试）。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）完成真实浏览器端到端复核：确认“生图模型”设置预设完整、演示模式生成 4 格预览图与 `strip.png` 拼版长图、单格重绘正常刷新、灯箱查看长图清晰、切换“渠道内容”后抖音/小红书/微信公众号均正常加载对应分镜图片，零控制台报错、零失败请求且无横向布局溢出。本次未填入真实外部 OpenAI API Key 进行线上扣费实测。
+
 ## 2026-12-08 补充 OpenAI 文本预设与 Phase 2 生图接口配置入口
 
 ### 改动原因

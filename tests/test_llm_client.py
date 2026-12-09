@@ -8,7 +8,7 @@ import pytest
 
 from backend.config import ImageSettings, LLMSettings
 from backend import llm_client
-from backend.llm_client import MissingAPIKeyError, extract_json_text, generate_structured
+from backend.llm_client import LLMClientError, MissingAPIKeyError, extract_json_text, generate_structured
 from backend.schemas import PanelLLMOutput
 
 
@@ -154,3 +154,22 @@ def test_image_connection_retrieve_and_404_fallback():
     )
     assert models_obj.list_called is True
     assert "接口鉴权通过" in reply_fallback
+
+    class _ListedModelsMismatch:
+        async def retrieve(self, _model_name):
+            raise not_found
+
+        async def list(self):
+            return SimpleNamespace(
+                data=[SimpleNamespace(id="gpt-image-2.5"), SimpleNamespace(id="gpt-image-2.6")]
+            )
+
+    with pytest.raises(LLMClientError) as mismatch_err:
+        asyncio.run(
+            llm_client.test_image_connection(
+                active,
+                client_factory=lambda _s: SimpleNamespace(models=_ListedModelsMismatch()),
+            )
+        )
+    assert mismatch_err.value.status_code == 400
+    assert "gpt-image-2.5" in mismatch_err.value.message

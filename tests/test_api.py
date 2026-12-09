@@ -1,7 +1,13 @@
 """End-to-end FastAPI endpoint tests for offline preview and mocked live pipelines."""
 
-from fastapi.testclient import TestClient
+from io import BytesIO
+from pathlib import Path
+from types import SimpleNamespace
 
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from backend import image_service
 from backend.main import app
 from backend.sample_data import SAMPLE_NOVELS
 from backend.schemas import (
@@ -19,7 +25,11 @@ from backend.schemas import (
 client = TestClient(app)
 
 
-def test_root_and_metadata_endpoints():
+def test_root_and_metadata_endpoints(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr("backend.config.ENV_PATH", tmp_path / "nonexistent.env")
+    monkeypatch.delenv("IMAGE_BASE_URL", raising=False)
+    monkeypatch.delenv("IMAGE_MODEL", raising=False)
+
     root_res = client.get("/")
     assert root_res.status_code == 200
     assert "阅策 CRM" in root_res.text
@@ -27,12 +37,13 @@ def test_root_and_metadata_endpoints():
     assert "福利权益" in root_res.text
     assert "https://api.openai.com/v1" in root_res.text
     assert "gpt-6-terra" in root_res.text
-    assert "生图接口（Phase 2 预留）" in root_res.text
+    assert "生图模型" in root_res.text
 
     health_res = client.get("/api/health")
     assert health_res.status_code == 200
     health = health_res.json()
     assert health["status"] == "ok"
+    assert health["phase"] == "phase2"
     assert "api_key" not in health
     assert "image_configured" in health
     assert health["default_image_base_url"] == "https://api.openai.com/v1"
@@ -176,7 +187,8 @@ def test_demo_two_step_and_dual_track_all_crm_stages():
                         assert cliché not in item["body"], f"Mechanical phrase {cliché} found in {sample_item['id']}/{item['channel_id']}"
 
 
-def test_live_endpoints_with_mocked_llm_client(monkeypatch):
+def test_live_endpoints_with_mocked_llm_client(monkeypatch, tmp_path: Path):
+    monkeypatch.setattr(image_service, "OUTPUTS_DIR", tmp_path)
     async def fake_generate_structured(system_prompt, user_prompt, response_model, settings, **kwargs):
         if response_model is AnalyzeLLMOutput:
             return AnalyzeLLMOutput(
@@ -320,7 +332,28 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
     assert c_res.status_code == 200
     assert len(c_res.json()["panels"]) == 3
 
-    img_reserved_res = client.post(
+    import base64
+
+    buf = BytesIO()
+    Image.new("RGB", (64, 64), (100, 50, 80)).save(buf, format="PNG")
+    fake_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+    class _FakeImages:
+        async def generate(self, **kwargs):
+            return SimpleNamespace(data=[SimpleNamespace(b64_json=fake_b64, revised_prompt="gen")])
+
+        async def edit(self, **kwargs):
+            return SimpleNamespace(data=[SimpleNamespace(b64_json=fake_b64, revised_prompt="edit")])
+
+    monkeypatch.setattr(
+        image_service,
+        "_default_client_factory",
+        lambda _s: SimpleNamespace(images=_FakeImages()),
+    )
+
+    # Missing key returns 400
+    monkeypatch.setenv("IMAGE_API_KEY", "")
+    img_missing_res = client.post(
         "/api/generate/comic-images",
         json={
             "panels": c_res.json()["panels"],
@@ -328,8 +361,61 @@ def test_live_endpoints_with_mocked_llm_client(monkeypatch):
             "visual_style": "现代都市漫",
         },
     )
-    assert img_reserved_res.status_code == 501
-    assert "Phase 2" in img_reserved_res.json()["detail"]
+    assert img_missing_res.status_code == 400
+
+    # Live mocked batch image generation + PNG file serving
+    img_res = client.post(
+        "/api/generate/comic-images",
+        json={
+            "panels": c_res.json()["panels"],
+            "character_lock": c_res.json()["character_lock"],
+            "visual_style": "现代都市漫",
+            "comic_title": "测试条漫",
+            "batch_id": "api-live-test",
+            "image_override": {
+                "base_url": "https://api.openai.com/v1",
+                "api_key": "sk-img-test",
+                "model": "gpt-image-1",
+                "size": "1024x1024",
+                "quality": "medium",
+            },
+        },
+    )
+    assert img_res.status_code == 200
+    img_data = img_res.json()
+    assert img_data["mode"] == "live"
+    assert img_data["succeeded_count"] == 3
+    assert img_data["failed_count"] == 0
+    assert img_data["consistency_used"] == "reference_edit"
+    assert img_data["stitched_image_url"] is not None
+    panel_url = img_data["panels"][0]["phase2_spec"]["image_url"].split("?")[0]
+    strip_url = img_data["stitched_image_url"].split("?")[0]
+
+    panel_file_res = client.get(panel_url)
+    assert panel_file_res.status_code == 200
+    assert panel_file_res.content[:4] == b"\x89PNG"
+
+    strip_file_res = client.get(strip_url)
+    assert strip_file_res.status_code == 200
+    assert strip_file_res.content[:4] == b"\x89PNG"
+
+    # Demo Phase 2 image preview + stitch endpoint
+    demo_img_res = client.post(
+        "/api/demo/comic-images",
+        json={
+            "panels": c_res.json()["panels"],
+            "character_lock": c_res.json()["character_lock"],
+            "visual_style": "现代都市漫",
+            "comic_title": "离线预览条漫",
+            "batch_id": "api-demo-test",
+        },
+    )
+    assert demo_img_res.status_code == 200
+    demo_img_data = demo_img_res.json()
+    assert demo_img_data["mode"] == "mock_preview"
+    assert demo_img_data["succeeded_count"] == 3
+    demo_strip_url = demo_img_data["stitched_image_url"].split("?")[0]
+    assert client.get(demo_strip_url).content[:4] == b"\x89PNG"
 
     cp_res = client.post(
         "/api/generate/copy",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import re
 from typing import Any, Callable, Optional, Type, TypeVar
@@ -93,6 +94,15 @@ def _default_client_factory(settings: LLMSettings | ImageSettings) -> AsyncOpenA
     )
 
 
+async def _close_client(client: Any) -> None:
+    """Close an AsyncOpenAI or mock client cleanly before the event loop shuts down."""
+    close_fn = getattr(client, "close", None)
+    if callable(close_fn):
+        res = close_fn()
+        if inspect.isawaitable(res):
+            await res
+
+
 def _raise_connectivity_error(exc: Exception, base_url: str) -> None:
     """Translate OpenAI transport or HTTP errors into user-readable LLMClientError."""
     if isinstance(exc, APITimeoutError):
@@ -160,28 +170,31 @@ async def generate_structured(
         {"role": "user", "content": user_prompt},
     ]
 
-    raw_output = await _request_completion(client, settings, messages, chosen_temp)
     try:
-        return parse_and_validate(raw_output, response_model)
-    except (ValueError, json.JSONDecodeError, ValidationError) as first_err:
-        repair_prompt = (
-            "你上一次返回的 JSON 无法通过结构校验，错误如下：\n"
-            f"{first_err}\n\n"
-            "请严格修复上述字段类型或缺失键，仅输出一个合法的纯 JSON 对象，不要包含 markdown 代码块或任何解释。"
-        )
-        repair_messages = [
-            *messages,
-            {"role": "assistant", "content": raw_output},
-            {"role": "user", "content": repair_prompt},
-        ]
-        repaired_output = await _request_completion(client, settings, repair_messages, 0.2)
+        raw_output = await _request_completion(client, settings, messages, chosen_temp)
         try:
-            return parse_and_validate(repaired_output, response_model)
-        except (ValueError, json.JSONDecodeError, ValidationError) as second_err:
-            raise LLMClientError(
-                f"模型连续两次未返回符合要求的 JSON 结构：{second_err}",
-                status_code=502,
-            ) from second_err
+            return parse_and_validate(raw_output, response_model)
+        except (ValueError, json.JSONDecodeError, ValidationError) as first_err:
+            repair_prompt = (
+                "你上一次返回的 JSON 无法通过结构校验，错误如下：\n"
+                f"{first_err}\n\n"
+                "请严格修复上述字段类型或缺失键，仅输出一个合法的纯 JSON 对象，不要包含 markdown 代码块或任何解释。"
+            )
+            repair_messages = [
+                *messages,
+                {"role": "assistant", "content": raw_output},
+                {"role": "user", "content": repair_prompt},
+            ]
+            repaired_output = await _request_completion(client, settings, repair_messages, 0.2)
+            try:
+                return parse_and_validate(repaired_output, response_model)
+            except (ValueError, json.JSONDecodeError, ValidationError) as second_err:
+                raise LLMClientError(
+                    f"模型连续两次未返回符合要求的 JSON 结构：{second_err}",
+                    status_code=502,
+                ) from second_err
+    finally:
+        await _close_client(client)
 
 
 async def test_connection(
@@ -204,6 +217,8 @@ async def test_connection(
         return text or "OK"
     except (APITimeoutError, APIConnectionError, APIStatusError) as exc:
         _raise_connectivity_error(exc, settings.base_url)
+    finally:
+        await _close_client(client)
 
 
 async def test_image_connection(
@@ -224,10 +239,22 @@ async def test_image_connection(
     except APIStatusError as exc:
         if exc.status_code in (404, 405):
             try:
-                await client.models.list()
+                listed = await client.models.list()
+                data = getattr(listed, "data", None) or []
+                ids = [getattr(m, "id", "") for m in data if getattr(m, "id", None)]
+                if ids:
+                    if settings.model in ids:
+                        return f"模型 {settings.model} 可访问（规格 {settings.size} / {settings.quality}）"
+                    preview = ", ".join(ids[:10])
+                    raise LLMClientError(
+                        f"当前生图接口不支持模型 {settings.model}，可用模型：{preview}",
+                        status_code=400,
+                    )
                 return f"接口鉴权通过（生图阶段将按模型 {settings.model} 请求）"
             except (APITimeoutError, APIConnectionError, APIStatusError) as fallback_exc:
                 _raise_connectivity_error(fallback_exc, settings.base_url)
         _raise_connectivity_error(exc, settings.base_url)
     except (APITimeoutError, APIConnectionError) as exc:
         _raise_connectivity_error(exc, settings.base_url)
+    finally:
+        await _close_client(client)
