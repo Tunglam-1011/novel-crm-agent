@@ -9,8 +9,18 @@ from scripts.build_pages import build_pages
 def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
     out = build_pages(tmp_path)
 
-    expected_files = {"index.html", "styles.css", "app.js", "static_data.js", "tomato-icon.webp", ".nojekyll"}
+    expected_files = {"index.html", "share.html", "styles.css", "app.js", "static_data.js", "tomato-icon.webp", ".nojekyll"}
     assert expected_files.issubset({p.name for p in out.iterdir()})
+
+    share_html = (out / "share.html").read_text(encoding="utf-8")
+    assert 'href="/static/' not in share_html
+    assert 'src="/static/' not in share_html
+    assert 'href="./styles.css"' not in share_html
+    assert 'href="./tomato-icon.webp"' not in share_html
+    assert 'src="./tomato-icon.webp"' not in share_html
+    assert "<style>" in share_html
+    assert "window.__STATIC_SHARE_DATA__" in share_html
+    assert "data:image/webp;base64," in share_html
 
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "/static/" not in html

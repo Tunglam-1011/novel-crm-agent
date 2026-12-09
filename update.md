@@ -1,5 +1,21 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 新增单文件 HTML 离线分享导出（docs/share.html）
+
+### 改动原因
+- 组员在本地无需安装 Python 或启动任何服务端，直接双击单个 HTML 文件即可在浏览器打开完整三步离线演示。
+
+### 改动内容
+- 回滚基线为提交 `3c64f78`。
+- 在 `scripts/build_pages.py` 新增 `build_single_file_html`，将 `frontend/styles.css`、`static_data.js`、`frontend/app.js` 与 Base64 编码的 `frontend/tomato-icon.webp` 全部内联进单个 `docs/share.html`（并对内联脚本中的 `</script>` 做安全转义）。
+- 在 `frontend/app.js` 的 `appIconUrl()` 优先读取 `window.__STATIC_APP_ICON__`，保证单文件模式下的顶栏、App Push、短信与私域社群小程序图标均可离线显示。
+- 更新 `tests/test_pages_build.py` 校验 `share.html` 自包含完整性并重新生成 `docs/`。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功生成 `docs/share.html`（约 413 KB）。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 30 项测试全部通过。
+
 ## 2026-12-09 私域社群直接配图展示、内容规格迁至策划页与去除视频时长表述
 
 ### 改动原因

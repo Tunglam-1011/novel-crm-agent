@@ -1709,7 +1709,7 @@ function nowClock() {
 }
 
 function appIconUrl() {
-  return state.isStaticMode ? "./tomato-icon.webp" : "/static/tomato-icon.webp";
+  return window.__STATIC_APP_ICON__ || (state.isStaticMode ? "./tomato-icon.webp" : "/static/tomato-icon.webp");
 }
 
 function resolveGroupPanel(tipText, item) {

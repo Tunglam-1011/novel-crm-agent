@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from pathlib import Path
 import shutil
@@ -141,8 +142,55 @@ def build_static_payload() -> dict:
     }
 
 
+def _inline_script_safe(js_code: str) -> str:
+    """Prevent premature </script> closing when inlining JS into HTML."""
+    return js_code.replace("</script>", "<\\/script>").replace("</SCRIPT>", "<\\/SCRIPT>")
+
+
+def build_single_file_html(
+    output_path: Path = DOCS_DIR / "share.html",
+    payload: dict | None = None,
+) -> Path:
+    """Build a self-contained single HTML file that opens directly via file:// without a server."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    if payload is None:
+        payload = build_static_payload()
+
+    static_data_js = (
+        "window.__STATIC_SHARE_DATA__ = "
+        + json.dumps(payload, ensure_ascii=False, indent=2)
+        + ";"
+    )
+    css_text = (FRONTEND_DIR / "styles.css").read_text(encoding="utf-8")
+    app_js = (FRONTEND_DIR / "app.js").read_text(encoding="utf-8")
+    raw_html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+
+    icon_path = FRONTEND_DIR / "tomato-icon.webp"
+    icon_data_uri = ""
+    if icon_path.exists():
+        b64 = base64.b64encode(icon_path.read_bytes()).decode("ascii")
+        icon_data_uri = f"data:image/webp;base64,{b64}"
+
+    inline_js = "\n".join(
+        [
+            f"window.__STATIC_APP_ICON__ = {json.dumps(icon_data_uri)};",
+            _inline_script_safe(static_data_js),
+            _inline_script_safe(app_js),
+        ]
+    )
+
+    html = (
+        raw_html.replace('<link rel="stylesheet" href="/static/styles.css" />', f"<style>\n{css_text}\n</style>")
+        .replace('href="/static/tomato-icon.webp"', f'href="{icon_data_uri}"')
+        .replace('src="/static/tomato-icon.webp"', f'src="{icon_data_uri}"')
+        .replace('<script src="/static/app.js"></script>', f"<script>\n{inline_js}\n</script>")
+    )
+    output_path.write_text(html, encoding="utf-8")
+    return output_path
+
+
 def build_pages(output_dir: Path = DOCS_DIR) -> Path:
-    """Write static site assets into output_dir for GitHub Pages."""
+    """Write static site assets into output_dir for GitHub Pages and single-file share.html."""
     output_dir.mkdir(parents=True, exist_ok=True)
 
     payload = build_static_payload()
@@ -172,6 +220,7 @@ def build_pages(output_dir: Path = DOCS_DIR) -> Path:
     )
     (output_dir / "index.html").write_text(static_html, encoding="utf-8")
     (output_dir / ".nojekyll").write_text("", encoding="utf-8")
+    build_single_file_html(output_dir / "share.html", payload=payload)
     return output_dir
 
 
