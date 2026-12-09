@@ -3,7 +3,8 @@
 from pydantic import ValidationError
 import pytest
 
-from backend.crm_rules import resolve_channels, validate_channel_copy
+from backend.crm_rules import get_sub_scenario, resolve_channels, validate_channel_copy
+from backend.prompts.analyze_prompt import build_analyze_prompts
 from backend.schemas import NovelInputRequest
 
 
@@ -20,6 +21,22 @@ def test_resolve_channels_defaults_per_stage():
 def test_resolve_channels_deduplicates_and_filters_unknown():
     resolved = resolve_channels("recall", ["app_push", "unknown_x", "app_push"])
     assert [c.channel_id for c in resolved] == ["app_push"]
+
+
+def test_sub_scenario_resolution_and_prompt_injection():
+    deep = get_sub_scenario("recall", "deep_dormant")
+    assert deep.label == "深度流失 15天+"
+    assert get_sub_scenario("conversion", "deep_dormant").stage == "conversion"
+
+    req = NovelInputRequest(
+        novel_text="测试文本。" * 20,
+        crm_stage="recall",
+        crm_sub_scenario="deep_dormant",
+        panel_count=4,
+    )
+    _, usr = build_analyze_prompts(req)
+    assert "深度流失 15天+" in usr
+    assert deep.kpi in usr
 
 
 def test_validate_app_push_limits_and_forbidden_words():

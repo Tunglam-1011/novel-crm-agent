@@ -296,6 +296,7 @@ h1, h2, h3 { text-wrap: balance; }
 .chip.is-on { background: var(--indigo-soft); color: var(--indigo); box-shadow: inset 0 0 0 1.5px var(--indigo); font-weight: 600; }
 .chip .tick { width: 13px; height: 13px; }
 .chip-fmt { font-size: 11px; opacity: 0.72; }
+.sub-meta { margin: 2px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--ink-3); }
 
 .seg { display: flex; background: var(--paper-2); padding: 3px; border-radius: 9px; gap: 2px; flex-wrap: wrap; }
 .seg-styles { flex-wrap: nowrap; }
@@ -790,6 +791,12 @@ h1, h2, h3 { text-wrap: balance; }
 .app-icon-sm { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; flex-shrink: 0; display: block; }
 .app-icon-xs { width: 14px; height: 14px; border-radius: 3px; object-fit: cover; flex-shrink: 0; display: block; }
 .notif-head span { margin-left: auto; font-weight: 500; font-size: 10.5px; color: #7a8091; }
+.notif-rich { display: grid; grid-template-columns: minmax(0, 1fr) 54px; gap: 9px; align-items: center; }
+.notif-copy { min-width: 0; }
+.notif-thumb {
+  width: 54px; height: 54px; border-radius: 9px; object-fit: cover; display: block;
+  background: #14161c; cursor: pointer; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
 .notif-title { font-size: 12.5px; font-weight: 700; color: #14161c; line-height: 1.4; margin-bottom: 3px; word-break: break-word; }
 .notif-body { font-size: 11.5px; color: #3f4452; line-height: 1.5; word-break: break-word; }
 
@@ -847,26 +854,48 @@ h1, h2, h3 { text-wrap: balance; }
 .tl-input:focus { outline: none; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--indigo); }
 .tl-vo { resize: vertical; min-height: 54px; line-height: 1.5; }
 
-.scr-read { background: #f5efe2; color: #3a3226; padding: 50px 16px 16px; font-family: var(--serif); }
-.read-text { font-size: 12.5px; line-height: 1.95; opacity: 0.55; height: 190px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent); mask-image: linear-gradient(180deg, #000 40%, transparent); }
-.read-end { text-align: center; font-size: 11px; letter-spacing: 0.3em; color: #a08f6f; margin: 6px 0 12px; }
-.read-card { background: #fffaf0; border-radius: 13px; padding: 13px; box-shadow: 0 0 0 1px rgba(160, 143, 111, 0.25); font-family: var(--sans); }
-.read-card-title { font-weight: 700; font-size: 13.5px; color: #2b241a; margin-bottom: 5px; font-family: var(--serif); }
-.read-card-body { font-size: 11.5px; line-height: 1.6; color: #5a4e3b; }
-.read-cta { margin-top: 10px; height: 36px; border-radius: 9px; background: #2b241a; color: #f5efe2; display: grid; place-items: center; font-weight: 700; font-size: 12.5px; }
+.scr-read { background: #f5efe2; color: #3a3226; padding: 48px 15px 14px; font-family: var(--serif); display: flex; flex-direction: column; }
+.read-text { font-size: 12px; line-height: 1.85; opacity: 0.55; height: 116px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent); mask-image: linear-gradient(180deg, #000 40%, transparent); }
+.read-end { text-align: center; font-size: 11px; letter-spacing: 0.3em; color: #a08f6f; margin: 6px 0 10px; }
+.read-card { background: #fffaf0; border-radius: 13px; padding: 11px; box-shadow: 0 0 0 1px rgba(160, 143, 111, 0.25); font-family: var(--sans); }
+.read-card-hero { position: relative; border-radius: 9px; overflow: hidden; margin-bottom: 8px; background: #14161c; cursor: pointer; }
+.read-card-hero img { width: 100%; height: 108px; object-fit: cover; display: block; }
+.read-hero-tag {
+  position: absolute; top: 6px; left: 6px; padding: 2px 7px; border-radius: 999px;
+  background: rgba(20, 22, 28, 0.78); color: #fff; font-size: 10px; font-weight: 600;
+}
+.read-card-title { font-weight: 700; font-size: 13px; color: #2b241a; margin-bottom: 4px; font-family: var(--serif); }
+.read-card-body { font-size: 11.5px; line-height: 1.55; color: #5a4e3b; }
+.read-cta { margin-top: 9px; height: 34px; border-radius: 9px; background: #2b241a; color: #f5efe2; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
 
 .scr-modal { background: #f5efe2; }
 .scr-modal .read-text { padding: 50px 16px 0; height: 100%; opacity: 0.4; -webkit-mask-image: none; mask-image: none; font-family: var(--serif); color: #3a3226; }
-.modal-shade { position: absolute; inset: 0; background: rgba(10, 10, 14, 0.5); display: grid; place-items: center; padding: 18px; }
+.modal-shade { position: absolute; inset: 0; background: rgba(10, 10, 14, 0.5); display: grid; place-items: center; padding: 16px; }
 .inapp {
-  width: 100%; border-radius: 18px; background: #fff; padding: 20px 16px 14px; text-align: center;
+  width: 100%; border-radius: 18px; background: #fff; padding: 14px 14px 12px; text-align: center;
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
 }
-.inapp-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--rose); background: var(--rose-soft); padding: 2px 8px; border-radius: 999px; margin-bottom: 8px; }
-.inapp-title { font-family: var(--serif); font-size: 18px; font-weight: 700; margin-bottom: 6px; }
-.inapp-body { font-size: 12px; color: #555; line-height: 1.55; }
-.inapp-btn { margin-top: 14px; height: 40px; border-radius: 11px; background: var(--rose); color: #fff; display: grid; place-items: center; font-weight: 700; }
-.inapp-sub { margin-top: 7px; font-size: 11.5px; color: #888; }
+.inapp-hero { border-radius: 10px; overflow: hidden; margin-bottom: 9px; background: #14161c; cursor: pointer; }
+.inapp-hero img { width: 100%; height: 118px; object-fit: cover; display: block; }
+.inapp-badge { display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--rose); background: var(--rose-soft); padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+.inapp-title { font-family: var(--serif); font-size: 16.5px; font-weight: 700; margin-bottom: 5px; line-height: 1.3; }
+.inapp-body { font-size: 11.5px; color: #555; line-height: 1.5; }
+.inapp-btn { margin-top: 11px; height: 38px; border-radius: 11px; background: var(--rose); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.inapp-sub { margin-top: 6px; font-size: 11px; color: #888; }
+
+.device-visual-bar {
+  margin-top: 10px; width: 288px; display: flex; flex-direction: column; gap: 7px; align-items: stretch;
+}
+.panel-picker { display: flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; }
+.panel-pick-btn {
+  height: 24px; padding: 0 9px; border: none; border-radius: 999px;
+  background: var(--paper); color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 11px; font-weight: 600; cursor: pointer; font-variant-numeric: tabular-nums;
+  transition-property: background-color, color, box-shadow;
+  transition-duration: 150ms; transition-timing-function: var(--ease);
+}
+.panel-pick-btn:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.panel-pick-btn.is-on { background: var(--indigo-soft); color: var(--indigo); box-shadow: inset 0 0 0 1.5px var(--indigo); }
 
 /* Copy fields */
 .copy-fields { display: flex; flex-direction: column; gap: 10px; }
@@ -1064,6 +1093,12 @@ h1, h2, h3 { text-wrap: balance; }
 
             <div id="journey" class="journey" role="radiogroup" aria-label="CRM 触达阶段"></div>
             <div id="journey-detail" class="journey-detail hidden"></div>
+
+            <div class="setting-block">
+              <div class="setting-label">细分人群与触发场景</div>
+              <div id="sub-scenario-chips" class="chips"></div>
+              <p id="sub-scenario-meta" class="sub-meta"></p>
+            </div>
 
             <div class="setting-block">
               <div class="setting-label">投放渠道</div>
@@ -1270,6 +1305,10 @@ h1, h2, h3 { text-wrap: balance; }
             <nav id="channel-nav" class="channel-nav" aria-label="渠道"></nav>
             <div class="device-wrap">
               <div id="device" class="device"></div>
+              <div id="device-visual-bar" class="device-visual-bar hidden">
+                <div id="device-panel-picker" class="panel-picker" aria-label="选择本渠道配图分镜"></div>
+                <button type="button" id="btn-export-channel-img" class="btn btn-ghost btn-sm">下载本渠道配图</button>
+              </div>
             </div>
             <div id="copy-fields" class="copy-fields"></div>
           </div>
@@ -1406,6 +1445,32 @@ window.__STATIC_SHARE_DATA__ = {
           "douyin",
           "xiaohongshu",
           "wechat_oa"
+        ],
+        "sub_scenarios": [
+          {
+            "scenario_id": "cold_feed",
+            "label": "冷启动泛流量",
+            "trigger": "公域信息流随机刷到",
+            "user_state": "无预设期待，前两秒决定滑走还是停留",
+            "strategy_hint": "弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作",
+            "kpi": "点击进端率 / 3秒完播"
+          },
+          {
+            "scenario_id": "genre_interest",
+            "label": "同题材兴趣潜客",
+            "trigger": "近期搜过或看过同类题材",
+            "user_state": "偏好明确但对千篇一律的套路审美疲劳",
+            "strategy_hint": "突出本文区别于同类老套路的反杀细节、人设反差或信息差爽点",
+            "kpi": "搜书进章率"
+          },
+          {
+            "scenario_id": "hot_rank_spill",
+            "label": "爆款榜单借势",
+            "trigger": "热门榜/话题飙升期外部扩散",
+            "user_state": "被热议口碑吸引，想快速验证值不值得追",
+            "strategy_hint": "用一句话点清整段最出圈名场面，顺带给出试读直达路径",
+            "kpi": "加书架留存率"
+          }
         ]
       },
       {
@@ -1425,6 +1490,32 @@ window.__STATIC_SHARE_DATA__ = {
           "app_push",
           "sms",
           "wechat_group"
+        ],
+        "sub_scenarios": [
+          {
+            "scenario_id": "light_dormant",
+            "label": "轻度断更 3-7天",
+            "trigger": "连续 3 到 7 天未打开本书",
+            "user_state": "还记得主角与核心矛盾，但上次停在平缓过渡章",
+            "strategy_hint": "不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回",
+            "kpi": "次日回流点击率"
+          },
+          {
+            "scenario_id": "deep_dormant",
+            "label": "深度流失 15天+",
+            "trigger": "超过 15 天未登录或弃书已久",
+            "user_state": "已模糊前期人设与恩怨线，仅靠单句台词缺乏代入感",
+            "strategy_hint": "先用十余字精炼唤起核心冲突记忆，再接大反转与福利/强钩子拉回",
+            "kpi": "30日沉默激活率"
+          },
+          {
+            "scenario_id": "chapter_update",
+            "label": "大章高潮更新",
+            "trigger": "收藏书籍迎来关键反杀/揭秘大章",
+            "user_state": "曾加入书架等养肥，等待核心爽点集中兑现",
+            "strategy_hint": "强调“伏笔揭晓 / 正面算账”节点已到，引导直达最新高潮章",
+            "kpi": "直达末章阅读率"
+          }
         ]
       },
       {
@@ -1443,6 +1534,24 @@ window.__STATIC_SHARE_DATA__ = {
         "default_channels": [
           "in_app_modal",
           "chapter_end_guide"
+        ],
+        "sub_scenarios": [
+          {
+            "scenario_id": "trial_to_shelf",
+            "label": "试读未加书架",
+            "trigger": "读完试读开篇准备退出",
+            "user_state": "对剧情有点兴趣但尚未建立追更习惯",
+            "strategy_hint": "卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作",
+            "kpi": "加书架转化率"
+          },
+          {
+            "scenario_id": "mid_book_engage",
+            "label": "连载追更促活",
+            "trigger": "章末短暂停留或出现付费/解锁犹豫",
+            "user_state": "已投入阅读成本，需要明确下一章爽点预期推动连读",
+            "strategy_hint": "承接上一秒对话给出下章具体对抗预告，用短动词完成顺滑连读",
+            "kpi": "下一章续读率"
+          }
         ]
       }
     ],
@@ -1678,7 +1787,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
             "escalation": "庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
             "cliffhanger": "满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-            "why_fit_crm": "开篇直接进入退婚对峙与门外抢亲，满足【公域拉新】读者对快节奏反杀的偏好。",
+            "why_fit_crm": "面向【公域拉新 · 冷启动泛流量】（公域信息流随机刷到），直接进入退婚对峙与抢亲反转。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -1766,7 +1875,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
             "escalation": "庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
             "cliffhanger": "满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-            "why_fit_crm": "开篇直接进入退婚对峙与门外抢亲，满足【沉睡召回】读者对快节奏反杀的偏好。",
+            "why_fit_crm": "面向【沉睡召回 · 轻度断更 3-7天】（连续 3 到 7 天未打开本书），直接进入退婚对峙与抢亲反转。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -1854,7 +1963,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
             "escalation": "庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
             "cliffhanger": "满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-            "why_fit_crm": "开篇直接进入退婚对峙与门外抢亲，满足【追更转化】读者对快节奏反杀的偏好。",
+            "why_fit_crm": "面向【追更转化 · 试读未加书架】（读完试读开篇准备退出），直接进入退婚对峙与抢亲反转。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -1944,7 +2053,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
             "escalation": "我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
             "cliffhanger": "总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-            "why_fit_crm": "用十秒倒计时接上对面高薪邀约，适合【公域拉新】读者快速代入。",
+            "why_fit_crm": "面向【公域拉新 · 冷启动泛流量】（公域信息流随机刷到），十秒倒计时接高薪邀约快速代入。",
             "selected_climax_ids": [
               "climax_1",
               "climax_2",
@@ -2032,7 +2141,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
             "escalation": "我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
             "cliffhanger": "总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-            "why_fit_crm": "用十秒倒计时接上对面高薪邀约，适合【沉睡召回】读者快速代入。",
+            "why_fit_crm": "面向【沉睡召回 · 轻度断更 3-7天】（连续 3 到 7 天未打开本书），十秒倒计时接高薪邀约快速代入。",
             "selected_climax_ids": [
               "climax_1",
               "climax_2",
@@ -2120,7 +2229,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
             "escalation": "我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
             "cliffhanger": "总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-            "why_fit_crm": "用十秒倒计时接上对面高薪邀约，适合【追更转化】读者快速代入。",
+            "why_fit_crm": "面向【追更转化 · 试读未加书架】（读完试读开篇准备退出），十秒倒计时接高薪邀约快速代入。",
             "selected_climax_ids": [
               "climax_1",
               "climax_2",
@@ -2210,7 +2319,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
             "escalation": "病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
             "cliffhanger": "门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-            "why_fit_crm": "用身份认知错位制造悬念，适合吸引【公域拉新】读者点击下文。",
+            "why_fit_crm": "面向【公域拉新 · 冷启动泛流量】（公域信息流随机刷到），用身份认知错位制造悬念吸引点击。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -2285,7 +2394,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
             "escalation": "病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
             "cliffhanger": "门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-            "why_fit_crm": "用身份认知错位制造悬念，适合吸引【沉睡召回】读者点击下文。",
+            "why_fit_crm": "面向【沉睡召回 · 轻度断更 3-7天】（连续 3 到 7 天未打开本书），用身份认知错位制造悬念吸引点击。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -2360,7 +2469,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
             "escalation": "病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
             "cliffhanger": "门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-            "why_fit_crm": "用身份认知错位制造悬念，适合吸引【追更转化】读者点击下文。",
+            "why_fit_crm": "面向【追更转化 · 试读未加书架】（读完试读开篇准备退出），用身份认知错位制造悬念吸引点击。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -3341,7 +3450,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -3471,7 +3580,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -3603,7 +3712,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -3691,7 +3800,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -3781,7 +3890,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -3846,7 +3955,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -3915,7 +4024,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4045,7 +4154,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4177,7 +4286,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4265,7 +4374,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4355,7 +4464,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4420,7 +4529,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4489,7 +4598,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4619,7 +4728,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4751,7 +4860,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4839,7 +4948,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4929,7 +5038,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4994,7 +5103,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -5123,6 +5232,7 @@ const state = {
   isDemoMode: false,
   view: "source",
   crmStage: "acquisition",
+  crmSubScenario: null,
   selectedChannels: new Set(),
   visualStyle: "自动匹配",
   panelCount: 4,
@@ -5146,6 +5256,7 @@ const state = {
   activeCopyChannelId: null,
   activeVideoSegIndex: 0,
   activeXhsSlideIndex: 0,
+  channelPanelOverrides: {},
   expandedPanelPrompts: new Set(),
   activeCfgTab: "llm",
   llmOverride: loadStoredConfig(),
@@ -5856,6 +5967,11 @@ function stageSpec(stageId) {
   return (state.metadata?.crm_stages || []).find((s) => s.stage_id === stageId);
 }
 
+function subScenarioSpec(stageId, scenarioId) {
+  const subs = stageSpec(stageId)?.sub_scenarios || [];
+  return subs.find((sub) => sub.scenario_id === scenarioId) || subs[0] || null;
+}
+
 function channelSpec(channelId) {
   return (state.metadata?.channels || []).find((c) => c.channel_id === channelId);
 }
@@ -5962,8 +6078,35 @@ function selectStage(stageId) {
   state.crmStage = stageId;
   const spec = stageSpec(stageId);
   state.selectedChannels = new Set(spec ? spec.default_channels : []);
+  const currentSub = (spec?.sub_scenarios || []).find((s) => s.scenario_id === state.crmSubScenario);
+  state.crmSubScenario = currentSub ? currentSub.scenario_id : spec?.sub_scenarios?.[0]?.scenario_id || null;
   renderJourney();
+  renderSubScenarios();
   renderChannelChips();
+}
+
+function renderSubScenarios() {
+  const box = $("sub-scenario-chips");
+  const metaEl = $("sub-scenario-meta");
+  const subs = stageSpec(state.crmStage)?.sub_scenarios || [];
+  box.innerHTML = "";
+  const active = subScenarioSpec(state.crmStage, state.crmSubScenario);
+  if (active) state.crmSubScenario = active.scenario_id;
+  subs.forEach((sub) => {
+    const on = sub.scenario_id === state.crmSubScenario;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (on ? " is-on" : "");
+    b.title = sub.strategy_hint || sub.trigger;
+    b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = `${on ? `<span class="tick">${ICON_CHECK}</span>` : ""}<span>${escapeHtml(sub.label)}</span>`;
+    b.addEventListener("click", () => {
+      state.crmSubScenario = sub.scenario_id;
+      renderSubScenarios();
+    });
+    box.appendChild(b);
+  });
+  metaEl.textContent = active ? `触发：${active.trigger} · 核心指标：${active.kpi}` : "";
 }
 
 function renderChannelChips() {
@@ -6035,6 +6178,7 @@ function collectInput() {
     genre: null,
     target_audience: $("audience-select").value,
     crm_stage: state.crmStage,
+    crm_sub_scenario: state.crmSubScenario,
     visual_style: state.visualStyle,
     panel_count: state.panelCount,
     offer_incentive: getOfferIncentive(),
@@ -6106,7 +6250,10 @@ function renderPlan() {
   $("plan-summary").textContent = d.chapter_summary;
   $("plan-conflict").textContent = d.core_conflict;
   const spec = stageSpec(d.crm_stage);
-  $("hook-stage-tag").textContent = spec ? `面向 ${spec.stage_label}` : d.crm_stage;
+  const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
+  $("hook-stage-tag").textContent = spec
+    ? `面向 ${spec.stage_label}${sub ? ` · ${sub.label}` : ""}`
+    : d.crm_stage;
 
   $("cast-list").innerHTML = d.characters
     .map(
@@ -6250,6 +6397,7 @@ function buildComicRequest(extra = {}) {
     genre: resolvedGenre,
     target_audience: input.target_audience,
     crm_stage: state.analysis.crm_stage,
+    crm_sub_scenario: state.crmSubScenario,
     visual_style: resolvedStyle,
     panel_count: input.panel_count,
     chapter_summary: state.analysis.chapter_summary || null,
@@ -6273,6 +6421,7 @@ function buildCopyRequest(stageId) {
     genre: resolvedGenre,
     target_audience: input.target_audience,
     crm_stage: stageId,
+    crm_sub_scenario: state.crmSubScenario,
     channels,
     panel_count: input.panel_count,
     core_conflict: state.analysis.core_conflict,
@@ -6733,7 +6882,9 @@ function renderCopy() {
   $("copy-empty").classList.add("hidden");
   $("copy-content").classList.remove("hidden");
 
-  $("copy-stage-badge").textContent = `当前目标 · ${d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage}`;
+  const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
+  const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
+  $("copy-stage-badge").textContent = `当前目标 · ${stageText}${sub ? ` · ${sub.label}` : ""}`;
 
   $("copy-rationale").textContent = d.strategy_rationale;
   $("copy-cta").innerHTML = (d.cta_framework || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
@@ -6772,16 +6923,36 @@ function appIconUrl() {
   return window.__STATIC_APP_ICON__ || (state.isStaticMode ? "./tomato-icon.webp" : "/static/tomato-icon.webp");
 }
 
-function resolveGroupPanel(tipText, item) {
+function getActiveVisualStyle() {
+  return state.visualStyle === "自动匹配"
+    ? state.analysis?.suggested_visual_style || "全彩条漫"
+    : state.visualStyle;
+}
+
+function resolveChannelPanel(item) {
   const panels = state.comicResult?.panels || [];
-  const match = String(tipText || "").match(/第\s*(\d+)\s*格/);
-  const desiredIdx = match ? Number(match[1]) : panels.length || state.panelCount || 4;
+  const total = panels.length || state.panelCount || 4;
+  let desiredIdx = state.channelPanelOverrides?.[item.channel_id];
+  if (!desiredIdx) {
+    if (item.channel_id === "douyin") {
+      desiredIdx = item.video_segments?.[state.activeVideoSegIndex || 0]?.panel_index || (state.activeVideoSegIndex + 1);
+    } else if (item.channel_id === "xiaohongshu") {
+      desiredIdx = Math.min((state.activeXhsSlideIndex || 0) + 1, total);
+    } else if (item.channel_id === "wechat_group") {
+      const m = String(item.extra_fields?.attach_panel_tip || "").match(/第\s*(\d+)\s*格/);
+      desiredIdx = m ? Number(m[1]) : total;
+    } else if (item.channel_id === "in_app_modal" || item.channel_id === "chapter_end_guide") {
+      desiredIdx = total;
+    } else {
+      desiredIdx = panels.length >= 3 ? Math.min(3, total) : 1;
+    }
+  }
+  const safeIdx = Math.min(Math.max(Number(desiredIdx) || 1, 1), total);
   if (panels.length) {
-    const exact = panels.find((p) => p.panel_index === desiredIdx);
-    return exact || panels[panels.length - 1];
+    return panels.find((p) => Number(p.panel_index) === safeIdx) || panels[safeIdx - 1] || panels[0];
   }
   return {
-    panel_index: desiredIdx,
+    panel_index: safeIdx,
     title: item.title || "关键分镜预览",
     shot_type: "重点分镜",
     action_description: (item.body || item.cta || "").slice(0, 48),
@@ -6798,10 +6969,161 @@ function getPanelImageUrl(panelIndex) {
   return fallback?.phase2_spec?.image_url || "";
 }
 
+function getChannelVisualAsset(panel, fallbackCaption = "") {
+  const realUrl = getPanelImageUrl(panel.panel_index);
+  return {
+    url: realUrl || buildStaticPanelSvgDataUrl(panel, getActiveVisualStyle(), fallbackCaption || panel.dialogue_caption || "点击前往漫画分镜生成成图"),
+    isReal: Boolean(realUrl),
+  };
+}
+
+const CHANNEL_EXPORT_LABEL = {
+  douyin: "下载抖音竖屏封面",
+  xiaohongshu: "下载小红书封面图",
+  wechat_oa: "下载公众号配图",
+  app_push: "下载 Push 缩略图",
+  wechat_group: "下载社群配图卡",
+  in_app_modal: "下载弹窗视觉头图",
+  chapter_end_guide: "下载追更剧透卡",
+};
+
+function renderDeviceVisualBar(item) {
+  const bar = $("device-visual-bar");
+  const picker = $("device-panel-picker");
+  const exportBtn = $("btn-export-channel-img");
+  if (!item || item.channel_id === "sms") {
+    bar.classList.add("hidden");
+    return;
+  }
+  const panels = state.comicResult?.panels || [];
+  const total = panels.length || state.panelCount || 4;
+  const activePanel = resolveChannelPanel(item);
+  bar.classList.remove("hidden");
+  picker.innerHTML = "";
+  for (let i = 1; i <= total; i += 1) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "panel-pick-btn" + (Number(activePanel.panel_index) === i ? " is-on" : "");
+    btn.textContent = `第${i}格`;
+    btn.addEventListener("click", () => {
+      state.channelPanelOverrides[item.channel_id] = i;
+      if (item.channel_id === "douyin") {
+        state.activeVideoSegIndex = Math.min(i - 1, Math.max((item.video_segments || []).length - 1, 0));
+      }
+      if (item.channel_id === "xiaohongshu") {
+        state.activeXhsSlideIndex = Math.min(i - 1, 3);
+      }
+      renderDevice(item);
+    });
+    picker.appendChild(btn);
+  }
+  exportBtn.textContent = CHANNEL_EXPORT_LABEL[item.channel_id] || "下载本渠道配图";
+  exportBtn.onclick = () => exportChannelAssetPng(item);
+}
+
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const chars = Array.from(String(text || ""));
+  const lines = [];
+  let cur = "";
+  for (const ch of chars) {
+    if (ch === "\n") {
+      lines.push(cur);
+      cur = "";
+      continue;
+    }
+    const test = cur + ch;
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      lines.push(cur);
+      cur = ch;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+async function exportChannelAssetPng(item) {
+  const panel = resolveChannelPanel(item);
+  const asset = getChannelVisualAsset(panel, panel.dialogue_caption || item.cta);
+  const ratioMap = {
+    xiaohongshu: [900, 1200],
+    douyin: [900, 1200],
+    in_app_modal: [1200, 675],
+    chapter_end_guide: [1200, 675],
+    wechat_oa: [1200, 675],
+    app_push: [900, 900],
+    wechat_group: [900, 900],
+  };
+  const [W, H] = ratioMap[item.channel_id] || [1080, 1080];
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = "anonymous";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("加载分镜图片失败"));
+      el.src = asset.url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const scale = Math.max(W / img.width, H / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+    const grad = ctx.createLinearGradient(0, H * 0.42, 0, H);
+    grad.addColorStop(0, "rgba(14,15,20,0)");
+    grad.addColorStop(1, "rgba(14,15,20,0.88)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const bookTitle = state.analysis?.inferred_title || "番茄小说";
+    const badgeText = `番茄小说 · ${item.channel_name}`;
+    ctx.font = "600 24px 'Microsoft YaHei', sans-serif";
+    const badgeW = ctx.measureText(badgeText).width + 32;
+    ctx.fillStyle = "rgba(255, 90, 54, 0.94)";
+    ctx.beginPath();
+    ctx.roundRect(48, 44, badgeW, 44, 22);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(badgeText, 64, 74);
+
+    const ex = item.extra_fields || {};
+    const headline = ex.cover_line || item.title || bookTitle;
+    ctx.font = `700 ${W >= 1100 ? 44 : 42}px 'Microsoft YaHei', sans-serif`;
+    ctx.fillStyle = "#ffffff";
+    const lines = wrapCanvasLines(ctx, headline, W - 96).slice(0, 3);
+    const baseY = H - 72 - lines.length * 54;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, 48, baseY + idx * 54);
+    });
+
+    ctx.font = "500 24px 'Microsoft YaHei', sans-serif";
+    ctx.fillStyle = "#ffd27a";
+    ctx.fillText(`《${bookTitle.slice(0, 18)}》 · ${item.cta || ""}`.slice(0, 40), 48, H - 40);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("画布导出失败");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${item.channel_id}-panel${panel.panel_index}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`已导出 ${item.channel_name} 成品配图（第 ${panel.panel_index} 格）`);
+  } catch (err) {
+    showError("导出渠道配图失败", err.message);
+  }
+}
+
 function renderDevice(item) {
   const dev = $("device");
   if (!item) {
     dev.innerHTML = "";
+    $("device-visual-bar").classList.add("hidden");
     return;
   }
   const t = escapeHtml(item.title);
@@ -6810,6 +7132,8 @@ function renderDevice(item) {
   const ex = item.extra_fields || {};
   const book = escapeHtml(state.analysis?.inferred_title || "");
   const excerpt = escapeHtml(($("novel-text").value || "").slice(0, 220));
+  const pickedPanel = resolveChannelPanel(item);
+  const pickedAsset = getChannelVisualAsset(pickedPanel, pickedPanel.dialogue_caption || item.cta);
   let html;
 
   switch (item.channel_id) {
@@ -6906,14 +7230,21 @@ function renderDevice(item) {
       </div>`;
       break;
     }
-    case "app_push":
+    case "app_push": {
+      const pushAsset = getChannelVisualAsset(pickedPanel, pickedPanel.dialogue_caption || item.title);
       html = `<div class="screen scr-lock">
         <div class="lock-time">${nowClock()}</div>
         <div class="lock-date">${escapeHtml(ex.send_timing || "睡前阅读高峰")}</div>
-        <div class="notif"><div class="notif-head"><img class="app-icon-sm" src="${appIconUrl()}" alt="番茄小说" />番茄小说<span>现在</span></div>
-          <div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
+        <div class="notif">
+          <div class="notif-head"><img class="app-icon-sm" src="${appIconUrl()}" alt="番茄小说" />番茄小说<span>现在</span></div>
+          <div class="notif-rich">
+            <div class="notif-copy"><div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
+            <img class="notif-thumb" data-visual-action="${pushAsset.isReal ? "zoom" : "comic"}" src="${escapeHtml(pushAsset.url)}" alt="第 ${pickedPanel.panel_index} 格 Push 缩略图" title="${pushAsset.isReal ? "点击放大分镜图" : "点击前往漫画分镜生成实图"}" />
+          </div>
+        </div>
       </div>`;
       break;
+    }
     case "sms":
       html = `<div class="screen scr-sms">
         <div class="sms-top"><img class="sms-ava" src="${appIconUrl()}" alt="番茄小说" /><small>1069 番茄小说</small></div>
@@ -6925,22 +7256,9 @@ function renderDevice(item) {
       </div>`;
       break;
     case "wechat_group": {
-      const grpPanel = resolveGroupPanel(ex.attach_panel_tip, item);
-      const grpImgUrl = getPanelImageUrl(grpPanel.panel_index);
-      const activeStyle =
-        state.visualStyle === "自动匹配"
-          ? state.analysis?.suggested_visual_style || "全彩条漫"
-          : state.visualStyle;
-      const previewImgUrl =
-        grpImgUrl ||
-        buildStaticPanelSvgDataUrl(
-          grpPanel,
-          activeStyle,
-          grpPanel.dialogue_caption || "点击前往漫画分镜生成成图"
-        );
-      const grpImgBlock = grpImgUrl
-        ? `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn" data-grp-img="${escapeHtml(grpImgUrl)}" data-grp-title="第 ${grpPanel.panel_index} 格分镜图" title="点击放大查看"><img src="${escapeHtml(grpImgUrl)}" alt="第 ${grpPanel.panel_index} 格分镜图" /></button></div>`
-        : `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn is-preview" data-goto-comic="1" title="点击前往漫画分镜生成成图"><img src="${previewImgUrl}" alt="第 ${grpPanel.panel_index} 格分镜预览图" /></button></div>`;
+      const grpImgBlock = pickedAsset.isReal
+        ? `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn" data-grp-img="${escapeHtml(pickedAsset.url)}" data-grp-title="第 ${pickedPanel.panel_index} 格分镜图" title="点击放大查看"><img src="${escapeHtml(pickedAsset.url)}" alt="第 ${pickedPanel.panel_index} 格分镜图" /></button></div>`
+        : `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn is-preview" data-goto-comic="1" title="点击前往漫画分镜生成成图"><img src="${pickedAsset.url}" alt="第 ${pickedPanel.panel_index} 格分镜预览图" /></button></div>`;
       html = `<div class="screen scr-group">
         <div class="grp-top">番茄书友追更群</div>
         <div class="grp-body">
@@ -6968,6 +7286,9 @@ function renderDevice(item) {
       html = `<div class="screen scr-modal">
         <div class="read-text">${excerpt}</div>
         <div class="modal-shade"><div class="inapp">
+          <div class="inapp-hero" data-visual-action="${pickedAsset.isReal ? "zoom" : "comic"}" title="${pickedAsset.isReal ? "点击放大分镜图" : "点击前往漫画分镜生成实图"}">
+            <img src="${escapeHtml(pickedAsset.url)}" alt="第 ${pickedPanel.panel_index} 格弹窗视觉图" />
+          </div>
           <span class="inapp-badge">追更提醒</span>
           <div class="inapp-title">${t}</div>
           <div class="inapp-body">${b}</div>
@@ -6980,8 +7301,14 @@ function renderDevice(item) {
       html = `<div class="screen scr-read">
         <div class="read-text">${excerpt}</div>
         <div class="read-end">本 章 完</div>
-        <div class="read-card"><div class="read-card-title">${t}</div><div class="read-card-body">${b}</div>
-          <div class="read-cta">${escapeHtml(ex.action_prompt || item.cta)}</div></div>
+        <div class="read-card">
+          <div class="read-card-hero" data-visual-action="${pickedAsset.isReal ? "zoom" : "comic"}" title="${pickedAsset.isReal ? "点击放大分镜图" : "点击前往漫画分镜生成实图"}">
+            <img src="${escapeHtml(pickedAsset.url)}" alt="第 ${pickedPanel.panel_index} 格下章剧透图" />
+            <span class="read-hero-tag">下章名场面 · 第 ${pickedPanel.panel_index} 格</span>
+          </div>
+          <div class="read-card-title">${t}</div><div class="read-card-body">${b}</div>
+          <div class="read-cta">${escapeHtml(ex.action_prompt || item.cta)}</div>
+        </div>
       </div>`;
       break;
     default:
@@ -7018,6 +7345,18 @@ function renderDevice(item) {
       }
     });
   });
+
+  dev.querySelectorAll("[data-visual-action]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (el.dataset.visualAction === "zoom" && pickedAsset.isReal) {
+        openLightbox(`${item.channel_name} · 第 ${pickedPanel.panel_index} 格配图`, pickedAsset.url, `${item.channel_id}-panel.png`);
+      } else {
+        setPane("comic");
+      }
+    });
+  });
+
+  renderDeviceVisualBar(item);
 }
 
 function buildVerdictState(item) {
@@ -7275,8 +7614,10 @@ async function exportShareHtml() {
       offerValue: $("offer-select").value,
       offerCustom: $("offer-custom").value,
       crmStage: state.crmStage,
+      crmSubScenario: state.crmSubScenario,
       visualStyle: state.visualStyle,
       panelCount: state.panelCount,
+      channelPanelOverrides: state.channelPanelOverrides,
       analysis: state.analysis,
       comicResult: comicClone,
       copyResult: state.copyResult,
@@ -7470,7 +7811,9 @@ async function init() {
     if (snap.offerCustom) $("offer-custom").value = snap.offerCustom;
     $("offer-custom").classList.toggle("hidden", $("offer-select").value !== "custom");
     updateCharCount();
+    if (snap.crmSubScenario) state.crmSubScenario = snap.crmSubScenario;
     if (snap.crmStage) selectStage(snap.crmStage);
+    if (snap.channelPanelOverrides) state.channelPanelOverrides = snap.channelPanelOverrides;
     if (snap.visualStyle) state.visualStyle = snap.visualStyle;
     if (snap.panelCount) state.panelCount = snap.panelCount;
     if (snap.analysis) {

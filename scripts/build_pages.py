@@ -19,6 +19,7 @@ from backend.crm_rules import (  # noqa: E402
     OFFER_PRESETS,
     UNAUTHORIZED_OFFER_WORDS,
     VISUAL_STYLES,
+    list_sub_scenarios_for_stage,
 )
 from backend.sample_data import (  # noqa: E402
     SAMPLE_NOVELS,
@@ -49,6 +50,17 @@ def build_static_payload() -> dict:
                 "comic_breakpoint_rule": spec.comic_breakpoint_rule,
                 "cta_framework": list(spec.cta_framework),
                 "default_channels": list(spec.default_channels),
+                "sub_scenarios": [
+                    {
+                        "scenario_id": sub.scenario_id,
+                        "label": sub.label,
+                        "trigger": sub.trigger,
+                        "user_state": sub.user_state,
+                        "strategy_hint": sub.strategy_hint,
+                        "kpi": sub.kpi,
+                    }
+                    for sub in list_sub_scenarios_for_stage(spec.stage_id)
+                ],
             }
             for spec in CRM_STAGES.values()
         ],

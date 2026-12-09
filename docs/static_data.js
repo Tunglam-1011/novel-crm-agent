@@ -19,6 +19,32 @@ window.__STATIC_SHARE_DATA__ = {
           "douyin",
           "xiaohongshu",
           "wechat_oa"
+        ],
+        "sub_scenarios": [
+          {
+            "scenario_id": "cold_feed",
+            "label": "冷启动泛流量",
+            "trigger": "公域信息流随机刷到",
+            "user_state": "无预设期待，前两秒决定滑走还是停留",
+            "strategy_hint": "弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作",
+            "kpi": "点击进端率 / 3秒完播"
+          },
+          {
+            "scenario_id": "genre_interest",
+            "label": "同题材兴趣潜客",
+            "trigger": "近期搜过或看过同类题材",
+            "user_state": "偏好明确但对千篇一律的套路审美疲劳",
+            "strategy_hint": "突出本文区别于同类老套路的反杀细节、人设反差或信息差爽点",
+            "kpi": "搜书进章率"
+          },
+          {
+            "scenario_id": "hot_rank_spill",
+            "label": "爆款榜单借势",
+            "trigger": "热门榜/话题飙升期外部扩散",
+            "user_state": "被热议口碑吸引，想快速验证值不值得追",
+            "strategy_hint": "用一句话点清整段最出圈名场面，顺带给出试读直达路径",
+            "kpi": "加书架留存率"
+          }
         ]
       },
       {
@@ -38,6 +64,32 @@ window.__STATIC_SHARE_DATA__ = {
           "app_push",
           "sms",
           "wechat_group"
+        ],
+        "sub_scenarios": [
+          {
+            "scenario_id": "light_dormant",
+            "label": "轻度断更 3-7天",
+            "trigger": "连续 3 到 7 天未打开本书",
+            "user_state": "还记得主角与核心矛盾，但上次停在平缓过渡章",
+            "strategy_hint": "不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回",
+            "kpi": "次日回流点击率"
+          },
+          {
+            "scenario_id": "deep_dormant",
+            "label": "深度流失 15天+",
+            "trigger": "超过 15 天未登录或弃书已久",
+            "user_state": "已模糊前期人设与恩怨线，仅靠单句台词缺乏代入感",
+            "strategy_hint": "先用十余字精炼唤起核心冲突记忆，再接大反转与福利/强钩子拉回",
+            "kpi": "30日沉默激活率"
+          },
+          {
+            "scenario_id": "chapter_update",
+            "label": "大章高潮更新",
+            "trigger": "收藏书籍迎来关键反杀/揭秘大章",
+            "user_state": "曾加入书架等养肥，等待核心爽点集中兑现",
+            "strategy_hint": "强调“伏笔揭晓 / 正面算账”节点已到，引导直达最新高潮章",
+            "kpi": "直达末章阅读率"
+          }
         ]
       },
       {
@@ -56,6 +108,24 @@ window.__STATIC_SHARE_DATA__ = {
         "default_channels": [
           "in_app_modal",
           "chapter_end_guide"
+        ],
+        "sub_scenarios": [
+          {
+            "scenario_id": "trial_to_shelf",
+            "label": "试读未加书架",
+            "trigger": "读完试读开篇准备退出",
+            "user_state": "对剧情有点兴趣但尚未建立追更习惯",
+            "strategy_hint": "卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作",
+            "kpi": "加书架转化率"
+          },
+          {
+            "scenario_id": "mid_book_engage",
+            "label": "连载追更促活",
+            "trigger": "章末短暂停留或出现付费/解锁犹豫",
+            "user_state": "已投入阅读成本，需要明确下一章爽点预期推动连读",
+            "strategy_hint": "承接上一秒对话给出下章具体对抗预告，用短动词完成顺滑连读",
+            "kpi": "下一章续读率"
+          }
         ]
       }
     ],
@@ -291,7 +361,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
             "escalation": "庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
             "cliffhanger": "满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-            "why_fit_crm": "开篇直接进入退婚对峙与门外抢亲，满足【公域拉新】读者对快节奏反杀的偏好。",
+            "why_fit_crm": "面向【公域拉新 · 冷启动泛流量】（公域信息流随机刷到），直接进入退婚对峙与抢亲反转。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -379,7 +449,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
             "escalation": "庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
             "cliffhanger": "满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-            "why_fit_crm": "开篇直接进入退婚对峙与门外抢亲，满足【沉睡召回】读者对快节奏反杀的偏好。",
+            "why_fit_crm": "面向【沉睡召回 · 轻度断更 3-7天】（连续 3 到 7 天未打开本书），直接进入退婚对峙与抢亲反转。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -467,7 +537,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
             "escalation": "庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
             "cliffhanger": "满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-            "why_fit_crm": "开篇直接进入退婚对峙与门外抢亲，满足【追更转化】读者对快节奏反杀的偏好。",
+            "why_fit_crm": "面向【追更转化 · 试读未加书架】（读完试读开篇准备退出），直接进入退婚对峙与抢亲反转。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -557,7 +627,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
             "escalation": "我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
             "cliffhanger": "总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-            "why_fit_crm": "用十秒倒计时接上对面高薪邀约，适合【公域拉新】读者快速代入。",
+            "why_fit_crm": "面向【公域拉新 · 冷启动泛流量】（公域信息流随机刷到），十秒倒计时接高薪邀约快速代入。",
             "selected_climax_ids": [
               "climax_1",
               "climax_2",
@@ -645,7 +715,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
             "escalation": "我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
             "cliffhanger": "总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-            "why_fit_crm": "用十秒倒计时接上对面高薪邀约，适合【沉睡召回】读者快速代入。",
+            "why_fit_crm": "面向【沉睡召回 · 轻度断更 3-7天】（连续 3 到 7 天未打开本书），十秒倒计时接高薪邀约快速代入。",
             "selected_climax_ids": [
               "climax_1",
               "climax_2",
@@ -733,7 +803,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
             "escalation": "我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
             "cliffhanger": "总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-            "why_fit_crm": "用十秒倒计时接上对面高薪邀约，适合【追更转化】读者快速代入。",
+            "why_fit_crm": "面向【追更转化 · 试读未加书架】（读完试读开篇准备退出），十秒倒计时接高薪邀约快速代入。",
             "selected_climax_ids": [
               "climax_1",
               "climax_2",
@@ -823,7 +893,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
             "escalation": "病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
             "cliffhanger": "门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-            "why_fit_crm": "用身份认知错位制造悬念，适合吸引【公域拉新】读者点击下文。",
+            "why_fit_crm": "面向【公域拉新 · 冷启动泛流量】（公域信息流随机刷到），用身份认知错位制造悬念吸引点击。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -898,7 +968,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
             "escalation": "病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
             "cliffhanger": "门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-            "why_fit_crm": "用身份认知错位制造悬念，适合吸引【沉睡召回】读者点击下文。",
+            "why_fit_crm": "面向【沉睡召回 · 轻度断更 3-7天】（连续 3 到 7 天未打开本书），用身份认知错位制造悬念吸引点击。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -973,7 +1043,7 @@ window.__STATIC_SHARE_DATA__ = {
             "opening_hook": "深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
             "escalation": "病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
             "cliffhanger": "门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-            "why_fit_crm": "用身份认知错位制造悬念，适合吸引【追更转化】读者点击下文。",
+            "why_fit_crm": "面向【追更转化 · 试读未加书架】（读完试读开篇准备退出），用身份认知错位制造悬念吸引点击。",
             "selected_climax_ids": [
               "climax_3",
               "climax_1",
@@ -1954,7 +2024,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2084,7 +2154,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2216,7 +2286,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2304,7 +2374,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2394,7 +2464,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2459,7 +2529,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -2528,7 +2598,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2658,7 +2728,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -2790,7 +2860,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2878,7 +2948,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -2968,7 +3038,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -3033,7 +3103,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -3102,7 +3172,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -3232,7 +3302,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向尚未接触本书的泛题材潜在新客：挑开篇信息差明显、人物处境反差大、一两句话就能看懂敌我冲突的片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -3364,7 +3434,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -3452,7 +3522,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向曾阅读或加书架但近7-30天未回访的流失/沉睡用户：优先挑选主角反击蓄力、反派露出马脚或剧情即将反转的“半截高潮点”，唤起追看惯性，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -3542,7 +3612,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -3607,7 +3677,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向正在连读免费章节尾部的高意向活跃读者：优先挑选情绪峰值最高、伏笔即将兑现且留下不可预测后果的卡点片段，并按各平台原生载体分别编排表现形式。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",

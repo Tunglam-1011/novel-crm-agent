@@ -1,5 +1,27 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 细化 CRM 触达细分场景、全触点复用漫画图与渠道成品配图导出
+
+### 改动原因
+- `01 素材` 触达目标仅有 3 个大阶段，缺乏触发时机与用户细分状态区分；同时已生成的 3 到 5 格漫画图仅用于拉新与社群，App Push、站内弹窗、章末引导等高转化触点仍缺少视觉复用与成品配图导出能力。
+
+### 改动内容
+- 回滚基线为提交 `7898d7c`。
+- **CRM 细分人群与触发场景**：
+  - 在 `backend/crm_rules.py` 新增 `CRMSubScenario` 与 `CRM_SUB_SCENARIOS`，为三大阶段共补充 8 个典型触达场景（含触发时机、用户状态、策略侧重与核心指标），并通过 `/api/metadata` 与 `scripts/build_pages.py` 暴露。
+  - 在 `backend/schemas.py`、`backend/prompts/` 与 `backend/sample_data.py` 透传 `crm_sub_scenario` 并写入提示词及离线演示理由中。
+  - 在 `frontend/index.html`、`frontend/styles.css` 与 `frontend/app.js` 的 `01 素材` 新增阶段联动的 `#sub-scenario-chips` 与 `#sub-scenario-meta` 展示，并在 `02 策划` 与 `03 渠道内容` 标签同步显示当前细分场景。
+- **全触点漫画图复用与成品导出**：
+  - 在 `frontend/app.js` 与 `frontend/styles.css` 为 `App Push` 增加右侧漫画缩略图（`.notif-rich` / `.notif-thumb`）、为 `站内弹窗` 增加顶部漫画视觉头图（`.inapp-hero`）、为 `章末引导` 增加下章名场面剧透图（`.read-card-hero`）。
+  - 在手机预览下方新增 `#device-visual-bar`：非短信渠道支持按渠道单独切换配图格号（`#device-panel-picker`），并可通过 `#btn-export-channel-img`（HTML5 `<canvas>` 离线合成带品牌角标与大字标题的 9:12 / 16:9 / 1:1 PNG 成品配图）直接下载。
+  - 补充修复了初测发现的 `getPanelImageUrl` 缺失问题并同步重建 `docs/`。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`（含 `docs/share.html`）。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过。
+- 浏览器演示模式初测确认 `01 素材` 与 `02 策划` 细分场景切换与透传正常；补回 `getPanelImageUrl` 后，因 C 盘可用空间为 0 GB 导致浏览器代理无法落盘二次复核消息与截图。
+
 ## 2026-12-09 修复中文引号导致的 JSON 解析失败与分镜 max_tokens 放宽
 
 ### 改动原因

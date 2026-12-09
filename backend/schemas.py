@@ -34,6 +34,7 @@ class NovelInputRequest(BaseModel):
     genre: Optional[str] = Field(default=None, max_length=60)
     target_audience: str = Field(default="18-30 女性", max_length=60)
     crm_stage: CRMStage = Field(default="acquisition")
+    crm_sub_scenario: Optional[str] = Field(default=None, max_length=60)
     visual_style: str = Field(default="自动匹配", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
     content_format: Optional[str] = Field(default=None, max_length=60)
@@ -138,6 +139,7 @@ class GenerateComicRequest(BaseModel):
     genre: str = Field(default="综合题材", max_length=60)
     target_audience: str
     crm_stage: CRMStage
+    crm_sub_scenario: Optional[str] = Field(default=None, max_length=60)
     visual_style: str = Field(default="全彩条漫", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
     content_format: Optional[str] = Field(default=None, max_length=60)
@@ -205,6 +207,7 @@ class GenerateCopyRequest(BaseModel):
     genre: str = Field(default="综合题材", max_length=60)
     target_audience: str
     crm_stage: CRMStage
+    crm_sub_scenario: Optional[str] = Field(default=None, max_length=60)
     channels: List[str] = Field(default_factory=list)
     panel_count: int = Field(default=4, ge=3, le=6)
     content_format: Optional[str] = Field(default=None, max_length=60)

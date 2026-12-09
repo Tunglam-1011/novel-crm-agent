@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from backend.crm_rules import get_stage_spec
+from backend.crm_rules import get_stage_spec, get_sub_scenario
 from backend.schemas import NovelInputRequest
 
 
 def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
     """Return (system_prompt, user_prompt) for Stage 1 analysis."""
     stage_spec = get_stage_spec(req.crm_stage)
+    sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
 
     system_prompt = (
         "你是资深网文平台 CRM 内容策划总监，擅长拆解中文网络小说的人物关系、情绪爽点、"
@@ -32,6 +33,7 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
 {genre_line}
 - 目标客群：{req.target_audience}
 - 当前 CRM 触达阶段：{stage_spec.stage_label}（{stage_spec.stage_id}）
+- 细分人群与触发场景：{sub_scenario.label}（触发时机：{sub_scenario.trigger}；用户状态：{sub_scenario.user_state}；选点侧重：{sub_scenario.strategy_hint}；核心指标：{sub_scenario.kpi}）
 - 阶段目标人群特征：{stage_spec.target_segment} — {stage_spec.user_mindset}
 - 本阶段选点准则：{stage_spec.hook_selection_rule}
 - 计划分镜格数：{req.panel_count} 格（将直接用于分镜脚本与多平台原生载体适配）

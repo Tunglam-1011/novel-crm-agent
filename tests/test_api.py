@@ -53,6 +53,12 @@ def test_root_and_metadata_endpoints(monkeypatch, tmp_path: Path):
     assert meta_res.status_code == 200
     meta = meta_res.json()
     assert len(meta["crm_stages"]) == 3
+    assert all(len(st.get("sub_scenarios") or []) >= 2 for st in meta["crm_stages"])
+    assert all(
+        sub.get("scenario_id") and sub.get("trigger") and sub.get("kpi")
+        for st in meta["crm_stages"]
+        for sub in st["sub_scenarios"]
+    )
     assert len(meta["channels"]) == 8
     assert all(ch.get("format_label") and ch.get("media_type") for ch in meta["channels"])
     assert len(meta["sample_novels"]) == 3

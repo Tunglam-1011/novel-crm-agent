@@ -85,6 +85,19 @@ class CRMStageSpec:
     default_channels: tuple[str, ...]
 
 
+@dataclass(frozen=True)
+class CRMSubScenario:
+    """Fine-grained CRM trigger scenario and audience state within a stage."""
+
+    scenario_id: str
+    stage: CRMStage
+    label: str
+    trigger: str
+    user_state: str
+    strategy_hint: str
+    kpi: str
+
+
 CHANNEL_SPECS: Dict[str, ChannelSpec] = {
     "douyin": ChannelSpec(
         channel_id="douyin",
@@ -253,6 +266,97 @@ def estimate_video_duration(panel_count: int) -> str:
 def get_stage_spec(stage: CRMStage) -> CRMStageSpec:
     """Return CRM stage specification."""
     return CRM_STAGES[stage]
+
+
+CRM_SUB_SCENARIOS: Dict[str, CRMSubScenario] = {
+    "cold_feed": CRMSubScenario(
+        scenario_id="cold_feed",
+        stage="acquisition",
+        label="冷启动泛流量",
+        trigger="公域信息流随机刷到",
+        user_state="无预设期待，前两秒决定滑走还是停留",
+        strategy_hint="弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作",
+        kpi="点击进端率 / 3秒完播",
+    ),
+    "genre_interest": CRMSubScenario(
+        scenario_id="genre_interest",
+        stage="acquisition",
+        label="同题材兴趣潜客",
+        trigger="近期搜过或看过同类题材",
+        user_state="偏好明确但对千篇一律的套路审美疲劳",
+        strategy_hint="突出本文区别于同类老套路的反杀细节、人设反差或信息差爽点",
+        kpi="搜书进章率",
+    ),
+    "hot_rank_spill": CRMSubScenario(
+        scenario_id="hot_rank_spill",
+        stage="acquisition",
+        label="爆款榜单借势",
+        trigger="热门榜/话题飙升期外部扩散",
+        user_state="被热议口碑吸引，想快速验证值不值得追",
+        strategy_hint="用一句话点清整段最出圈名场面，顺带给出试读直达路径",
+        kpi="加书架留存率",
+    ),
+    "light_dormant": CRMSubScenario(
+        scenario_id="light_dormant",
+        stage="recall",
+        label="轻度断更 3-7天",
+        trigger="连续 3 到 7 天未打开本书",
+        user_state="还记得主角与核心矛盾，但上次停在平缓过渡章",
+        strategy_hint="不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回",
+        kpi="次日回流点击率",
+    ),
+    "deep_dormant": CRMSubScenario(
+        scenario_id="deep_dormant",
+        stage="recall",
+        label="深度流失 15天+",
+        trigger="超过 15 天未登录或弃书已久",
+        user_state="已模糊前期人设与恩怨线，仅靠单句台词缺乏代入感",
+        strategy_hint="先用十余字精炼唤起核心冲突记忆，再接大反转与福利/强钩子拉回",
+        kpi="30日沉默激活率",
+    ),
+    "chapter_update": CRMSubScenario(
+        scenario_id="chapter_update",
+        stage="recall",
+        label="大章高潮更新",
+        trigger="收藏书籍迎来关键反杀/揭秘大章",
+        user_state="曾加入书架等养肥，等待核心爽点集中兑现",
+        strategy_hint="强调“伏笔揭晓 / 正面算账”节点已到，引导直达最新高潮章",
+        kpi="直达末章阅读率",
+    ),
+    "trial_to_shelf": CRMSubScenario(
+        scenario_id="trial_to_shelf",
+        stage="conversion",
+        label="试读未加书架",
+        trigger="读完试读开篇准备退出",
+        user_state="对剧情有点兴趣但尚未建立追更习惯",
+        strategy_hint="卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作",
+        kpi="加书架转化率",
+    ),
+    "mid_book_engage": CRMSubScenario(
+        scenario_id="mid_book_engage",
+        stage="conversion",
+        label="连载追更促活",
+        trigger="章末短暂停留或出现付费/解锁犹豫",
+        user_state="已投入阅读成本，需要明确下一章爽点预期推动连读",
+        strategy_hint="承接上一秒对话给出下章具体对抗预告，用短动词完成顺滑连读",
+        kpi="下一章续读率",
+    ),
+}
+
+
+def list_sub_scenarios_for_stage(stage: CRMStage) -> List[CRMSubScenario]:
+    """Return ordered sub-scenarios belonging to the given CRM stage."""
+    return [sub for sub in CRM_SUB_SCENARIOS.values() if sub.stage == stage]
+
+
+def get_sub_scenario(stage: CRMStage, scenario_id: str | None) -> CRMSubScenario:
+    """Resolve requested sub-scenario matching stage, falling back to first stage scenario."""
+    if scenario_id and scenario_id in CRM_SUB_SCENARIOS:
+        matched = CRM_SUB_SCENARIOS[scenario_id]
+        if matched.stage == stage:
+            return matched
+    candidates = list_sub_scenarios_for_stage(stage)
+    return candidates[0]
 
 
 def resolve_channels(stage: CRMStage, requested_channels: List[str] | None) -> List[ChannelSpec]:

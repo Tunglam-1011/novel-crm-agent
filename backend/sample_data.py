@@ -8,6 +8,7 @@ from backend.crm_rules import (
     CHANNEL_SPECS,
     estimate_video_duration,
     get_stage_spec,
+    get_sub_scenario,
     is_no_offer,
     resolve_channels,
     validate_channel_copy,
@@ -102,6 +103,7 @@ SAMPLE_NOVELS: List[Dict[str, Any]] = [
 def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
     """Return a rich offline Stage 1 analysis fixture explicitly tagged as mock_preview."""
     stage_spec = get_stage_spec(req.crm_stage)
+    sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
     inferred_title = req.novel_title or "嫡女重生：退婚那日，摄政王在门外等我"
 
     if "陈默" in req.novel_text:
@@ -133,7 +135,7 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
                     opening_hook="深夜新收的失忆病人，在病历背面画满了我三年前失踪妹妹的暗号",
                     escalation="病房空无一人只留墙上刻字警告，我冲进监控室却看到昨晚的自己换上了病号服",
                     cliffhanger="门外脚步声停下，值班护士看着我轻声问：404号，该吃今晚的镇静剂了",
-                    why_fit_crm=f"用身份认知错位制造悬念，适合吸引【{stage_spec.stage_label}】读者点击下文。",
+                    why_fit_crm=f"面向【{stage_spec.stage_label} · {sub_scenario.label}】（{sub_scenario.trigger}），用身份认知错位制造悬念吸引点击。",
                     selected_climax_ids=["climax_3", "climax_1", "climax_2"],
                 ),
             ],
@@ -168,7 +170,7 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
                     opening_hook="熬三个通宵写的风控模型被改了署名，总监当着合伙人的面让我明天走人",
                     escalation="我签完离职单放下门禁卡，只留了一句十秒后密钥自动解绑，随后大屏全线飙红",
                     cliffhanger="总监慌神想拦人，玻璃门外却站着对家私募掌门人：车在楼下，千万年薪等你签字",
-                    why_fit_crm=f"用十秒倒计时接上对面高薪邀约，适合【{stage_spec.stage_label}】读者快速代入。",
+                    why_fit_crm=f"面向【{stage_spec.stage_label} · {sub_scenario.label}】（{sub_scenario.trigger}），十秒倒计时接高薪邀约快速代入。",
                     selected_climax_ids=["climax_1", "climax_2", "climax_3"],
                 ),
                 HookPlan(
@@ -211,7 +213,7 @@ def build_mock_analysis(req: NovelInputRequest) -> AnalyzeResponse:
                 opening_hook="红烛刚燃到第三寸，她睁眼认出庶妹端来的合卺茶就是前世毒哑自己的索命汤",
                 escalation="庶妹还在笑眯眯劝饮，她没接茶盏，反手把桌面婚书扯成两半：这门亲事侯府高攀不起",
                 cliffhanger="满堂嘲笑没人敢娶时，朱漆大门被风雪推开，门外摄政王摘下狐裘：顾家不要的，本王来娶",
-                why_fit_crm=f"开篇直接进入退婚对峙与门外抢亲，满足【{stage_spec.stage_label}】读者对快节奏反杀的偏好。",
+                why_fit_crm=f"面向【{stage_spec.stage_label} · {sub_scenario.label}】（{sub_scenario.trigger}），直接进入退婚对峙与抢亲反转。",
                 selected_climax_ids=["climax_3", "climax_1", "climax_2"],
             ),
             HookPlan(
@@ -416,6 +418,7 @@ def _build_video_segments(
 def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
     """Return stage-differentiated, platform-native offline preview copy with compliance validation."""
     stage_spec = get_stage_spec(req.crm_stage)
+    sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
     channels = resolve_channels(req.crm_stage, req.channels)
     title = req.novel_title
     hook = req.selected_hook
@@ -977,7 +980,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
         model_used="offline-preview-fixture",
         crm_stage=req.crm_stage,
         stage_label=stage_spec.stage_label,
-        strategy_rationale=f"面向{stage_spec.target_segment}：{stage_spec.hook_selection_rule}，并按各平台原生载体分别编排表现形式。",
+        strategy_rationale=f"面向【{stage_spec.stage_label} · {sub_scenario.label}】（触发：{sub_scenario.trigger}）：{sub_scenario.strategy_hint}，核心关注「{sub_scenario.kpi}」。",
         cta_framework=list(stage_spec.cta_framework),
         channel_copies=items,
     )

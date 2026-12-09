@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import List
 
-from backend.crm_rules import ChannelSpec, estimate_video_duration, get_stage_spec, is_no_offer
+from backend.crm_rules import ChannelSpec, estimate_video_duration, get_stage_spec, get_sub_scenario, is_no_offer
 from backend.schemas import GenerateCopyRequest
 
 
@@ -15,6 +15,7 @@ def build_copy_prompts(
 ) -> tuple[str, str]:
     """Return (system_prompt, user_prompt) for Track B CRM native-format generation."""
     stage_spec = get_stage_spec(req.crm_stage)
+    sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
     hook_compact = {
         "name": req.selected_hook.name,
         "angle": req.selected_hook.angle,
@@ -92,6 +93,7 @@ def build_copy_prompts(
 - 福利权益设置：{req.offer_incentive}
 - 福利约束：{offer_rule}
 - 阶段名称：{stage_spec.stage_label}（{stage_spec.stage_id}）
+- 细分人群与触发时机：{sub_scenario.label}（触发：{sub_scenario.trigger}；用户状态：{sub_scenario.user_state}；转化侧重：{sub_scenario.strategy_hint}；核心指标：{sub_scenario.kpi}）
 - 触达人群：{stage_spec.target_segment}
 - 用户心理：{stage_spec.user_mindset}
 - CTA 分层骨架：{' -> '.join(stage_spec.cta_framework)}

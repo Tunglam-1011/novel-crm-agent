@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
-from backend.crm_rules import get_stage_spec
+from backend.crm_rules import get_stage_spec, get_sub_scenario
 from backend.schemas import GenerateComicRequest
 
 
 def build_comic_prompts(req: GenerateComicRequest) -> tuple[str, str]:
     """Return (system_prompt, user_prompt) for full Track A storyboard generation."""
     stage_spec = get_stage_spec(req.crm_stage)
+    sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
     characters_json = json.dumps([c.model_dump() for c in req.characters], ensure_ascii=False)
     climaxes_compact = [
         {"id": c.id, "title": c.title, "category": c.category, "source_quote": c.source_quote}
@@ -59,7 +60,7 @@ def build_comic_prompts(req: GenerateComicRequest) -> tuple[str, str]:
 - 题材 / 客群：{req.genre} / {req.target_audience}
 - 画面风格：{req.visual_style}
 - 目标格数：{req.panel_count} 格
-- CRM 触达阶段：{stage_spec.stage_label}
+- CRM 触达阶段：{stage_spec.stage_label} · {sub_scenario.label}（触发：{sub_scenario.trigger}；视觉节奏侧重：{sub_scenario.strategy_hint}）
 - 本阶段漫画断点要求：{stage_spec.comic_breakpoint_rule}
 
 【输出 JSON Schema 要求】

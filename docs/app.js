@@ -63,6 +63,7 @@ const state = {
   isDemoMode: false,
   view: "source",
   crmStage: "acquisition",
+  crmSubScenario: null,
   selectedChannels: new Set(),
   visualStyle: "自动匹配",
   panelCount: 4,
@@ -86,6 +87,7 @@ const state = {
   activeCopyChannelId: null,
   activeVideoSegIndex: 0,
   activeXhsSlideIndex: 0,
+  channelPanelOverrides: {},
   expandedPanelPrompts: new Set(),
   activeCfgTab: "llm",
   llmOverride: loadStoredConfig(),
@@ -796,6 +798,11 @@ function stageSpec(stageId) {
   return (state.metadata?.crm_stages || []).find((s) => s.stage_id === stageId);
 }
 
+function subScenarioSpec(stageId, scenarioId) {
+  const subs = stageSpec(stageId)?.sub_scenarios || [];
+  return subs.find((sub) => sub.scenario_id === scenarioId) || subs[0] || null;
+}
+
 function channelSpec(channelId) {
   return (state.metadata?.channels || []).find((c) => c.channel_id === channelId);
 }
@@ -902,8 +909,35 @@ function selectStage(stageId) {
   state.crmStage = stageId;
   const spec = stageSpec(stageId);
   state.selectedChannels = new Set(spec ? spec.default_channels : []);
+  const currentSub = (spec?.sub_scenarios || []).find((s) => s.scenario_id === state.crmSubScenario);
+  state.crmSubScenario = currentSub ? currentSub.scenario_id : spec?.sub_scenarios?.[0]?.scenario_id || null;
   renderJourney();
+  renderSubScenarios();
   renderChannelChips();
+}
+
+function renderSubScenarios() {
+  const box = $("sub-scenario-chips");
+  const metaEl = $("sub-scenario-meta");
+  const subs = stageSpec(state.crmStage)?.sub_scenarios || [];
+  box.innerHTML = "";
+  const active = subScenarioSpec(state.crmStage, state.crmSubScenario);
+  if (active) state.crmSubScenario = active.scenario_id;
+  subs.forEach((sub) => {
+    const on = sub.scenario_id === state.crmSubScenario;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (on ? " is-on" : "");
+    b.title = sub.strategy_hint || sub.trigger;
+    b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = `${on ? `<span class="tick">${ICON_CHECK}</span>` : ""}<span>${escapeHtml(sub.label)}</span>`;
+    b.addEventListener("click", () => {
+      state.crmSubScenario = sub.scenario_id;
+      renderSubScenarios();
+    });
+    box.appendChild(b);
+  });
+  metaEl.textContent = active ? `触发：${active.trigger} · 核心指标：${active.kpi}` : "";
 }
 
 function renderChannelChips() {
@@ -975,6 +1009,7 @@ function collectInput() {
     genre: null,
     target_audience: $("audience-select").value,
     crm_stage: state.crmStage,
+    crm_sub_scenario: state.crmSubScenario,
     visual_style: state.visualStyle,
     panel_count: state.panelCount,
     offer_incentive: getOfferIncentive(),
@@ -1046,7 +1081,10 @@ function renderPlan() {
   $("plan-summary").textContent = d.chapter_summary;
   $("plan-conflict").textContent = d.core_conflict;
   const spec = stageSpec(d.crm_stage);
-  $("hook-stage-tag").textContent = spec ? `面向 ${spec.stage_label}` : d.crm_stage;
+  const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
+  $("hook-stage-tag").textContent = spec
+    ? `面向 ${spec.stage_label}${sub ? ` · ${sub.label}` : ""}`
+    : d.crm_stage;
 
   $("cast-list").innerHTML = d.characters
     .map(
@@ -1190,6 +1228,7 @@ function buildComicRequest(extra = {}) {
     genre: resolvedGenre,
     target_audience: input.target_audience,
     crm_stage: state.analysis.crm_stage,
+    crm_sub_scenario: state.crmSubScenario,
     visual_style: resolvedStyle,
     panel_count: input.panel_count,
     chapter_summary: state.analysis.chapter_summary || null,
@@ -1213,6 +1252,7 @@ function buildCopyRequest(stageId) {
     genre: resolvedGenre,
     target_audience: input.target_audience,
     crm_stage: stageId,
+    crm_sub_scenario: state.crmSubScenario,
     channels,
     panel_count: input.panel_count,
     core_conflict: state.analysis.core_conflict,
@@ -1673,7 +1713,9 @@ function renderCopy() {
   $("copy-empty").classList.add("hidden");
   $("copy-content").classList.remove("hidden");
 
-  $("copy-stage-badge").textContent = `当前目标 · ${d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage}`;
+  const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
+  const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
+  $("copy-stage-badge").textContent = `当前目标 · ${stageText}${sub ? ` · ${sub.label}` : ""}`;
 
   $("copy-rationale").textContent = d.strategy_rationale;
   $("copy-cta").innerHTML = (d.cta_framework || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
@@ -1712,16 +1754,36 @@ function appIconUrl() {
   return window.__STATIC_APP_ICON__ || (state.isStaticMode ? "./tomato-icon.webp" : "/static/tomato-icon.webp");
 }
 
-function resolveGroupPanel(tipText, item) {
+function getActiveVisualStyle() {
+  return state.visualStyle === "自动匹配"
+    ? state.analysis?.suggested_visual_style || "全彩条漫"
+    : state.visualStyle;
+}
+
+function resolveChannelPanel(item) {
   const panels = state.comicResult?.panels || [];
-  const match = String(tipText || "").match(/第\s*(\d+)\s*格/);
-  const desiredIdx = match ? Number(match[1]) : panels.length || state.panelCount || 4;
+  const total = panels.length || state.panelCount || 4;
+  let desiredIdx = state.channelPanelOverrides?.[item.channel_id];
+  if (!desiredIdx) {
+    if (item.channel_id === "douyin") {
+      desiredIdx = item.video_segments?.[state.activeVideoSegIndex || 0]?.panel_index || (state.activeVideoSegIndex + 1);
+    } else if (item.channel_id === "xiaohongshu") {
+      desiredIdx = Math.min((state.activeXhsSlideIndex || 0) + 1, total);
+    } else if (item.channel_id === "wechat_group") {
+      const m = String(item.extra_fields?.attach_panel_tip || "").match(/第\s*(\d+)\s*格/);
+      desiredIdx = m ? Number(m[1]) : total;
+    } else if (item.channel_id === "in_app_modal" || item.channel_id === "chapter_end_guide") {
+      desiredIdx = total;
+    } else {
+      desiredIdx = panels.length >= 3 ? Math.min(3, total) : 1;
+    }
+  }
+  const safeIdx = Math.min(Math.max(Number(desiredIdx) || 1, 1), total);
   if (panels.length) {
-    const exact = panels.find((p) => p.panel_index === desiredIdx);
-    return exact || panels[panels.length - 1];
+    return panels.find((p) => Number(p.panel_index) === safeIdx) || panels[safeIdx - 1] || panels[0];
   }
   return {
-    panel_index: desiredIdx,
+    panel_index: safeIdx,
     title: item.title || "关键分镜预览",
     shot_type: "重点分镜",
     action_description: (item.body || item.cta || "").slice(0, 48),
@@ -1738,10 +1800,161 @@ function getPanelImageUrl(panelIndex) {
   return fallback?.phase2_spec?.image_url || "";
 }
 
+function getChannelVisualAsset(panel, fallbackCaption = "") {
+  const realUrl = getPanelImageUrl(panel.panel_index);
+  return {
+    url: realUrl || buildStaticPanelSvgDataUrl(panel, getActiveVisualStyle(), fallbackCaption || panel.dialogue_caption || "点击前往漫画分镜生成成图"),
+    isReal: Boolean(realUrl),
+  };
+}
+
+const CHANNEL_EXPORT_LABEL = {
+  douyin: "下载抖音竖屏封面",
+  xiaohongshu: "下载小红书封面图",
+  wechat_oa: "下载公众号配图",
+  app_push: "下载 Push 缩略图",
+  wechat_group: "下载社群配图卡",
+  in_app_modal: "下载弹窗视觉头图",
+  chapter_end_guide: "下载追更剧透卡",
+};
+
+function renderDeviceVisualBar(item) {
+  const bar = $("device-visual-bar");
+  const picker = $("device-panel-picker");
+  const exportBtn = $("btn-export-channel-img");
+  if (!item || item.channel_id === "sms") {
+    bar.classList.add("hidden");
+    return;
+  }
+  const panels = state.comicResult?.panels || [];
+  const total = panels.length || state.panelCount || 4;
+  const activePanel = resolveChannelPanel(item);
+  bar.classList.remove("hidden");
+  picker.innerHTML = "";
+  for (let i = 1; i <= total; i += 1) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "panel-pick-btn" + (Number(activePanel.panel_index) === i ? " is-on" : "");
+    btn.textContent = `第${i}格`;
+    btn.addEventListener("click", () => {
+      state.channelPanelOverrides[item.channel_id] = i;
+      if (item.channel_id === "douyin") {
+        state.activeVideoSegIndex = Math.min(i - 1, Math.max((item.video_segments || []).length - 1, 0));
+      }
+      if (item.channel_id === "xiaohongshu") {
+        state.activeXhsSlideIndex = Math.min(i - 1, 3);
+      }
+      renderDevice(item);
+    });
+    picker.appendChild(btn);
+  }
+  exportBtn.textContent = CHANNEL_EXPORT_LABEL[item.channel_id] || "下载本渠道配图";
+  exportBtn.onclick = () => exportChannelAssetPng(item);
+}
+
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const chars = Array.from(String(text || ""));
+  const lines = [];
+  let cur = "";
+  for (const ch of chars) {
+    if (ch === "\n") {
+      lines.push(cur);
+      cur = "";
+      continue;
+    }
+    const test = cur + ch;
+    if (ctx.measureText(test).width > maxWidth && cur) {
+      lines.push(cur);
+      cur = ch;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+async function exportChannelAssetPng(item) {
+  const panel = resolveChannelPanel(item);
+  const asset = getChannelVisualAsset(panel, panel.dialogue_caption || item.cta);
+  const ratioMap = {
+    xiaohongshu: [900, 1200],
+    douyin: [900, 1200],
+    in_app_modal: [1200, 675],
+    chapter_end_guide: [1200, 675],
+    wechat_oa: [1200, 675],
+    app_push: [900, 900],
+    wechat_group: [900, 900],
+  };
+  const [W, H] = ratioMap[item.channel_id] || [1080, 1080];
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.crossOrigin = "anonymous";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("加载分镜图片失败"));
+      el.src = asset.url;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+
+    const scale = Math.max(W / img.width, H / img.height);
+    const dw = img.width * scale;
+    const dh = img.height * scale;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+    const grad = ctx.createLinearGradient(0, H * 0.42, 0, H);
+    grad.addColorStop(0, "rgba(14,15,20,0)");
+    grad.addColorStop(1, "rgba(14,15,20,0.88)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    const bookTitle = state.analysis?.inferred_title || "番茄小说";
+    const badgeText = `番茄小说 · ${item.channel_name}`;
+    ctx.font = "600 24px 'Microsoft YaHei', sans-serif";
+    const badgeW = ctx.measureText(badgeText).width + 32;
+    ctx.fillStyle = "rgba(255, 90, 54, 0.94)";
+    ctx.beginPath();
+    ctx.roundRect(48, 44, badgeW, 44, 22);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(badgeText, 64, 74);
+
+    const ex = item.extra_fields || {};
+    const headline = ex.cover_line || item.title || bookTitle;
+    ctx.font = `700 ${W >= 1100 ? 44 : 42}px 'Microsoft YaHei', sans-serif`;
+    ctx.fillStyle = "#ffffff";
+    const lines = wrapCanvasLines(ctx, headline, W - 96).slice(0, 3);
+    const baseY = H - 72 - lines.length * 54;
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, 48, baseY + idx * 54);
+    });
+
+    ctx.font = "500 24px 'Microsoft YaHei', sans-serif";
+    ctx.fillStyle = "#ffd27a";
+    ctx.fillText(`《${bookTitle.slice(0, 18)}》 · ${item.cta || ""}`.slice(0, 40), 48, H - 40);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("画布导出失败");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${item.channel_id}-panel${panel.panel_index}.png`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`已导出 ${item.channel_name} 成品配图（第 ${panel.panel_index} 格）`);
+  } catch (err) {
+    showError("导出渠道配图失败", err.message);
+  }
+}
+
 function renderDevice(item) {
   const dev = $("device");
   if (!item) {
     dev.innerHTML = "";
+    $("device-visual-bar").classList.add("hidden");
     return;
   }
   const t = escapeHtml(item.title);
@@ -1750,6 +1963,8 @@ function renderDevice(item) {
   const ex = item.extra_fields || {};
   const book = escapeHtml(state.analysis?.inferred_title || "");
   const excerpt = escapeHtml(($("novel-text").value || "").slice(0, 220));
+  const pickedPanel = resolveChannelPanel(item);
+  const pickedAsset = getChannelVisualAsset(pickedPanel, pickedPanel.dialogue_caption || item.cta);
   let html;
 
   switch (item.channel_id) {
@@ -1846,14 +2061,21 @@ function renderDevice(item) {
       </div>`;
       break;
     }
-    case "app_push":
+    case "app_push": {
+      const pushAsset = getChannelVisualAsset(pickedPanel, pickedPanel.dialogue_caption || item.title);
       html = `<div class="screen scr-lock">
         <div class="lock-time">${nowClock()}</div>
         <div class="lock-date">${escapeHtml(ex.send_timing || "睡前阅读高峰")}</div>
-        <div class="notif"><div class="notif-head"><img class="app-icon-sm" src="${appIconUrl()}" alt="番茄小说" />番茄小说<span>现在</span></div>
-          <div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
+        <div class="notif">
+          <div class="notif-head"><img class="app-icon-sm" src="${appIconUrl()}" alt="番茄小说" />番茄小说<span>现在</span></div>
+          <div class="notif-rich">
+            <div class="notif-copy"><div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
+            <img class="notif-thumb" data-visual-action="${pushAsset.isReal ? "zoom" : "comic"}" src="${escapeHtml(pushAsset.url)}" alt="第 ${pickedPanel.panel_index} 格 Push 缩略图" title="${pushAsset.isReal ? "点击放大分镜图" : "点击前往漫画分镜生成实图"}" />
+          </div>
+        </div>
       </div>`;
       break;
+    }
     case "sms":
       html = `<div class="screen scr-sms">
         <div class="sms-top"><img class="sms-ava" src="${appIconUrl()}" alt="番茄小说" /><small>1069 番茄小说</small></div>
@@ -1865,22 +2087,9 @@ function renderDevice(item) {
       </div>`;
       break;
     case "wechat_group": {
-      const grpPanel = resolveGroupPanel(ex.attach_panel_tip, item);
-      const grpImgUrl = getPanelImageUrl(grpPanel.panel_index);
-      const activeStyle =
-        state.visualStyle === "自动匹配"
-          ? state.analysis?.suggested_visual_style || "全彩条漫"
-          : state.visualStyle;
-      const previewImgUrl =
-        grpImgUrl ||
-        buildStaticPanelSvgDataUrl(
-          grpPanel,
-          activeStyle,
-          grpPanel.dialogue_caption || "点击前往漫画分镜生成成图"
-        );
-      const grpImgBlock = grpImgUrl
-        ? `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn" data-grp-img="${escapeHtml(grpImgUrl)}" data-grp-title="第 ${grpPanel.panel_index} 格分镜图" title="点击放大查看"><img src="${escapeHtml(grpImgUrl)}" alt="第 ${grpPanel.panel_index} 格分镜图" /></button></div>`
-        : `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn is-preview" data-goto-comic="1" title="点击前往漫画分镜生成成图"><img src="${previewImgUrl}" alt="第 ${grpPanel.panel_index} 格分镜预览图" /></button></div>`;
+      const grpImgBlock = pickedAsset.isReal
+        ? `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn" data-grp-img="${escapeHtml(pickedAsset.url)}" data-grp-title="第 ${pickedPanel.panel_index} 格分镜图" title="点击放大查看"><img src="${escapeHtml(pickedAsset.url)}" alt="第 ${pickedPanel.panel_index} 格分镜图" /></button></div>`
+        : `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn is-preview" data-goto-comic="1" title="点击前往漫画分镜生成成图"><img src="${pickedAsset.url}" alt="第 ${pickedPanel.panel_index} 格分镜预览图" /></button></div>`;
       html = `<div class="screen scr-group">
         <div class="grp-top">番茄书友追更群</div>
         <div class="grp-body">
@@ -1908,6 +2117,9 @@ function renderDevice(item) {
       html = `<div class="screen scr-modal">
         <div class="read-text">${excerpt}</div>
         <div class="modal-shade"><div class="inapp">
+          <div class="inapp-hero" data-visual-action="${pickedAsset.isReal ? "zoom" : "comic"}" title="${pickedAsset.isReal ? "点击放大分镜图" : "点击前往漫画分镜生成实图"}">
+            <img src="${escapeHtml(pickedAsset.url)}" alt="第 ${pickedPanel.panel_index} 格弹窗视觉图" />
+          </div>
           <span class="inapp-badge">追更提醒</span>
           <div class="inapp-title">${t}</div>
           <div class="inapp-body">${b}</div>
@@ -1920,8 +2132,14 @@ function renderDevice(item) {
       html = `<div class="screen scr-read">
         <div class="read-text">${excerpt}</div>
         <div class="read-end">本 章 完</div>
-        <div class="read-card"><div class="read-card-title">${t}</div><div class="read-card-body">${b}</div>
-          <div class="read-cta">${escapeHtml(ex.action_prompt || item.cta)}</div></div>
+        <div class="read-card">
+          <div class="read-card-hero" data-visual-action="${pickedAsset.isReal ? "zoom" : "comic"}" title="${pickedAsset.isReal ? "点击放大分镜图" : "点击前往漫画分镜生成实图"}">
+            <img src="${escapeHtml(pickedAsset.url)}" alt="第 ${pickedPanel.panel_index} 格下章剧透图" />
+            <span class="read-hero-tag">下章名场面 · 第 ${pickedPanel.panel_index} 格</span>
+          </div>
+          <div class="read-card-title">${t}</div><div class="read-card-body">${b}</div>
+          <div class="read-cta">${escapeHtml(ex.action_prompt || item.cta)}</div>
+        </div>
       </div>`;
       break;
     default:
@@ -1958,6 +2176,18 @@ function renderDevice(item) {
       }
     });
   });
+
+  dev.querySelectorAll("[data-visual-action]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (el.dataset.visualAction === "zoom" && pickedAsset.isReal) {
+        openLightbox(`${item.channel_name} · 第 ${pickedPanel.panel_index} 格配图`, pickedAsset.url, `${item.channel_id}-panel.png`);
+      } else {
+        setPane("comic");
+      }
+    });
+  });
+
+  renderDeviceVisualBar(item);
 }
 
 function buildVerdictState(item) {
@@ -2215,8 +2445,10 @@ async function exportShareHtml() {
       offerValue: $("offer-select").value,
       offerCustom: $("offer-custom").value,
       crmStage: state.crmStage,
+      crmSubScenario: state.crmSubScenario,
       visualStyle: state.visualStyle,
       panelCount: state.panelCount,
+      channelPanelOverrides: state.channelPanelOverrides,
       analysis: state.analysis,
       comicResult: comicClone,
       copyResult: state.copyResult,
@@ -2410,7 +2642,9 @@ async function init() {
     if (snap.offerCustom) $("offer-custom").value = snap.offerCustom;
     $("offer-custom").classList.toggle("hidden", $("offer-select").value !== "custom");
     updateCharCount();
+    if (snap.crmSubScenario) state.crmSubScenario = snap.crmSubScenario;
     if (snap.crmStage) selectStage(snap.crmStage);
+    if (snap.channelPanelOverrides) state.channelPanelOverrides = snap.channelPanelOverrides;
     if (snap.visualStyle) state.visualStyle = snap.visualStyle;
     if (snap.panelCount) state.panelCount = snap.panelCount;
     if (snap.analysis) {
