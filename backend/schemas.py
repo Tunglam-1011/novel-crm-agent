@@ -141,6 +141,7 @@ class GenerateComicRequest(BaseModel):
     visual_style: str = Field(default="全彩条漫", max_length=60)
     panel_count: int = Field(default=4, ge=3, le=6)
     content_format: Optional[str] = Field(default=None, max_length=60)
+    chapter_summary: Optional[str] = Field(default=None, max_length=500)
     characters: List[CharacterProfile]
     selected_hook: HookPlan
     selected_climaxes: List[ClimaxCandidate]

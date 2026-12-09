@@ -15,8 +15,19 @@ def build_copy_prompts(
 ) -> tuple[str, str]:
     """Return (system_prompt, user_prompt) for Track B CRM native-format generation."""
     stage_spec = get_stage_spec(req.crm_stage)
-    hook_json = json.dumps(req.selected_hook.model_dump(), ensure_ascii=False)
-    climaxes_json = json.dumps([c.model_dump() for c in req.selected_climaxes], ensure_ascii=False)
+    hook_compact = {
+        "name": req.selected_hook.name,
+        "angle": req.selected_hook.angle,
+        "opening_hook": req.selected_hook.opening_hook,
+        "escalation": req.selected_hook.escalation,
+        "cliffhanger": req.selected_hook.cliffhanger,
+    }
+    climaxes_compact = [
+        {"title": c.title, "category": c.category, "source_quote": c.source_quote}
+        for c in req.selected_climaxes
+    ]
+    hook_json = json.dumps(hook_compact, ensure_ascii=False)
+    climaxes_json = json.dumps(climaxes_compact, ensure_ascii=False)
 
     if is_no_offer(req.offer_incentive):
         offer_rule = (
@@ -50,8 +61,8 @@ def build_copy_prompts(
 
     douyin_schema_rule = (
         f"2. 当输出 douyin 时，video_segments 必须包含严格 {req.panel_count} 个片段（panel_index 1 到 {req.panel_count}），"
-        f"覆盖总时长 {video_duration}，每段含 time_range、camera_audio（运镜与音效提示）、screen_text（屏幕大花字，12字内）、voiceover（自然口语配音），"
-        "同时将全部 voiceover 顺滑拼接后写入 body。\n"
+        f"覆盖总时长 {video_duration}，每段含 time_range、camera_audio（运镜与音效提示）、screen_text（屏幕大花字，12字内）、voiceover（自然口语配音）；"
+        "douyin 的 body 请直接留空字符串 \"\"，系统会自动按片段串联口播。\n"
         if has_douyin
         else ""
     )
@@ -66,21 +77,10 @@ def build_copy_prompts(
 
     user_prompt = f"""请基于已确认的小说切入方案，针对【{stage_spec.stage_label}】这一 CRM 阶段，为各目标渠道生成原生载体内容。
 
-【项目信息】
+【书目与剧情素材】
 - 书名：{req.novel_title}
 - 识别题材 / 客群：{req.genre} / {req.target_audience}
 - 核心矛盾：{req.core_conflict}
-- 分镜格数与视频参考时长：{req.panel_count} 格（{video_duration}）
-- 福利权益设置：{req.offer_incentive}
-
-【福利约束】
-{offer_rule}
-
-【CRM 阶段策略】
-- 阶段名称：{stage_spec.stage_label}（{stage_spec.stage_id}）
-- 触达人群：{stage_spec.target_segment}
-- 用户心理：{stage_spec.user_mindset}
-- CTA 分层骨架：{' -> '.join(stage_spec.cta_framework)}
 
 【已确认切入方案】
 {hook_json}
@@ -88,12 +88,21 @@ def build_copy_prompts(
 【选中爽点】
 {climaxes_json}
 {storyboard_hint}
+【CRM 阶段与活动配置】
+- 分镜格数与视频参考时长：{req.panel_count} 格（{video_duration}）
+- 福利权益设置：{req.offer_incentive}
+- 福利约束：{offer_rule}
+- 阶段名称：{stage_spec.stage_label}（{stage_spec.stage_id}）
+- 触达人群：{stage_spec.target_segment}
+- 用户心理：{stage_spec.user_mindset}
+- CTA 分层骨架：{' -> '.join(stage_spec.cta_framework)}
+
 【目标渠道与原生载体规则】
 {channel_rules_text}
 
 【输出 JSON Schema 要求】
 {{
-  "strategy_rationale": "80-120字阐述为什么本阶段选择这样的叙事断点、载体组合与转化设计",
+  "strategy_rationale": "40-70字阐述为什么本阶段选择这样的叙事断点与载体组合",
   "cta_framework": [
     "步骤1...",
     "步骤2...",
@@ -105,7 +114,7 @@ def build_copy_prompts(
       "channel_id": "必须与上面给定的 channel_id 完全一致",
       "channel_name": "渠道中文名",
       "title": "严格遵守该渠道标题字数上限的标题",
-      "body": "该渠道正文（抖音则填全部片段串联后的完整口播稿；其他渠道填各自原生正文）",
+      "body": "该渠道正文（douyin 填 \"\"，其余渠道填各自原生正文）",
       "hashtags": ["#标签1", "#标签2"],
       "cta": "该渠道的明确行动号召",
       "extra_fields": {{

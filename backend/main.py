@@ -287,7 +287,7 @@ async def analyze_novel(req: NovelInputRequest):
     settings = _resolve_override_settings(req.llm_override)
     system_prompt, user_prompt = build_analyze_prompts(req)
     try:
-        parsed = await generate_structured(system_prompt, user_prompt, AnalyzeLLMOutput, settings)
+        parsed = await generate_structured(system_prompt, user_prompt, AnalyzeLLMOutput, settings, max_tokens=1800)
     except LLMClientError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
@@ -315,7 +315,7 @@ async def generate_comic_track(req: GenerateComicRequest):
     if req.single_panel_index is not None and req.existing_panels and req.existing_character_lock:
         system_prompt, user_prompt = build_single_panel_prompts(req)
         try:
-            updated_raw = await generate_structured(system_prompt, user_prompt, PanelLLMOutput, settings)
+            updated_raw = await generate_structured(system_prompt, user_prompt, PanelLLMOutput, settings, max_tokens=800)
         except LLMClientError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
@@ -340,7 +340,7 @@ async def generate_comic_track(req: GenerateComicRequest):
 
     system_prompt, user_prompt = build_comic_prompts(req)
     try:
-        parsed = await generate_structured(system_prompt, user_prompt, ComicLLMOutput, settings)
+        parsed = await generate_structured(system_prompt, user_prompt, ComicLLMOutput, settings, max_tokens=2200)
     except LLMClientError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
@@ -370,7 +370,7 @@ async def generate_copy_track(req: GenerateCopyRequest):
     system_prompt, user_prompt = build_copy_prompts(req, channel_specs)
 
     try:
-        parsed = await generate_structured(system_prompt, user_prompt, CopyLLMOutput, settings)
+        parsed = await generate_structured(system_prompt, user_prompt, CopyLLMOutput, settings, max_tokens=2000)
     except LLMClientError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

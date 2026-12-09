@@ -1,5 +1,28 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 DeepSeek API 降本优化（输入缓存与输出精简）及番茄小说图标替换
+
+### 改动原因
+- 降低文本生成环节（`analyze` / `comic` / `copy`）的重复上下文输入与冗余输出 Token 消耗，并将界面及真机预览中的全套 App 图标替换为项目根目录提供的番茄小说图标 `image.webp`。
+
+### 改动内容
+- 回滚基线为提交 `06bb7ef`。
+- **Token 精简与缓存优化**：
+  - 在 `backend/schemas.py` 与 `frontend/app.js` 为 `GenerateComicRequest` 新增可选 `chapter_summary` 字段；在 `backend/llm_client.py` 与 `backend/main.py` 增加并传入分环节 `max_tokens` 上限（分析 `1800`、全部分镜 `2200`、单格重写 `800`、渠道内容 `2000`）。
+  - 更新 `backend/prompts/analyze_prompt.py`：将 `【小说正文】` 前置到配置参数之前以提升 DeepSeek 前缀缓存命中率，并收紧 `chapter_summary`、`reason` 与 `why_fit_crm` 字数约束。
+  - 更新 `backend/prompts/comic_prompt.py`：移除 Schema 中逐格重复生成的 `negative_prompt` 字段（改由后端 `PanelLLMOutput` 默认值统一填充）；分镜脚本生成改为使用 `chapter_summary` 与爽点原文摘录替代每次全量重传 6000 字原文（仅在无摘要与摘录时兜底附带 800 字）；单格重写剔除非目标格的 `image_prompt`、`negative_prompt` 与 `phase2_spec`，仅保留剧情衔接字段，并前置不可变上下文。
+  - 更新 `backend/prompts/copy_prompt.py`：精简切入方案与爽点序列化字段，限定 `strategy_rationale` 篇幅，并要求 `douyin` 的 `body` 字段直接留空字符串 `""`（由后端根据 `video_segments` 自动串联，避免双倍口播输出）。
+- **番茄小说图标替换**：
+  - 将 `image.webp` 复制为 `frontend/tomato-icon.webp`，在 `scripts/build_pages.py` 同步复制并重写 `docs/tomato-icon.webp` 引用路径。
+  - 更新 `frontend/index.html`、`frontend/styles.css` 与 `frontend/app.js`：补充浏览器页签 `<link rel="icon">`，替换顶部 `.brand-mark` 图标、App Push 通知图标、短信发送方头像、私域社群小程序角标及默认信息流卡片头像为番茄小说图标。
+- 在 `tests/test_pages_build.py` 与 `tests/test_llm_client.py` 补充图标打包与提示词精简回归断言。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包（含 `docs/tomato-icon.webp`）。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 30 项测试全部通过（全程未调用外部实时 API）。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）仅采用演示模式完成浏览器复核，确认 `/static/tomato-icon.webp` 返回 HTTP 200，顶栏品牌图标及 App Push、短信、私域社群小程序图标均正常显示，零控制台报错与零失败请求。
+
 ## 2026-12-09 策划页排版修复、默认首图参考锁定、App Push 样式补全与番茄小说品牌适配
 
 ### 改动原因

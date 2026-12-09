@@ -27,6 +27,8 @@ outputs/
 *.jpg
 *.jpeg
 *.webp
+!frontend/tomato-icon.webp
+!docs/tomato-icon.webp
 
 # IDE & OS
 .vscode/

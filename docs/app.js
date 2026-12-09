@@ -1195,6 +1195,7 @@ function buildComicRequest(extra = {}) {
     crm_stage: state.analysis.crm_stage,
     visual_style: resolvedStyle,
     panel_count: input.panel_count,
+    chapter_summary: state.analysis.chapter_summary || null,
     characters: state.analysis.characters,
     selected_hook: hook,
     selected_climaxes: climaxes,
@@ -1710,6 +1711,10 @@ function nowClock() {
   return `${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")}`;
 }
 
+function appIconUrl() {
+  return state.isStaticMode ? "./tomato-icon.webp" : "/static/tomato-icon.webp";
+}
+
 function getPanelImageUrl(panelIndex) {
   const panels = state.comicResult?.panels;
   if (!Array.isArray(panels) || !panels.length) return "";
@@ -1831,13 +1836,13 @@ function renderDevice(item) {
       html = `<div class="screen scr-lock">
         <div class="lock-time">${nowClock()}</div>
         <div class="lock-date">${escapeHtml(ex.send_timing || "睡前阅读高峰")}</div>
-        <div class="notif"><div class="notif-head"><i></i>番茄小说<span>现在</span></div>
+        <div class="notif"><div class="notif-head"><img class="app-icon-sm" src="${appIconUrl()}" alt="番茄小说" />番茄小说<span>现在</span></div>
           <div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
       </div>`;
       break;
     case "sms":
       html = `<div class="screen scr-sms">
-        <div class="sms-top"><i></i><small>1069 番茄小说</small></div>
+        <div class="sms-top"><img class="sms-ava" src="${appIconUrl()}" alt="番茄小说" /><small>1069 番茄小说</small></div>
         <div class="sms-thread">
           <div class="sms-stamp">今天 ${nowClock()}</div>
           <div class="bubble">${b}</div>
@@ -1866,7 +1871,7 @@ function renderDevice(item) {
           <div class="grp-msg">
             <div class="grp-ava">卡</div>
             <div class="miniapp-card">
-              <div class="miniapp-brand">番茄小说小程序</div>
+              <div class="miniapp-brand"><img class="app-icon-xs" src="${appIconUrl()}" alt="" />番茄小说小程序</div>
               <div class="miniapp-title">${t}</div>
               <div class="miniapp-desc">${escapeHtml(ex.miniapp_desc || item.cta)}</div>
             </div>
@@ -1897,7 +1902,7 @@ function renderDevice(item) {
       break;
     default:
       html = `<div class="screen scr-feed"><div class="feed-card">
-        <div class="feed-head"><i></i><div><b>番茄推书官</b><small>刚刚 · 来自 ${book ? `《${book}》推文` : "推文"}</small></div></div>
+        <div class="feed-head"><img class="feed-ava" src="${appIconUrl()}" alt="番茄小说" /><div><b>番茄推书官</b><small>刚刚 · 来自 ${book ? `《${book}》推文` : "推文"}</small></div></div>
         <div class="feed-title">${t}</div><div class="feed-body">${b}</div><div class="feed-tags">${tags}</div>
       </div></div>`;
   }

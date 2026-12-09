@@ -119,6 +119,7 @@ async def _request_completion(
     settings: LLMSettings,
     messages: list[dict[str, str]],
     temperature: float,
+    max_tokens: Optional[int] = None,
 ) -> str:
     """Execute chat completion with automatic fallback if json_object response_format is unsupported."""
     kwargs: dict[str, Any] = {
@@ -127,6 +128,8 @@ async def _request_completion(
         "temperature": temperature,
         "response_format": {"type": "json_object"},
     }
+    if max_tokens is not None:
+        kwargs["max_tokens"] = max_tokens
     try:
         response = await client.chat.completions.create(**kwargs)
     except BadRequestError as exc:
@@ -157,6 +160,7 @@ async def generate_structured(
     response_model: Type[T],
     settings: LLMSettings,
     temperature: Optional[float] = None,
+    max_tokens: Optional[int] = None,
     client_factory: ClientFactory = _default_client_factory,
 ) -> T:
     """Call OpenAI-compatible model and validate structured JSON output with 1 auto-repair retry."""
@@ -171,7 +175,7 @@ async def generate_structured(
     ]
 
     try:
-        raw_output = await _request_completion(client, settings, messages, chosen_temp)
+        raw_output = await _request_completion(client, settings, messages, chosen_temp, max_tokens=max_tokens)
         try:
             return parse_and_validate(raw_output, response_model)
         except (ValueError, json.JSONDecodeError, ValidationError) as first_err:
@@ -185,7 +189,7 @@ async def generate_structured(
                 {"role": "assistant", "content": raw_output},
                 {"role": "user", "content": repair_prompt},
             ]
-            repaired_output = await _request_completion(client, settings, repair_messages, 0.2)
+            repaired_output = await _request_completion(client, settings, repair_messages, 0.2, max_tokens=max_tokens)
             try:
                 return parse_and_validate(repaired_output, response_model)
             except (ValueError, json.JSONDecodeError, ValidationError) as second_err:

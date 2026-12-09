@@ -156,10 +156,15 @@ def build_pages(output_dir: Path = DOCS_DIR) -> Path:
 
     shutil.copy2(FRONTEND_DIR / "styles.css", output_dir / "styles.css")
     shutil.copy2(FRONTEND_DIR / "app.js", output_dir / "app.js")
+    icon_src = FRONTEND_DIR / "tomato-icon.webp"
+    if icon_src.exists():
+        shutil.copy2(icon_src, output_dir / "tomato-icon.webp")
 
     raw_html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
     static_html = (
         raw_html.replace('href="/static/styles.css"', 'href="./styles.css"')
+        .replace('href="/static/tomato-icon.webp"', 'href="./tomato-icon.webp"')
+        .replace('src="/static/tomato-icon.webp"', 'src="./tomato-icon.webp"')
         .replace(
             '<script src="/static/app.js"></script>',
             '<script src="./static_data.js"></script>\n  <script src="./app.js"></script>',

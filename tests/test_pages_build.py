@@ -9,12 +9,13 @@ from scripts.build_pages import build_pages
 def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
     out = build_pages(tmp_path)
 
-    expected_files = {"index.html", "styles.css", "app.js", "static_data.js", ".nojekyll"}
+    expected_files = {"index.html", "styles.css", "app.js", "static_data.js", "tomato-icon.webp", ".nojekyll"}
     assert expected_files.issubset({p.name for p in out.iterdir()})
 
     html = (out / "index.html").read_text(encoding="utf-8")
     assert "/static/" not in html
     assert "古言 · 重生复仇" not in html
+    assert "./tomato-icon.webp" in html
     assert "./styles.css" in html
     assert "./static_data.js" in html
     assert "./app.js" in html

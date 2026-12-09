@@ -24,6 +24,9 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
 
     user_prompt = f"""请深度解析以下小说片段，并结合当前的 CRM 触达阶段，自动识别题材与适配画风，提取人物冲突、候选爽点（打分排序）与 2 到 3 套可由运营人员确认微调的切入方案。
 
+【小说正文】
+{req.novel_text}
+
 【配置参数】
 - 小说标题（若未指定请根据正文拟定吸睛书名）：{req.novel_title or "待模型拟定"}
 {genre_line}
@@ -34,16 +37,13 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
 - 计划分镜格数：{req.panel_count} 格（将直接用于分镜脚本与多平台原生载体适配）
 - 活动福利设置：{req.offer_incentive}
 
-【小说正文】
-{req.novel_text}
-
 【输出 JSON Schema 要求】
 请严格按照以下键名输出合法 JSON：
 {{
   "inferred_title": "字符串，小说书名或推广主标题（若输入已提供可沿用或润色）",
   "inferred_genre": "字符串，根据正文判断的简短题材标签（如：历史权谋、科幻悬疑、职场商战、校园成长等，限12字以内）",
   "suggested_visual_style": "字符串，从“全彩条漫 / 日系黑白 / Q版轻漫 / 厚涂插画”中推荐最契合正文氛围的一项",
-  "chapter_summary": "字符串，80-130字概括该片段核心事件与节奏走向",
+  "chapter_summary": "字符串，60-100字概括该片段核心事件与节奏走向",
   "core_conflict": "字符串，一句话点破主角与反派/环境之间的核心矛盾",
   "characters": [
     {{
@@ -60,7 +60,7 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
       "category": "信息差 / 打脸爽点 / 情绪峰值 / 悬念反转 四选一",
       "score": 95,
       "source_quote": "直接摘录原文中体现该爽点的1-2句关键原文",
-      "reason": "为什么这一幕具有强情绪或传播力",
+      "reason": "25字以内概括该幕的情绪张力或传播力",
       "recommended_for_stage": true
     }}
   ],
@@ -72,7 +72,7 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
       "opening_hook": "开场一句（用于第1格与文案开头，直接进入关键场景或人物处境，不写方法论标签）",
       "escalation": "中段情绪升级（推动反杀、打脸或对峙升级）",
       "cliffhanger": "尾段停顿断点（停在最吊胃口的一秒，不剧透结局）",
-      "why_fit_crm": "解释为什么这套切入角度契合当前【{stage_spec.stage_label}】人群心理",
+      "why_fit_crm": "30字以内说明这套角度为何契合当前【{stage_spec.stage_label}】人群心理",
       "selected_climax_ids": ["climax_1", "climax_2"]
     }}
   ]
