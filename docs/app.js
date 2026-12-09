@@ -2139,6 +2139,115 @@ function download(name, content, type) {
   URL.revokeObjectURL(url);
 }
 
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(reader.error || new Error("读取文件失败"));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function urlToDataUrl(url) {
+  if (!url || String(url).startsWith("data:")) return url || "";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`加载资源失败：${url}`);
+  return blobToDataUrl(await res.blob());
+}
+
+function escapeInlineScript(js) {
+  return String(js || "").replace(/<\/script>/gi, "<\\/script>");
+}
+
+async function exportShareHtml() {
+  if (!state.comicResult && !state.copyResult) {
+    showToast("请先生成分镜或渠道内容后再导出");
+    return;
+  }
+  setBusy("正在打包单文件 HTML（含已生成图片）");
+  try {
+    const comicClone = state.comicResult ? structuredClone(state.comicResult) : null;
+    if (comicClone?.panels?.length) {
+      for (const p of comicClone.panels) {
+        if (p.phase2_spec?.image_url) {
+          p.phase2_spec.image_url = await urlToDataUrl(p.phase2_spec.image_url);
+        }
+      }
+    }
+    const stitchedDataUrl = state.stitchedImageUrl ? await urlToDataUrl(state.stitchedImageUrl) : null;
+
+    let rawHtml;
+    let cssText;
+    let appJs;
+    let iconDataUrl;
+
+    if (state.isStaticMode && document.querySelector("style") && !document.querySelector('link[href="./styles.css"]')) {
+      cssText = document.querySelector("style").textContent || "";
+      iconDataUrl = appIconUrl();
+      const inlineScripts = Array.from(document.querySelectorAll("script"));
+      appJs = inlineScripts[inlineScripts.length - 1]?.textContent || "";
+      rawHtml = await (await fetch(location.href)).text();
+    } else {
+      const base = state.isStaticMode ? "." : "/static";
+      const htmlUrl = state.isStaticMode ? "./index.html" : "/";
+      const [htmlRes, cssRes, jsRes, iconRes] = await Promise.all([
+        fetch(htmlUrl),
+        fetch(`${base}/styles.css`),
+        fetch(`${base}/app.js`),
+        urlToDataUrl(`${base}/tomato-icon.webp`),
+      ]);
+      rawHtml = await htmlRes.text();
+      cssText = await cssRes.text();
+      appJs = await jsRes.text();
+      iconDataUrl = iconRes;
+    }
+
+    const staticData = window.__STATIC_SHARE_DATA__ || {
+      metadata: state.metadata,
+      analyses: {},
+      comics: {},
+      copies: {},
+    };
+    const snapshot = {
+      novelTitle: $("novel-title").value,
+      novelText: $("novel-text").value,
+      targetAudience: $("audience-select").value,
+      offerValue: $("offer-select").value,
+      offerCustom: $("offer-custom").value,
+      crmStage: state.crmStage,
+      visualStyle: state.visualStyle,
+      panelCount: state.panelCount,
+      analysis: state.analysis,
+      comicResult: comicClone,
+      copyResult: state.copyResult,
+      stitchedImageUrl: stitchedDataUrl,
+      imageRenderMeta: state.imageRenderMeta,
+      activePane: state.activePane,
+      activeCopyChannelId: state.activeCopyChannelId,
+    };
+    const inlineScript = [
+      `window.__STATIC_APP_ICON__ = ${JSON.stringify(iconDataUrl)};`,
+      `window.__STATIC_SHARE_DATA__ = ${escapeInlineScript(JSON.stringify(staticData))};`,
+      `window.__INITIAL_SHARE_SNAPSHOT__ = ${escapeInlineScript(JSON.stringify(snapshot))};`,
+      escapeInlineScript(appJs),
+    ].join("\n");
+
+    const bundledHtml = rawHtml
+      .replace(/<link rel="stylesheet" href="(?:\/static|\.)\/styles\.css" \/>/, `<style>\n${cssText}\n</style>`)
+      .replaceAll("/static/tomato-icon.webp", iconDataUrl)
+      .replaceAll("./tomato-icon.webp", iconDataUrl)
+      .replace(/<script src="(?:\.\/static_data\.js|\/static\/app\.js)"><\/script>(?:\s*<script src="\.\/app\.js"><\/script>)?/, `<script>\n${inlineScript}\n</script>`);
+
+    const safeTitle = ($("novel-title").value.trim() || state.analysis?.inferred_title || "tomato-crm-share").replace(/[\\/:*?"<>|]/g, "_").slice(0, 24);
+    download(`${safeTitle}-分享页.html`, bundledHtml, "text/html;charset=utf-8");
+    showToast("已导出单文件 HTML（含当前图片与文案）");
+  } catch (err) {
+    showError("导出 HTML 失败", err.message);
+  } finally {
+    setBusy(null);
+  }
+}
+
 function exportComic() {
   if (!state.comicResult) return;
   download(`storyboard-${Date.now()}.json`, JSON.stringify(state.comicResult, null, 2), "application/json");
@@ -2292,6 +2401,44 @@ async function init() {
   else renderSampleTabs();
   refreshStepper();
 
+  if (window.__INITIAL_SHARE_SNAPSHOT__) {
+    const snap = window.__INITIAL_SHARE_SNAPSHOT__;
+    if (snap.novelTitle != null) $("novel-title").value = snap.novelTitle;
+    if (snap.novelText != null) $("novel-text").value = snap.novelText;
+    if (snap.targetAudience) $("audience-select").value = snap.targetAudience;
+    if (snap.offerValue) $("offer-select").value = snap.offerValue;
+    if (snap.offerCustom) $("offer-custom").value = snap.offerCustom;
+    $("offer-custom").classList.toggle("hidden", $("offer-select").value !== "custom");
+    updateCharCount();
+    if (snap.crmStage) selectStage(snap.crmStage);
+    if (snap.visualStyle) state.visualStyle = snap.visualStyle;
+    if (snap.panelCount) state.panelCount = snap.panelCount;
+    if (snap.analysis) {
+      state.analysis = snap.analysis;
+      state.selectedClimaxIds = new Set((snap.analysis.climaxes || []).filter((c) => c.recommended_for_stage).map((c) => c.id));
+      state.selectedHookId = snap.analysis.hook_plans?.[0]?.id || null;
+      renderPlan();
+    }
+    if (snap.imageRenderMeta) state.imageRenderMeta = snap.imageRenderMeta;
+    if (snap.stitchedImageUrl) state.stitchedImageUrl = snap.stitchedImageUrl;
+    if (snap.comicResult) {
+      state.comicResult = snap.comicResult;
+      renderComic();
+      setTrackDot("comic", "ok");
+    }
+    if (snap.copyResult) {
+      state.copyResult = snap.copyResult;
+      state.activeCopyChannelId = snap.activeCopyChannelId || snap.copyResult.channel_copies?.[0]?.channel_id || null;
+      renderCopy();
+      setTrackDot("copy", "ok");
+    }
+    if (snap.comicResult || snap.copyResult) {
+      setPane(snap.activePane || (snap.comicResult ? "comic" : "copy"));
+      goTo("output");
+    }
+    refreshStepper();
+  }
+
   $("novel-text").addEventListener("input", () => {
     updateCharCount();
     if (state.activeSampleId) {
@@ -2353,6 +2500,7 @@ async function init() {
   });
   $("btn-export-comic").addEventListener("click", exportComic);
   $("btn-export-copy").addEventListener("click", exportCopy);
+  $("btn-export-html").addEventListener("click", exportShareHtml);
   $("btn-switch-stage").addEventListener("click", () => goTo("source"));
   $("btn-render-images").addEventListener("click", () => runComicImages(null));
   $("btn-preview-strip").addEventListener("click", () => {

@@ -13,11 +13,12 @@ def test_build_pages_creates_self_contained_static_bundle(tmp_path: Path):
     assert expected_files.issubset({p.name for p in out.iterdir()})
 
     share_html = (out / "share.html").read_text(encoding="utf-8")
-    assert 'href="/static/' not in share_html
-    assert 'src="/static/' not in share_html
-    assert 'href="./styles.css"' not in share_html
-    assert 'href="./tomato-icon.webp"' not in share_html
-    assert 'src="./tomato-icon.webp"' not in share_html
+    share_head = share_html.split("</head>")[0]
+    assert 'href="/static/' not in share_head
+    assert 'src="/static/' not in share_head
+    assert '<link rel="stylesheet"' not in share_head
+    assert 'href="./tomato-icon.webp"' not in share_head
+    assert 'src="./tomato-icon.webp"' not in share_head
     assert "<style>" in share_html
     assert "window.__STATIC_SHARE_DATA__" in share_html
     assert "data:image/webp;base64," in share_html

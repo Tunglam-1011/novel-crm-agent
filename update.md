@@ -1,5 +1,21 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 支持在运行页面导出含已生成图片的分享 HTML
+
+### 改动原因
+- 用户在后台已跑出真实分镜图片和文案，需要直接从当前运行页面导出一个包含本次生成图片、拼版长图和渠道文案的独立 HTML 文件发给组员预览。
+
+### 改动内容
+- 回滚基线为提交 `0c474e1`。
+- 在 `frontend/index.html` 的 `03 产出` 顶栏新增“导出分享 HTML”按钮（`#btn-export-html`），并在 `frontend/styles.css` 补充 `.output-bar-actions` 布局。
+- 在 `frontend/app.js` 新增 `exportShareHtml`、`urlToDataUrl` 与 `init()` 快照恢复逻辑：点击导出时把当前 `comicResult` 中各格已生成的图片 URL 与 `stitchedImageUrl` 转为 Base64 Data URI，并连同当前 `analysis`、`copyResult`、表单输入及页面样式脚本内联打包成独立 `.html` 下载；组员双击打开后自动恢复并直达 `03 产出` 展示本次实图与文案。
+- 同步更新 `tests/test_pages_build.py` 断言并运行 `python scripts/build_pages.py` 更新 `docs/`。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/`（含 `docs/share.html`）。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 30 项测试全部通过。
+
 ## 2026-12-09 新增单文件 HTML 离线分享导出（docs/share.html）
 
 ### 改动原因
