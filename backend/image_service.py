@@ -377,7 +377,7 @@ def stitch_comic_strip(
     # Header banner
     title_text = (comic_title or "漫画分镜长图").strip()
     draw.text((outer_pad, outer_pad + 6), title_text, font=title_font, fill="#14161c")
-    subtitle_text = f"共 {len(prepared)} 格 · 阅策 CRM 分镜成图拼版"
+    subtitle_text = f"共 {len(prepared)} 格 · 番茄小说 CRM 分镜成图拼版"
     draw.text((outer_pad, outer_pad + 52), subtitle_text, font=badge_font, fill="#636877")
 
     cursor_y = outer_pad + header_h

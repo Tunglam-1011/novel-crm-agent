@@ -2,7 +2,7 @@
 
 ## 项目目标与当前进度
 
-本项目为小说平台 CRM 内容营销 Agent 的 Phase 2 可运行版本。在 Phase 1 提取小说爽点、人工确认与双轨分镜/文案生成的基础上，现已完整接入基于 OpenAI Images 协议（`gpt-image-1` / `gpt-image-1.5` / `dall-e-3` 及兼容代理）的漫画成图渲染、第 1 格参考图一致性联绘（`images.edit` 与自动回退）、单格重绘、Pillow 中文台词叠字与竖版条漫拼版，以及 03 产出页渠道真机联动预览。
+本项目为面向番茄小说的 CRM 内容营销 Agent 的 Phase 2 可运行版本。在 Phase 1 提取小说爽点、人工确认与双轨分镜和文案生成的基础上，已接入基于 OpenAI Images 协议（`gpt-image-1` / `gpt-image-1.5` / `dall-e-3` 及兼容代理）的漫画成图渲染、第 1 格参考图一致性联绘（`images.edit` 与自动回退）、单格重绘、Pillow 中文台词叠字与竖版条漫拼版，以及 03 产出页渠道真机联动预览。
 
 ## 仓库目录与模块职责
 
@@ -13,10 +13,10 @@
 - `backend/schemas.py` 定义前后端接口与大模型结构化输出的 Pydantic 模型（包含 `Phase2ImageSlot` 成图状态/URL/一致性模式字段、`GenerateComicImagesRequest` 与 `GenerateComicImagesResponse` 等）
 - `backend/llm_client.py` 封装 OpenAI 兼容异步调用、JSON 抽取、格式降级、失败自动修复重试以及生图接口连通性校验 `test_image_connection`
 - `backend/image_service.py` Phase 2 生图核心模块：负责模型参数规范化（区分 `gpt-image-*` 与 `dall-e-3`）、角色锚点与参考图提示词拼装、流式逐格进度生成 `iter_generate_comic_images` 与 `iter_demo_comic_images`（开启首格参考时第 1 格定妆完成后立即回传展示，随后其余格 `Semaphore(5)` 并发出图并通过 `asyncio.as_completed` 出一张推一张；取消勾选首格参考或使用非参考模型时全格同时并发起跑）、单格重绘、Pillow 竖版条漫拼版与中文台词叠字（输出至 `outputs/comics/{batch_id}/`）
-- `backend/prompts/` 存放第一步分析（`analyze_prompt.py`）、漫画分镜与单格精修（`comic_prompt.py`）、三阶段八渠道原生内容（`copy_prompt.py`）提示词模板
-- `backend/sample_data.py` 提供三篇中性标签演示样章（样章一、样章二、样章三）及显式标明 `mock_preview` 的离线演示数据
+- `backend/prompts/` 存放第一步分析（`analyze_prompt.py`）、漫画分镜与单格精修（`comic_prompt.py`）、三阶段八渠道原生内容（`copy_prompt.py`，已适配番茄小说品牌与短信签名）提示词模板
+- `backend/sample_data.py` 提供三篇中性标签演示样章（样章一、样章二、样章三）及显式标明 `mock_preview` 的离线演示数据（含 `【番茄小说】` 短信与小程序引导文案）
 - `backend/main.py` FastAPI 路由与静态页托管（包含 `POST /api/image/config/test`、`POST /api/generate/comic-images`、`POST /api/generate/comic-images/stream`、`POST /api/demo/comic-images`、`POST /api/demo/comic-images/stream` 与安全校验的 `GET /outputs/comics/{batch_id}/{filename}`，`GET /api/health` 返回 `phase: "phase2"` 及非敏感默认配置）
-- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js` 阅策 CRM 三步向导界面：03 产出页“漫画分镜”支持流式逐格实时上屏（卡片内联加载态不遮挡已完成画格的放大查看）、一键出图、首格参考一致性开关、单格生成/重绘、Prompt 在线微调、原图下载与条漫拼版长图灯箱预览；“渠道内容”中抖音、小红书、微信公众号与私域社群真机预览自动联动已生成的分镜成图；设置弹窗“生图模型”标签页支持 `gpt-image-1`、`gpt-image-1.5`、`dall-e-3` 与兼容代理快捷预设
+- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js` 番茄小说 CRM 三步向导界面：02 策划页人物卡片与核心矛盾支持自动换行不截断；03 产出页“漫画分镜”默认固定开启第 1 格定妆参考图联绘（移除不参考选项），支持流式逐格实时上屏、单格生成重绘与条漫长图预览；“渠道内容”顶栏改为只读当前目标徽章与“切换目标”跳回 01 素材页避免重复切换，App Push 补全暗色锁屏通知样式与品牌展示（含番茄小说精选、1069 番茄小说、番茄书友追更群、@番茄漫剧社等）；设置弹窗“生图模型”标签页支持 `gpt-image-1`、`gpt-image-1.5`、`dall-e-3` 与兼容代理快捷预设
 - `scripts/build_pages.py` 与 `docs/` 静态分享打包脚本及生成物，支持在 GitHub Pages（无 Python 后端）下完整运行三步演示与客户端 SVG 漫画预览图
 - `tests/` 包含规则与校验单元测试、LLM 与生图接口测试（`test_image_service.py`）、API 端到端测试、静态分享包构建测试及启动器测试
 
@@ -24,8 +24,8 @@
 
 - 运行 `python scripts/build_pages.py` 重新生成 `docs/` 静态分享包成功。
 - 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查全部通过。
-- 运行 `python -m pytest tests -v` 共 29 项测试全部通过（新增流式逐格返回顺序验证 `test_stream_yields_panels_progressively_as_completed`、全格并发验证 `test_full_concurrency_when_reference_consistency_disabled` 及 `/api/generate/comic-images/stream`、`/api/demo/comic-images/stream` NDJSON 流式接口测试；均在本地 Mock/离线环境下运行，未发起外部实时 API 调用）。
-- 通过真实浏览器在 `1440×900` 分辨率下于 `http://127.0.0.1:8769/` 完成离线流式出图端到端复核：确认开启与关闭“首格参考图保持画风一致”两种模式下 `POST /api/demo/comic-images/stream` 均返回 HTTP 200、全程无全屏遮罩阻塞、全部 4 格预览图与 `strip.png` 灯箱展示正常、零控制台报错且无横向布局溢出。
+- 运行 `python -m pytest tests -v` 共 29 项测试全部通过（全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
+- 通过真实浏览器在 `1440×900` 分辨率下于 `http://127.0.0.1:8769/` 严格采用离线演示模式（不触发任何外部 API）完成复核：确认 `01 素材` 显示“番茄小说 CRM · 内容运营工作台”，`02 策划` 人物横条 `.cast-line` 与核心矛盾均自动换行完整展示、零横向截断，`03 漫画分镜` 已移除 `#chk-ref-consistency` 勾选项并固定默认参考首图，`03 渠道内容` 顶栏显示“当前目标 · 沉睡召回”与“切换目标”按钮（点击后返回 01 素材）、App Push 暗色锁屏通知卡完整显示“番茄小说”与标题正文、短信和私域社群文案完成番茄小说品牌替换，零控制台报错。
 
 ## 尚未验证与后续说明
 

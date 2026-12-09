@@ -396,7 +396,7 @@ def _build_video_segments(
                 (
                     "画面定格微推 + 悬疑重音收尾",
                     "搜书名看后续",
-                    f"后面到底怎么破局？去书城搜《{title}》往下看。",
+                    f"后面到底怎么破局？去番茄小说搜《{title}》往下看。",
                 )
             )
     segments: List[VideoSegment] = []
@@ -505,14 +505,14 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             "sms": {
                 "title": "第404号病历召回",
                 "body": (
-                    "【阅策书城】{用户昵称}，监控里换上病号服的竟是陈默自己！第2章已揭晓去向，戳 t.cn/y404 看真相，回TD退订"
+                    "【番茄小说】{用户昵称}，监控里换上病号服的竟是陈默自己！第2章已揭晓去向，戳 t.cn/y404 看真相，回TD退订"
                     if no_offer
-                    else f"【阅策书城】{{用户昵称}}，404病历享{offer_short}！监控里换上病号服的是他自己，戳 t.cn/y404 续读，回TD退订"
+                    else f"【番茄小说】{{用户昵称}}，404病历享{offer_short}！监控里换上病号服的是他自己，戳 t.cn/y404 续读，回TD退订"
                 ),
                 "hashtags": [],
                 "cta": "短链直达第 2 章",
                 "extra_fields": {
-                    "sms_signature": "【阅策书城】",
+                    "sms_signature": "【番茄小说】",
                     "compliance_suffix": "回TD退订",
                 },
             },
@@ -528,7 +528,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "extra_fields": {
                     "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
                     "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
-                    "miniapp_desc": "阅策书城 · 直跳 404 病房后续章节",
+                    "miniapp_desc": "番茄小说 · 直跳 404 病房后续章节",
                 },
             },
             "in_app_modal": {
@@ -634,14 +634,14 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             "sms": {
                 "title": "投行大屏报警续读提醒",
                 "body": (
-                    "【阅策书城】{用户昵称}，林舟交卡十秒投行大屏飙红！千万年薪合同已在门口，戳 t.cn/y201 看续章，回TD退订"
+                    "【番茄小说】{用户昵称}，林舟交卡十秒投行大屏飙红！千万年薪合同已在门口，戳 t.cn/y201 看续章，回TD退订"
                     if no_offer
-                    else f"【阅策书城】{{用户昵称}}，投行逆袭享{offer_short}！林舟离职十秒大屏报警，戳 t.cn/y201 续读，回TD退订"
+                    else f"【番茄小说】{{用户昵称}}，投行逆袭享{offer_short}！林舟离职十秒大屏报警，戳 t.cn/y201 续读，回TD退订"
                 ),
                 "hashtags": [],
                 "cta": "短链直达第 2 章",
                 "extra_fields": {
-                    "sms_signature": "【阅策书城】",
+                    "sms_signature": "【番茄小说】",
                     "compliance_suffix": "回TD退订",
                 },
             },
@@ -657,7 +657,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "extra_fields": {
                     "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
                     "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
-                    "miniapp_desc": "阅策书城 · 投行崩盘救场后续章",
+                    "miniapp_desc": "番茄小说 · 投行崩盘救场后续章",
                 },
             },
             "in_app_modal": {
@@ -761,14 +761,14 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             "sms": {
                 "title": "嫡女重生退婚后续提醒",
                 "body": (
-                    "【阅策书城】{用户昵称}，苏锦宁刚撕婚书，摄政王已踏雪进门！戳 t.cn/y101 看下章验茶算账，回TD退订"
+                    "【番茄小说】{用户昵称}，苏锦宁刚撕婚书，摄政王已踏雪进门！戳 t.cn/y101 看下章验茶算账，回TD退订"
                     if no_offer
-                    else f"【阅策书城】{{用户昵称}}，嫡女重生享{offer_short}！苏锦宁撕婚书后摄政王进门，戳 t.cn/y101 续读，回TD退订"
+                    else f"【番茄小说】{{用户昵称}}，嫡女重生享{offer_short}！苏锦宁撕婚书后摄政王进门，戳 t.cn/y101 续读，回TD退订"
                 ),
                 "hashtags": [],
                 "cta": "短链直达第 2 章",
                 "extra_fields": {
-                    "sms_signature": "【阅策书城】",
+                    "sms_signature": "【番茄小说】",
                     "compliance_suffix": "回TD退订",
                 },
             },
@@ -784,7 +784,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "extra_fields": {
                     "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
                     "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
-                    "miniapp_desc": "阅策书城 · 银针验毒清算旧账后续",
+                    "miniapp_desc": "番茄小说 · 银针验毒清算旧账后续",
                 },
             },
             "in_app_modal": {
@@ -821,7 +821,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 ("中景推进 + 环境铺底音", _short_title(hook.opening_hook, 12), f"{hook.opening_hook}。"),
                 ("侧向特写 + 节奏加重", "局势正面升级", f"{hook.escalation}。"),
                 ("急推特写 + 顿挫音效", "关键反转出现", f"原本众人都以为局面定死，谁料{hook.cliffhanger}。"),
-                ("画面定格 + 留白收声", f"搜《{_short_title(title, 8)}》看后续", f"想看后面怎么发展，去书城搜《{title}》第一章试试。"),
+                ("画面定格 + 留白收声", f"搜《{_short_title(title, 8)}》看后续", f"想看后面怎么发展，去番茄小说搜《{title}》第一章试试。"),
             ],
             panel_count,
             title,
@@ -887,14 +887,14 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             "sms": {
                 "title": f"《{_short_title(title, 10)}》召回提醒",
                 "body": (
-                    f"【阅策书城】{{用户昵称}}，《{_short_title(title, 10)}》关键转折已更新，戳 t.cn/y001 续读，回TD退订"
+                    f"【番茄小说】{{用户昵称}}，《{_short_title(title, 10)}》关键转折已更新，戳 t.cn/y001 续读，回TD退订"
                     if no_offer
-                    else f"【阅策书城】{{用户昵称}}，《{_short_title(title, 8)}》享{offer_short}，戳 t.cn/y001 接着看下文，回TD退订"
+                    else f"【番茄小说】{{用户昵称}}，《{_short_title(title, 8)}》享{offer_short}，戳 t.cn/y001 接着看下文，回TD退订"
                 ),
                 "hashtags": [],
                 "cta": "短链直达后续章节",
                 "extra_fields": {
-                    "sms_signature": "【阅策书城】",
+                    "sms_signature": "【番茄小说】",
                     "compliance_suffix": "回TD退订",
                 },
             },
@@ -910,7 +910,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "extra_fields": {
                     "attach_panel_tip": "建议随群消息附带【尾格悬念分镜图】",
                     "group_prompt": "大家觉得这个局势接下来会朝哪个方向反转？",
-                    "miniapp_desc": f"阅策书城 · 《{_short_title(title, 12)}》续读入口",
+                    "miniapp_desc": f"番茄小说 · 《{_short_title(title, 12)}》续读入口",
                 },
             },
             "in_app_modal": {

@@ -57,7 +57,7 @@ def build_copy_prompts(
     )
 
     system_prompt = (
-        "你是小说平台资深 CRM 增长运营专家，精通各平台原生内容载体："
+        "你是番茄小说资深 CRM 增长运营专家，精通各平台原生内容载体："
         "抖音漫剧短视频时间轴脚本、小红书滑动图文笔记、微信公众号条漫长图文、"
         "App Push、70字纯文本短信、私域微信群配图卡以及站内追更转化弹窗。"
         "不同平台和不同 CRM 阶段必须写出各自原生的载体结构与语气，严禁换汤不换药。"
@@ -126,7 +126,7 @@ def build_copy_prompts(
 
 严格检查项：
 1. channel_copies 必须逐一覆盖上面列出的全部 {len(channel_specs)} 个 channel_id，不多不少。非 douyin 渠道 video_segments 留空数组 []。
-{douyin_schema_rule}3. 如果是 sms，body 必须严格 <= 70 字（含【阅策书城】签名与回TD退订），title <= 16 字。
+{douyin_schema_rule}3. 如果是 sms，body 必须严格 <= 70 字（含【番茄小说】签名与回TD退订），title <= 16 字。
 4. 如果是 app_push，title 必须 <= 18 字，body 必须 <= 30 字，宁短勿超。
 5. 如果是 in_app_modal，title 必须 <= 14 字，extra_fields.button_text 必须 <= 8 字。
 6. 如果是 xiaohongshu，title 必须 <= 22 字；如果是 wechat_oa，title 必须 <= 36 字且正文穿插分镜插图标记。

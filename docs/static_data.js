@@ -2255,11 +2255,11 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "70字纯文本短信",
               "media_type": "sms",
               "title": "嫡女重生退婚后续提醒",
-              "body": "【阅策书城】{用户昵称}，苏锦宁刚撕婚书，摄政王已踏雪进门！戳 t.cn/y101 看下章验茶算账，回TD退订",
+              "body": "【番茄小说】{用户昵称}，苏锦宁刚撕婚书，摄政王已踏雪进门！戳 t.cn/y101 看下章验茶算账，回TD退订",
               "hashtags": [],
               "cta": "短链直达第 2 章",
               "extra_fields": {
-                "sms_signature": "【阅策书城】",
+                "sms_signature": "【番茄小说】",
                 "compliance_suffix": "回TD退订"
               },
               "video_segments": [],
@@ -2287,7 +2287,7 @@ window.__STATIC_SHARE_DATA__ = {
               "extra_fields": {
                 "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
                 "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
-                "miniapp_desc": "阅策书城 · 银针验毒清算旧账后续"
+                "miniapp_desc": "番茄小说 · 银针验毒清算旧账后续"
               },
               "video_segments": [],
               "compliance": {
@@ -2343,11 +2343,11 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "70字纯文本短信",
               "media_type": "sms",
               "title": "嫡女重生退婚后续提醒",
-              "body": "【阅策书城】{用户昵称}，嫡女重生享前几章限免！苏锦宁撕婚书后摄政王进门，戳 t.cn/y101 续读，回TD退订",
+              "body": "【番茄小说】{用户昵称}，嫡女重生享前几章限免！苏锦宁撕婚书后摄政王进门，戳 t.cn/y101 续读，回TD退订",
               "hashtags": [],
               "cta": "短链直达第 2 章",
               "extra_fields": {
-                "sms_signature": "【阅策书城】",
+                "sms_signature": "【番茄小说】",
                 "compliance_suffix": "回TD退订"
               },
               "video_segments": [],
@@ -2375,7 +2375,7 @@ window.__STATIC_SHARE_DATA__ = {
               "extra_fields": {
                 "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
                 "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
-                "miniapp_desc": "阅策书城 · 银针验毒清算旧账后续"
+                "miniapp_desc": "番茄小说 · 银针验毒清算旧账后续"
               },
               "video_segments": [],
               "compliance": {
@@ -2831,11 +2831,11 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "70字纯文本短信",
               "media_type": "sms",
               "title": "投行大屏报警续读提醒",
-              "body": "【阅策书城】{用户昵称}，林舟交卡十秒投行大屏飙红！千万年薪合同已在门口，戳 t.cn/y201 看续章，回TD退订",
+              "body": "【番茄小说】{用户昵称}，林舟交卡十秒投行大屏飙红！千万年薪合同已在门口，戳 t.cn/y201 看续章，回TD退订",
               "hashtags": [],
               "cta": "短链直达第 2 章",
               "extra_fields": {
-                "sms_signature": "【阅策书城】",
+                "sms_signature": "【番茄小说】",
                 "compliance_suffix": "回TD退订"
               },
               "video_segments": [],
@@ -2863,7 +2863,7 @@ window.__STATIC_SHARE_DATA__ = {
               "extra_fields": {
                 "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
                 "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
-                "miniapp_desc": "阅策书城 · 投行崩盘救场后续章"
+                "miniapp_desc": "番茄小说 · 投行崩盘救场后续章"
               },
               "video_segments": [],
               "compliance": {
@@ -2919,11 +2919,11 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "70字纯文本短信",
               "media_type": "sms",
               "title": "投行大屏报警续读提醒",
-              "body": "【阅策书城】{用户昵称}，投行逆袭享前几章限免！林舟离职十秒大屏报警，戳 t.cn/y201 续读，回TD退订",
+              "body": "【番茄小说】{用户昵称}，投行逆袭享前几章限免！林舟离职十秒大屏报警，戳 t.cn/y201 续读，回TD退订",
               "hashtags": [],
               "cta": "短链直达第 2 章",
               "extra_fields": {
-                "sms_signature": "【阅策书城】",
+                "sms_signature": "【番茄小说】",
                 "compliance_suffix": "回TD退订"
               },
               "video_segments": [],
@@ -2951,7 +2951,7 @@ window.__STATIC_SHARE_DATA__ = {
               "extra_fields": {
                 "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
                 "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
-                "miniapp_desc": "阅策书城 · 投行崩盘救场后续章"
+                "miniapp_desc": "番茄小说 · 投行崩盘救场后续章"
               },
               "video_segments": [],
               "compliance": {
@@ -3407,11 +3407,11 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "70字纯文本短信",
               "media_type": "sms",
               "title": "第404号病历召回",
-              "body": "【阅策书城】{用户昵称}，监控里换上病号服的竟是陈默自己！第2章已揭晓去向，戳 t.cn/y404 看真相，回TD退订",
+              "body": "【番茄小说】{用户昵称}，监控里换上病号服的竟是陈默自己！第2章已揭晓去向，戳 t.cn/y404 看真相，回TD退订",
               "hashtags": [],
               "cta": "短链直达第 2 章",
               "extra_fields": {
-                "sms_signature": "【阅策书城】",
+                "sms_signature": "【番茄小说】",
                 "compliance_suffix": "回TD退订"
               },
               "video_segments": [],
@@ -3439,7 +3439,7 @@ window.__STATIC_SHARE_DATA__ = {
               "extra_fields": {
                 "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
                 "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
-                "miniapp_desc": "阅策书城 · 直跳 404 病房后续章节"
+                "miniapp_desc": "番茄小说 · 直跳 404 病房后续章节"
               },
               "video_segments": [],
               "compliance": {
@@ -3495,11 +3495,11 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "70字纯文本短信",
               "media_type": "sms",
               "title": "第404号病历召回",
-              "body": "【阅策书城】{用户昵称}，404病历享前几章限免！监控里换上病号服的是他自己，戳 t.cn/y404 续读，回TD退订",
+              "body": "【番茄小说】{用户昵称}，404病历享前几章限免！监控里换上病号服的是他自己，戳 t.cn/y404 续读，回TD退订",
               "hashtags": [],
               "cta": "短链直达第 2 章",
               "extra_fields": {
-                "sms_signature": "【阅策书城】",
+                "sms_signature": "【番茄小说】",
                 "compliance_suffix": "回TD退订"
               },
               "video_segments": [],
@@ -3527,7 +3527,7 @@ window.__STATIC_SHARE_DATA__ = {
               "extra_fields": {
                 "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
                 "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
-                "miniapp_desc": "阅策书城 · 直跳 404 病房后续章节"
+                "miniapp_desc": "番茄小说 · 直跳 404 病房后续章节"
               },
               "video_segments": [],
               "compliance": {

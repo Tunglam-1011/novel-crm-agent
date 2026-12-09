@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>阅策 CRM · 小说运营工作台</title>
+  <title>番茄小说 CRM · 内容运营工作台</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -13,8 +13,8 @@
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
       </div>
       <div class="brand-text">
-        <span class="brand-name">阅策 CRM</span>
-        <span class="brand-sub">小说运营工作台</span>
+        <span class="brand-name">番茄小说 CRM</span>
+        <span class="brand-sub">内容运营工作台</span>
       </div>
     </div>
 
@@ -256,13 +256,9 @@
           <div class="render-bar">
             <div class="render-bar-info">
               <span class="setting-label">漫画成图</span>
-              <span id="img-render-status" class="render-status">尚未出图 · 可一键调用 OpenAI 生图</span>
+              <span id="img-render-status" class="render-status">尚未出图 · 默认参考首格定妆图保持画风一致</span>
             </div>
             <div class="render-bar-actions">
-              <label class="ref-toggle">
-                <input type="checkbox" id="chk-ref-consistency" checked />
-                <span>首格参考图保持画风一致</span>
-              </label>
               <button type="button" id="btn-render-images" class="btn btn-primary btn-sm">生成全部漫画成图</button>
               <button type="button" id="btn-preview-strip" class="btn btn-ghost btn-sm hidden">查看条漫拼版</button>
               <button type="button" id="btn-download-strip" class="btn btn-ink btn-sm hidden">下载拼版长图</button>
@@ -279,7 +275,10 @@
         <div id="copy-content" class="hidden">
           <div class="pane-bar">
             <div class="pane-bar-text">
-              <div id="copy-stage-seg" class="seg seg-stage"></div>
+              <div class="copy-stage-bar">
+                <span class="copy-stage-badge" id="copy-stage-badge">当前目标 · 公域拉新</span>
+                <button type="button" id="btn-switch-stage" class="link-toggle">切换目标</button>
+              </div>
             </div>
             <div class="pane-bar-actions">
               <button type="button" id="btn-toggle-strategy" class="link-toggle" aria-expanded="false">策略说明</button>

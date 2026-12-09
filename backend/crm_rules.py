@@ -149,7 +149,7 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         body_min_chars=30,
         body_max_chars=70,
         extra_keys=("sms_signature", "compliance_suffix"),
-        writing_rules="正文严格不超过70字（含【阅策书城】签名、{用户昵称}、剧情断点回顾、短链占位和回TD退订尾缀）；title 写简短任务主题（<=16字）；有福利才写福利，无福利严禁编造赠币限免。",
+        writing_rules="正文严格不超过70字（含【番茄小说】签名、{用户昵称}、剧情断点回顾、短链占位和回TD退订尾缀）；title 写简短任务主题（<=16字）；有福利才写福利，无福利严禁编造赠币限免。",
     ),
     "wechat_group": ChannelSpec(
         channel_id="wechat_group",

@@ -1,5 +1,24 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 策划页排版修复、默认首图参考锁定、App Push 样式补全与番茄小说品牌适配
+
+### 改动原因
+- `02 策划` 页人物卡片因 `white-space: nowrap` 与缺少 `min-width: 0` 导致长描述截断溢出；漫画生图需统一固定参考首格定妆图，去掉关闭参考开关；App Push 预览缺失锁屏样式导致白底无样式且显示不全；全站品牌需面向番茄小说重构，并消除 `03 渠道内容` 顶栏阶段切换与 `01 素材` 触达目标的交互重合。
+
+### 改动内容
+- 回滚基线为提交 `f87b10c`。
+- 修复 `frontend/styles.css` 中 `.cast-horizontal li`（增加 `minmax(0, 1fr)` 与 `align-items: start`）、`.cast-horizontal li > div`（`min-width: 0`）、`.cast-line`（移除单行省略，改为多行换行展示）及 `.conflict-text`，消除策划页人物介绍截断溢出。
+- 在 `frontend/index.html` 与 `frontend/app.js` 移除 `#chk-ref-consistency` 复选框，`runComicImages` 固定传递 `use_reference_consistency: true`，并在未出图状态栏显式提示“默认参考首格定妆图”。
+- 在 `frontend/styles.css` 补全 `.scr-lock`、`.lock-time`、`.lock-date` 与 `.notif` 系列样式解决 App Push 锁屏预览显示不全问题；同步将主导航、短信签名、App Push、公众号、社群及条漫拼版副标题等全链路品牌标识统一替换为“番茄小说”（保持原有福利权益预设与解锁话术结构）。
+- 将 `03 渠道内容` 顶栏原 `#copy-stage-seg` 三阶段切换替换为只读当前目标徽章 `#copy-stage-badge` 与“切换目标”按钮 `#btn-switch-stage`（点击跳回 `01 素材` 重新选定目标策划），保证三步策略一致。
+- 同步更新 `tests/test_api.py` 与 `tests/test_schemas_and_rules.py` 品牌断言并重新生成 `docs/` 静态包。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 29 项测试全部通过（全程未调用外部实时 API）。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）严格采用演示模式完成浏览器复核，确认人物卡无截断、App Push 锁屏样式与全文展示正常、“当前目标 · 沉睡召回”与“切换目标”跳回 01 素材正常，零控制台报错。
+
 ## 2026-12-09 流式逐格实时出图与全格并发优化
 
 ### 改动原因

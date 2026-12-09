@@ -89,7 +89,7 @@ def test_validate_no_offer_guardrail():
 
 
 def test_validate_sms_length_and_extra_texts_guardrail():
-    too_long = "【阅策书城】{用户昵称}，这是故意拉长超过七十个汉字上限的一段测试短信通知，用来触发平台字数限制校验提醒，请核对字数统计是否已经稳稳超过七十个字符的限制阈值。回TD退订"
+    too_long = "【番茄小说】{用户昵称}，这是故意拉长超过七十个汉字上限的一段测试短信通知，用来触发平台字数限制校验提醒，请核对字数统计是否已经稳稳超过七十个字符的限制阈值。回TD退订"
     sms_ok, sms_counts, sms_warns = validate_channel_copy(
         "sms",
         title="断更召回",

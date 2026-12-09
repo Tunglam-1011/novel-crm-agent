@@ -509,12 +509,12 @@ function buildCustomStaticCopy(body) {
       media_type: "sms",
       title: noOffer ? `《${title.slice(0, 10)}》断更召回` : `《${title.slice(0, 8)}》${offerShort}`,
       body: (noOffer
-        ? `【阅策书城】{用户昵称}，你追的《${title.slice(0, 8)}》关键反转已更新，戳 t.cn/yc 续读，回TD退订`
-        : `【阅策书城】{用户昵称}，《${title.slice(0, 7)}》享${offerShort}，戳 t.cn/yc 续读，回TD退订`).slice(0, 70),
+        ? `【番茄小说】{用户昵称}，你追的《${title.slice(0, 8)}》关键反转已更新，戳 t.cn/yc 续读，回TD退订`
+        : `【番茄小说】{用户昵称}，《${title.slice(0, 7)}》享${offerShort}，戳 t.cn/yc 续读，回TD退订`).slice(0, 70),
       hashtags: [],
       cta: "短链直达断更章",
       video_segments: [],
-      extra_fields: { sms_signature: "【阅策书城】", compliance_suffix: "回TD退订" },
+      extra_fields: { sms_signature: "【番茄小说】", compliance_suffix: "回TD退订" },
     },
     wechat_group: {
       channel_id: "wechat_group",
@@ -531,7 +531,7 @@ function buildCustomStaticCopy(body) {
       extra_fields: {
         attach_panel_tip: "建议随群消息附带【关键反转分镜图】提升打开率",
         group_prompt: "大家押谁会在下一章先顶不住？",
-        miniapp_desc: `阅策书城 · 直跳《${title.slice(0, 10)}》后续章节`,
+        miniapp_desc: `番茄小说 · 直跳《${title.slice(0, 10)}》后续章节`,
       },
     },
     in_app_modal: {
@@ -1332,7 +1332,7 @@ async function rewritePanel(idx) {
 async function runComicImages(targetPanelIndices = null) {
   if (!state.comicResult || state.imageBusy) return;
   hideError();
-  const useRef = $("chk-ref-consistency")?.checked ?? true;
+  const useRef = true;
   const isSingle = Array.isArray(targetPanelIndices) && targetPanelIndices.length === 1;
   const targets = Array.isArray(targetPanelIndices) && targetPanelIndices.length
     ? targetPanelIndices
@@ -1592,7 +1592,7 @@ function renderComic() {
     $("img-render-status").textContent = `${generatedCount}/${d.panels.length} 格已成图 · ${activeImgModel} (${activeImgSize}) · ${cLabel}`;
     $("btn-render-images").textContent = "重绘全部成图";
   } else {
-    $("img-render-status").textContent = `尚未出图 · 当前预设 ${activeImgModel} (${activeImgSize})`;
+    $("img-render-status").textContent = `尚未出图 · 当前预设 ${activeImgModel} (${activeImgSize}) · 默认参考首格定妆图`;
     $("btn-render-images").textContent = state.isDemoMode ? "生成离线预览成图" : "生成全部漫画成图";
   }
   $("btn-render-images").disabled = state.imageBusy;
@@ -1675,17 +1675,7 @@ function renderCopy() {
   $("copy-empty").classList.add("hidden");
   $("copy-content").classList.remove("hidden");
 
-  renderSeg(
-    "copy-stage-seg",
-    (state.metadata?.crm_stages || []).map((s) => s.stage_id),
-    d.crm_stage,
-    (sid) => {
-      if (state.copyBusy || sid === d.crm_stage) return;
-      selectStage(sid);
-      runCopy(sid);
-    },
-    (sid) => stageSpec(sid)?.stage_label || sid
-  );
+  $("copy-stage-badge").textContent = `当前目标 · ${d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage}`;
 
   $("copy-rationale").textContent = d.strategy_rationale;
   $("copy-cta").innerHTML = (d.cta_framework || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
@@ -1779,7 +1769,7 @@ function renderDevice(item) {
         <div class="v-sub">${escapeHtml(seg.voiceover)}</div>
         <div class="v-side"><i></i>12.4w<i></i>8392<i></i>分享</div>
         <div class="v-bottom">
-          <div class="v-user">@阅策漫剧社</div>
+          <div class="v-user">@番茄漫剧社</div>
           <div class="v-text">${t}</div>
           <div class="v-tags">${tags}</div>
           ${pinText ? `<div class="v-pin">置顶搜索：${escapeHtml(pinText)}</div>` : ""}
@@ -1827,7 +1817,7 @@ function renderDevice(item) {
         return `<div class="oa-insert">${m}</div>`;
       });
       html = `<div class="screen scr-article">
-        <div class="oa-bar"><span>阅策书单</span><span>条漫长图文</span></div>
+        <div class="oa-bar"><span>番茄小说精选</span><span>条漫长图文</span></div>
         <div class="oa-scroll">
           <div class="oa-title">${t}</div>
           ${ex.digest ? `<div class="oa-digest">摘要：${escapeHtml(ex.digest)}</div>` : ""}
@@ -1841,13 +1831,13 @@ function renderDevice(item) {
       html = `<div class="screen scr-lock">
         <div class="lock-time">${nowClock()}</div>
         <div class="lock-date">${escapeHtml(ex.send_timing || "睡前阅读高峰")}</div>
-        <div class="notif"><div class="notif-head"><i></i>小说 App<span>现在</span></div>
+        <div class="notif"><div class="notif-head"><i></i>番茄小说<span>现在</span></div>
           <div class="notif-title">${t}</div><div class="notif-body">${b}</div></div>
       </div>`;
       break;
     case "sms":
       html = `<div class="screen scr-sms">
-        <div class="sms-top"><i></i><small>1069 书城通知</small></div>
+        <div class="sms-top"><i></i><small>1069 番茄小说</small></div>
         <div class="sms-thread">
           <div class="sms-stamp">今天 ${nowClock()}</div>
           <div class="bubble">${b}</div>
@@ -1863,12 +1853,12 @@ function renderDevice(item) {
           ? `<div class="grp-msg"><div class="grp-ava">图</div><div><div class="grp-img">${escapeHtml(ex.attach_panel_tip)}</div></div></div>`
           : "";
       html = `<div class="screen scr-group">
-        <div class="grp-top">VIP 书友追更群</div>
+        <div class="grp-top">番茄书友追更群</div>
         <div class="grp-body">
           <div class="grp-msg">
             <div class="grp-ava">编</div>
             <div>
-              <div class="grp-sender">群管 · 阅策小助</div>
+              <div class="grp-sender">群管 · 番茄小助</div>
               <div class="grp-bubble">${b}</div>
             </div>
           </div>
@@ -1876,7 +1866,7 @@ function renderDevice(item) {
           <div class="grp-msg">
             <div class="grp-ava">卡</div>
             <div class="miniapp-card">
-              <div class="miniapp-brand">小说小程序</div>
+              <div class="miniapp-brand">番茄小说小程序</div>
               <div class="miniapp-title">${t}</div>
               <div class="miniapp-desc">${escapeHtml(ex.miniapp_desc || item.cta)}</div>
             </div>
@@ -1907,7 +1897,7 @@ function renderDevice(item) {
       break;
     default:
       html = `<div class="screen scr-feed"><div class="feed-card">
-        <div class="feed-head"><i></i><div><b>书单研究所</b><small>刚刚 · 来自 ${book ? `《${book}》推文` : "推文"}</small></div></div>
+        <div class="feed-head"><i></i><div><b>番茄推书官</b><small>刚刚 · 来自 ${book ? `《${book}》推文` : "推文"}</small></div></div>
         <div class="feed-title">${t}</div><div class="feed-body">${b}</div><div class="feed-tags">${tags}</div>
       </div></div>`;
   }
@@ -2326,6 +2316,7 @@ async function init() {
   });
   $("btn-export-comic").addEventListener("click", exportComic);
   $("btn-export-copy").addEventListener("click", exportCopy);
+  $("btn-switch-stage").addEventListener("click", () => goTo("source"));
   $("btn-render-images").addEventListener("click", () => runComicImages(null));
   $("btn-preview-strip").addEventListener("click", () => {
     if (state.stitchedImageUrl) {

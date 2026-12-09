@@ -32,7 +32,7 @@ def test_root_and_metadata_endpoints(monkeypatch, tmp_path: Path):
 
     root_res = client.get("/")
     assert root_res.status_code == 200
-    assert "阅策 CRM" in root_res.text
+    assert "番茄小说 CRM" in root_res.text
     assert "古言 · 重生复仇" not in root_res.text
     assert "福利权益" in root_res.text
     assert "https://api.openai.com/v1" in root_res.text
