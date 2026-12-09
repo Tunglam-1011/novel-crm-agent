@@ -96,7 +96,7 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         title_max_chars=45,
         body_min_chars=80,
         body_max_chars=260,
-        extra_keys=("estimated_duration", "bgm_style", "pinned_comment", "search_keyword"),
+        extra_keys=("bgm_style", "pinned_comment", "search_keyword"),
         writing_rules="发布标题不超过45字；必须输出与分镜格数逐一对应的 video_segments（含时段 time_range、运镜音效 camera_audio、屏幕花字 screen_text、配音口播 voiceover），同时将完整口播串联写入 body（80-260字，严禁出现“前3秒：”“开场钩子：”等结构标签词），并在 extra_fields 提供 BGM 建议和置顶搜书口令。",
     ),
     "xiaohongshu": ChannelSpec(

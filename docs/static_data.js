@@ -1977,7 +1977,6 @@ window.__STATIC_SHARE_DATA__ = {
               ],
               "cta": "置顶评论搜《嫡女重生：退婚那日，摄政王在门外等我》试读第一章",
               "extra_fields": {
-                "estimated_duration": "约 45 秒",
                 "bgm_style": "古风燃向鼓点 + 风雪推门音效",
                 "pinned_comment": "书名《嫡女重生：退婚那日，摄政王在门外等我》，第二章摄政王直接掏出银针当场验毒",
                 "search_keyword": "嫡女重生：退婚那日，摄政王在门外等我"
@@ -2108,7 +2107,6 @@ window.__STATIC_SHARE_DATA__ = {
               ],
               "cta": "置顶评论搜《嫡女重生：退婚那日，摄政王在门外等我》试读第一章",
               "extra_fields": {
-                "estimated_duration": "约 45 秒",
                 "bgm_style": "古风燃向鼓点 + 风雪推门音效",
                 "pinned_comment": "书名《嫡女重生：退婚那日，摄政王在门外等我》，第二章摄政王直接掏出银针当场验毒",
                 "search_keyword": "嫡女重生：退婚那日，摄政王在门外等我"
@@ -2553,7 +2551,6 @@ window.__STATIC_SHARE_DATA__ = {
               ],
               "cta": "置顶评论搜《实习生退场那天，整个投行跪求我签字》看签约后续",
               "extra_fields": {
-                "estimated_duration": "约 45 秒",
                 "bgm_style": "节奏感鼓点电子音 + 服务器警报声效",
                 "pinned_comment": "书名《实习生退场那天，整个投行跪求我签字》，第二章总监直接追下电梯求救场",
                 "search_keyword": "实习生退场那天，整个投行跪求我签字"
@@ -2684,7 +2681,6 @@ window.__STATIC_SHARE_DATA__ = {
               ],
               "cta": "置顶评论搜《实习生退场那天，整个投行跪求我签字》看签约后续",
               "extra_fields": {
-                "estimated_duration": "约 45 秒",
                 "bgm_style": "节奏感鼓点电子音 + 服务器警报声效",
                 "pinned_comment": "书名《实习生退场那天，整个投行跪求我签字》，第二章总监直接追下电梯求救场",
                 "search_keyword": "实习生退场那天，整个投行跪求我签字"
@@ -3129,7 +3125,6 @@ window.__STATIC_SHARE_DATA__ = {
               ],
               "cta": "置顶评论搜《第404号病历：医生，昨天那个病人是你自己》看下一章",
               "extra_fields": {
-                "estimated_duration": "约 45 秒",
                 "bgm_style": "低频悬疑钢琴 + 时钟滴答声效",
                 "pinned_comment": "书名《第404号病历：医生，昨天那个病人是你自己》，点进去直接看第二章监控时间线",
                 "search_keyword": "第404号病历：医生，昨天那个病人是你自己"
@@ -3260,7 +3255,6 @@ window.__STATIC_SHARE_DATA__ = {
               ],
               "cta": "置顶评论搜《第404号病历：医生，昨天那个病人是你自己》看下一章",
               "extra_fields": {
-                "estimated_duration": "约 45 秒",
                 "bgm_style": "低频悬疑钢琴 + 时钟滴答声效",
                 "pinned_comment": "书名《第404号病历：医生，昨天那个病人是你自己》，点进去直接看第二章监控时间线",
                 "search_keyword": "第404号病历：医生，昨天那个病人是你自己"

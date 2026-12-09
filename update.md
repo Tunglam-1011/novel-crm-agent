@@ -1,5 +1,23 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 私域社群直接配图展示、内容规格迁至策划页与去除视频时长表述
+
+### 改动原因
+- 私域社群预览在未生成实图时显示“建议随群消息附带…”说明文字而非图片；“内容规格”（画面风格与分镜格数）放在 `01 素材` 页需要用户在剧情解析前盲选，且本工具实际产出为漫画分镜图而非真实成片视频，“视频时长 / 约30/45/60秒”表述与实际产出不符。
+
+### 改动内容
+- 回滚基线为提交 `6f01cd7`。
+- **内容规格迁移至 02 策划页**：从 `frontend/index.html` 的 `01 素材` 移除“内容规格”分组，并在 `02 策划` 底部生成栏上方新增 `.plan-spec-bar`；`frontend/app.js` 在 `fillSample` 重置为自动匹配，在 `renderPlan` 自动预选 AI 给出的 `suggested_visual_style`，用户核对看点与钩子后再微调画风与格数直接触发生成。
+- **清除视频时长表述**：将 `frontend/app.js` `renderPanelSeg` 按钮改为纯格数 `3 格` / `4 格` / `5 格`，移除 `frontend/index.html`、`frontend/app.js`、`backend/crm_rules.py`、`backend/prompts/copy_prompt.py` 与 `backend/sample_data.py` 中的 `视频时长`、`视频参考时长` 与 `estimated_duration` 字段。
+- **私域社群直接渲染配图气泡**：在 `frontend/app.js` 新增 `resolveGroupPanel` 自动定位文案建议的分镜格号（如第 3 格或第 4 格）；在 `renderDevice` 中，已生成实图时直接渲染可点击灯箱放大的图片气泡，未出图时直接通过 `buildStaticPanelSvgDataUrl` 渲染该格对应的可视化分镜图片卡片（点击跳转至“漫画分镜”页生成实图），移除虚线文字提示框；同步在 `frontend/styles.css` 补充 `.grp-img-btn` 与 `.plan-spec-bar` 样式。
+- 重新执行 `scripts/build_pages.py` 同步构建 `docs/` 静态分享版。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功构建 `docs/` 静态包。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v` 共 30 项测试全部通过（全量基于本地 Mock 与离线环境）。
+- 在 `http://127.0.0.1:8769/`（`1440×900`）严格采用演示模式完成浏览器复核，确认 `01 素材` 不含规格控件且无时长文案、`02 策划` `.plan-spec-bar` 自动选中推荐画风并正常切换格数、`03 私域社群` 直接渲染第 4 格分镜图卡片且点击可跳转漫画分镜面板，零控制台报错。
+
 ## 2026-12-09 DeepSeek API 降本优化（输入缓存与输出精简）及番茄小说图标替换
 
 ### 改动原因

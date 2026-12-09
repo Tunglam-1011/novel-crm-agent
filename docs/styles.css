@@ -437,12 +437,18 @@ h1, h2, h3 { text-wrap: balance; }
 .beat-input:focus { outline: none; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--indigo), 0 0 0 3px var(--indigo-soft); }
 
 .dock {
-  margin-top: 14px;
+  margin-top: 12px;
   display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 14px; border-radius: 14px;
   background: var(--paper);
   box-shadow: var(--shadow-2);
 }
+.plan-spec-bar {
+  margin-top: 14px; padding: 12px 16px; border-radius: 14px;
+  background: var(--paper); box-shadow: var(--shadow-1);
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.plan-spec-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .dock-right { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Output view ---------- */
@@ -799,6 +805,11 @@ h1, h2, h3 { text-wrap: balance; }
 .grp-img-preview { border-radius: 8px; overflow: hidden; border: 1px solid #dcdcdc; background: #fff; }
 .grp-img-preview img { width: 100%; max-height: 140px; object-fit: cover; display: block; }
 .grp-img-cap { padding: 5px 8px; font-size: 10.5px; color: var(--ink-2); }
+.grp-img-btn {
+  padding: 0; border: none; border-radius: 8px; overflow: hidden; background: #14161c;
+  cursor: pointer; display: block; width: 100%; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.grp-img-btn img { width: 100%; max-height: 152px; object-fit: cover; display: block; }
 .miniapp-card { background: #fff; border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 4px; }
 .miniapp-brand { font-size: 10px; color: #666; display: flex; align-items: center; gap: 4px; }
 .miniapp-title { font-size: 12.5px; font-weight: 700; color: #111; line-height: 1.35; }

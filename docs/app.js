@@ -25,7 +25,6 @@ const ICON_WARN =
   '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>';
 
 const EXTRA_LABELS = {
-  estimated_duration: "预计时长",
   bgm_style: "BGM / 音效",
   pinned_comment: "置顶评论导流",
   search_keyword: "搜索关键词",
@@ -452,7 +451,6 @@ function buildCustomStaticCopy(body) {
       cta: `置顶评论搜《${title}》继续看`,
       video_segments: douyinSegs,
       extra_fields: {
-        estimated_duration: estimateVideoDurationLabel(panelCount),
         bgm_style: "低频节奏鼓点 + 悬疑收尾音效",
         pinned_comment: `书名《${title}》，点进去直接看下一章`,
         search_keyword: title,
@@ -577,7 +575,7 @@ function buildCustomStaticCopy(body) {
   };
 }
 
-function buildStaticPanelSvgDataUrl(panel, visualStyle) {
+function buildStaticPanelSvgDataUrl(panel, visualStyle, footerNote = null) {
   const palettes = [
     ["#1a2038", "#3a4d8f", "#f2a81d"],
     ["#2a1624", "#7a2e4d", "#f5b8c8"],
@@ -588,6 +586,7 @@ function buildStaticPanelSvgDataUrl(panel, visualStyle) {
   const title = escapeHtml((panel.title || "").slice(0, 26));
   const action = escapeHtml((panel.action_description || "").slice(0, 56));
   const meta = escapeHtml(`${visualStyle || "全彩条漫"} · ${panel.shot_type || "中景"}`);
+  const bottomLine = escapeHtml(footerNote ?? "离线静态演示预览 · 本地运行 python run.py 可调用 OpenAI 实图");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
     <rect width="960" height="720" fill="url(#g)"/>
@@ -596,7 +595,7 @@ function buildStaticPanelSvgDataUrl(panel, visualStyle) {
     <text x="86" y="226" fill="#b9bfd0" font-family="sans-serif" font-size="22">${meta}</text>
     <text x="86" y="294" fill="#ffffff" font-family="sans-serif" font-size="30" font-weight="700">${title}</text>
     <text x="86" y="360" fill="#dde1ec" font-family="sans-serif" font-size="22">${action}</text>
-    <text x="86" y="574" fill="#8b92a6" font-family="sans-serif" font-size="20">离线静态演示预览 · 本地运行 python run.py 可调用 OpenAI 实图</text>
+    <text x="86" y="574" fill="#8b92a6" font-family="sans-serif" font-size="20">${bottomLine}</text>
   </svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
@@ -722,7 +721,6 @@ function staticApiPost(url, body) {
       if (item.channel_id === "douyin" && Array.isArray(item.video_segments) && item.video_segments.length !== targetCount) {
         item.video_segments = buildStaticVideoSegments(targetCount, body.novel_title || "本作", body.selected_hook || {}, item.video_segments);
         item.body = item.video_segments.map((s) => s.voiceover).join("\n");
-        if (item.extra_fields) item.extra_fields.estimated_duration = estimateVideoDurationLabel(targetCount);
         item.compliance = validateCopyLocally(item, body.offer_incentive);
       }
     });
@@ -865,11 +863,11 @@ function renderSampleTabs() {
 
 function fillSample(sample) {
   state.activeSampleId = sample.id;
+  state.visualStyle = "自动匹配";
   $("novel-title").value = sample.title;
   $("novel-text").value = sample.text;
   $("audience-select").value = sample.target_audience;
   renderSampleTabs();
-  renderStyleSeg();
   updateCharCount();
 }
 
@@ -966,7 +964,7 @@ function renderPanelSeg() {
       state.panelCount = v;
       renderPanelSeg();
     },
-    (v) => `${v} 格 · ${v <= 3 ? "约30秒" : v === 4 ? "约45秒" : "约60秒"}`
+    (v) => `${v} 格`
   );
 }
 
@@ -1039,13 +1037,12 @@ function renderPlan() {
   if (!d) return;
   $("plan-heading").textContent = `《${d.inferred_title}》`;
   $("edit-inferred-genre").value = d.inferred_genre || "";
-  const styleTag = $("plan-style-tag");
-  if (state.visualStyle === "自动匹配" && d.suggested_visual_style) {
-    styleTag.textContent = `推荐画风：${d.suggested_visual_style}`;
-    styleTag.classList.remove("hidden");
-  } else {
-    styleTag.classList.add("hidden");
+  const styles = state.metadata?.visual_styles || DEFAULT_VISUAL_STYLES;
+  if (state.visualStyle === "自动匹配" && d.suggested_visual_style && styles.includes(d.suggested_visual_style)) {
+    state.visualStyle = d.suggested_visual_style;
   }
+  renderStyleSeg();
+  renderPanelSeg();
   $("plan-summary").textContent = d.chapter_summary;
   $("plan-conflict").textContent = d.core_conflict;
   const spec = stageSpec(d.crm_stage);
@@ -1715,6 +1712,23 @@ function appIconUrl() {
   return state.isStaticMode ? "./tomato-icon.webp" : "/static/tomato-icon.webp";
 }
 
+function resolveGroupPanel(tipText, item) {
+  const panels = state.comicResult?.panels || [];
+  const match = String(tipText || "").match(/第\s*(\d+)\s*格/);
+  const desiredIdx = match ? Number(match[1]) : panels.length || state.panelCount || 4;
+  if (panels.length) {
+    const exact = panels.find((p) => p.panel_index === desiredIdx);
+    return exact || panels[panels.length - 1];
+  }
+  return {
+    panel_index: desiredIdx,
+    title: item.title || "关键分镜预览",
+    shot_type: "重点分镜",
+    action_description: (item.body || item.cta || "").slice(0, 48),
+    dialogue_caption: item.cta || "点击前往漫画分镜生成成图",
+  };
+}
+
 function getPanelImageUrl(panelIndex) {
   const panels = state.comicResult?.panels;
   if (!Array.isArray(panels) || !panels.length) return "";
@@ -1851,12 +1865,22 @@ function renderDevice(item) {
       </div>`;
       break;
     case "wechat_group": {
-      const grpImgUrl = getPanelImageUrl(1);
+      const grpPanel = resolveGroupPanel(ex.attach_panel_tip, item);
+      const grpImgUrl = getPanelImageUrl(grpPanel.panel_index);
+      const activeStyle =
+        state.visualStyle === "自动匹配"
+          ? state.analysis?.suggested_visual_style || "全彩条漫"
+          : state.visualStyle;
+      const previewImgUrl =
+        grpImgUrl ||
+        buildStaticPanelSvgDataUrl(
+          grpPanel,
+          activeStyle,
+          grpPanel.dialogue_caption || "点击前往漫画分镜生成成图"
+        );
       const grpImgBlock = grpImgUrl
-        ? `<div class="grp-msg"><div class="grp-ava">图</div><div class="grp-img-preview"><img src="${escapeHtml(grpImgUrl)}" alt="分镜配图" /><div class="grp-img-cap">${escapeHtml(ex.attach_panel_tip || "第 1 格悬念配图")}</div></div></div>`
-        : ex.attach_panel_tip
-          ? `<div class="grp-msg"><div class="grp-ava">图</div><div><div class="grp-img">${escapeHtml(ex.attach_panel_tip)}</div></div></div>`
-          : "";
+        ? `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn" data-grp-img="${escapeHtml(grpImgUrl)}" data-grp-title="第 ${grpPanel.panel_index} 格分镜图" title="点击放大查看"><img src="${escapeHtml(grpImgUrl)}" alt="第 ${grpPanel.panel_index} 格分镜图" /></button></div>`
+        : `<div class="grp-msg"><div class="grp-ava">图</div><button type="button" class="grp-img-btn is-preview" data-goto-comic="1" title="点击前往漫画分镜生成成图"><img src="${previewImgUrl}" alt="第 ${grpPanel.panel_index} 格分镜预览图" /></button></div>`;
       html = `<div class="screen scr-group">
         <div class="grp-top">番茄书友追更群</div>
         <div class="grp-body">
@@ -1922,6 +1946,16 @@ function renderDevice(item) {
     dot.addEventListener("click", () => {
       state.activeXhsSlideIndex = Number(dot.dataset.slideIdx || 0);
       renderDevice(item);
+    });
+  });
+
+  dev.querySelectorAll(".grp-img-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.grpImg) {
+        openLightbox(btn.dataset.grpTitle || "分镜配图", btn.dataset.grpImg, "group-panel.png");
+      } else if (btn.dataset.gotoComic) {
+        setPane("comic");
+      }
     });
   });
 }
@@ -2253,8 +2287,6 @@ async function init() {
 
   refreshLLMStatus();
   selectStage("acquisition");
-  renderStyleSeg();
-  renderPanelSeg();
   const first = state.metadata?.sample_novels?.[0];
   if (first) fillSample(first);
   else renderSampleTabs();

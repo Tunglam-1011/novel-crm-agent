@@ -47,7 +47,6 @@ def build_copy_prompts(
     )
 
     has_douyin = any(ch.channel_id == "douyin" for ch in channel_specs)
-    video_duration = estimate_video_duration(req.panel_count)
     storyboard_hint = ""
     if has_douyin:
         if req.storyboard_panels:
@@ -57,11 +56,11 @@ def build_copy_prompts(
             )
             storyboard_hint = f"\n【分镜画面参考（供抖音漫剧时间轴对齐）】\n{panel_lines}\n"
         else:
-            storyboard_hint = f"\n【抖音漫剧时间轴要求】请按 {req.panel_count} 格画面节奏拆分，总时长控制在 {video_duration}。\n"
+            storyboard_hint = f"\n【抖音漫剧时间轴要求】请按 {req.panel_count} 格画面节奏拆分脚本片段。\n"
 
     douyin_schema_rule = (
         f"2. 当输出 douyin 时，video_segments 必须包含严格 {req.panel_count} 个片段（panel_index 1 到 {req.panel_count}），"
-        f"覆盖总时长 {video_duration}，每段含 time_range、camera_audio（运镜与音效提示）、screen_text（屏幕大花字，12字内）、voiceover（自然口语配音）；"
+        "每段含 time_range、camera_audio（运镜与音效提示）、screen_text（屏幕大花字，12字内）、voiceover（自然口语配音）；"
         "douyin 的 body 请直接留空字符串 \"\"，系统会自动按片段串联口播。\n"
         if has_douyin
         else ""
@@ -89,7 +88,7 @@ def build_copy_prompts(
 {climaxes_json}
 {storyboard_hint}
 【CRM 阶段与活动配置】
-- 分镜格数与视频参考时长：{req.panel_count} 格（{video_duration}）
+- 分镜格数：{req.panel_count} 格
 - 福利权益设置：{req.offer_incentive}
 - 福利约束：{offer_rule}
 - 阶段名称：{stage_spec.stage_label}（{stage_spec.stage_id}）

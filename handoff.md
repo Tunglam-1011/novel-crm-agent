@@ -16,7 +16,7 @@
 - `backend/prompts/` 存放第一步分析（`analyze_prompt.py`，正文前置利好前缀缓存、精简解释长度）、漫画分镜与单格精修（`comic_prompt.py`，去掉逐格重复 `negative_prompt` 输出、改用 `chapter_summary` 与爽点原文摘录替代 6000 字全量重传、单格精修仅带剧情衔接字段）、三阶段八渠道原生内容（`copy_prompt.py`，精简上下文并将抖音 `body` 留空由后端按时间轴自动拼接）提示词模板
 - `backend/sample_data.py` 提供三篇中性标签演示样章（样章一、样章二、样章三）及显式标明 `mock_preview` 的离线演示数据（含 `【番茄小说】` 短信与小程序引导文案）
 - `backend/main.py` FastAPI 路由与静态页托管（包含 `max_tokens` 分环节预算控制、`POST /api/image/config/test`、`POST /api/generate/comic-images`、`POST /api/generate/comic-images/stream`、`POST /api/demo/comic-images`、`POST /api/demo/comic-images/stream` 与安全校验的 `GET /outputs/comics/{batch_id}/{filename}`，`GET /api/health` 返回 `phase: "phase2"` 及非敏感默认配置）
-- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js`、`frontend/tomato-icon.webp` 番茄小说 CRM 三步向导界面：网页标签图标、顶部品牌角标及 App Push、短信、社群小程序、信息流卡片均替换为 `tomato-icon.webp`；02 策划页人物卡片与核心矛盾支持自动换行不截断；03 产出页“漫画分镜”默认固定开启第 1 格定妆参考图联绘（移除不参考选项），支持流式逐格实时上屏与条漫长图预览；“渠道内容”顶栏改为只读当前目标徽章与“切换目标”跳回 01 素材页
+- `frontend/index.html`、`frontend/styles.css`、`frontend/app.js`、`frontend/tomato-icon.webp` 番茄小说 CRM 三步向导界面：网页标签图标、顶部品牌角标及 App Push、短信、社群小程序、信息流卡片均替换为 `tomato-icon.webp`；`01 素材` 移除“内容规格”和视频时长表述，只保留素材与触达目标；`02 策划` 人物卡片与核心矛盾支持自动换行，并在底部操作栏上方放置“内容规格”栏（解析后自动预选 AI 推荐画风，分镜格数提供 `3 格`、`4 格`、`5 格`）；`03 产出`“漫画分镜”默认固定开启第 1 格定妆参考图联绘，支持流式逐格实时上屏与条漫长图预览；“渠道内容”顶栏改为只读当前目标徽章与“切换目标”跳回 01 素材页，私域社群配图气泡直接展示对应分镜图片（已出图显示真实成图点击放大，未出图渲染对应分镜预览图卡片点击前往生成成图）
 - `scripts/build_pages.py` 与 `docs/` 静态分享打包脚本及生成物，支持在 GitHub Pages（无 Python 后端）下完整运行三步演示与客户端 SVG 漫画预览图
 - `tests/` 包含规则与校验单元测试、LLM 与生图接口测试（`test_image_service.py`）、API 端到端测试、静态分享包构建测试及启动器测试
 
@@ -25,7 +25,7 @@
 - 运行 `python scripts/build_pages.py` 重新生成 `docs/` 静态分享包（含 `docs/tomato-icon.webp`）成功。
 - 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查全部通过。
 - 运行 `python -m pytest tests -v` 共 30 项测试全部通过（新增 `test_prompt_token_optimizations_and_max_tokens` 与 `tomato-icon.webp` 静态打包断言；全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
-- 通过真实浏览器在 `1440×900` 分辨率下于 `http://127.0.0.1:8769/` 严格采用离线演示模式（不触发任何外部 API）完成图标核查：确认 `/static/tomato-icon.webp` 返回 HTTP 200，顶栏品牌图标、App Push `16x16` 通知图标、短信 `32x32` 头像与私域社群小程序 `14x14` 图标全部正常渲染，零控制台报错。
+- 通过真实浏览器在 `1440×900` 分辨率下于 `http://127.0.0.1:8769/` 严格采用离线演示模式（不触发任何外部 API）完成最新布局与交互复核：确认 `01 素材` 已移除画面风格/格数选项且全页面无“视频时长 / 约30秒 / 约45秒 / 约60秒”表述；确认 `02 策划` 底部显示 `.plan-spec-bar`（自动预选 AI 推荐画风，分镜格数为 `3 格`、`4 格`、`5 格` 可正常切换）；确认 `03 私域社群` 预览直接渲染第 4 格分镜图卡片（不再显示“建议随群消息附带…”纯文字提示），点击图卡可切换至“漫画分镜”面板，零控制台报错。
 
 ## 尚未验证与后续说明
 

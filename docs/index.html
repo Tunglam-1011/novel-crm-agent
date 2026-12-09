@@ -118,22 +118,6 @@
             <input type="text" id="offer-custom" class="input hidden" placeholder="输入活动福利，如：限时免费 3 章" maxlength="60" />
           </div>
 
-          <div class="setting-group setting-group-sep">
-            <div class="group-head">
-              <span class="group-title">内容规格</span>
-            </div>
-
-            <div class="setting-block">
-              <div class="setting-label">画面风格</div>
-              <div id="style-seg" class="seg seg-styles"></div>
-            </div>
-
-            <div class="setting-block">
-              <div class="setting-label">分镜格数与视频时长</div>
-              <div id="panel-seg" class="seg seg-compact"></div>
-            </div>
-          </div>
-
           <div class="settings-actions">
             <button type="button" id="btn-analyze-live" class="btn btn-primary btn-lg">
               开始拆解剧情
@@ -153,7 +137,6 @@
             <span>题材</span>
             <input type="text" id="edit-inferred-genre" class="inline-input" maxlength="40" />
           </label>
-          <span id="plan-style-tag" class="tag-soft hidden"></span>
           <span id="hook-stage-tag" class="tag-indigo push-right"></span>
         </div>
         <p id="plan-summary" class="plan-summary"></p>
@@ -198,6 +181,17 @@
             </li>
           </ol>
         </section>
+      </div>
+
+      <div class="plan-spec-bar" aria-label="内容规格">
+        <div class="plan-spec-group">
+          <span class="setting-label">画面风格</span>
+          <div id="style-seg" class="seg seg-styles"></div>
+        </div>
+        <div class="plan-spec-group">
+          <span class="setting-label">分镜格数</span>
+          <div id="panel-seg" class="seg seg-compact"></div>
+        </div>
       </div>
 
       <div class="dock">

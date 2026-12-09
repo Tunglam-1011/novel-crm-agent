@@ -423,7 +423,6 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
     no_offer = is_no_offer(req.offer_incentive)
     offer_text = _short_title((req.offer_incentive or "").strip(), 12) or "专属活动福利"
     offer_short = _short_title((req.offer_incentive or "").strip(), 8) or "专属福利"
-    video_duration = estimate_video_duration(panel_count)
 
     is_suspense = "陈默" in req.novel_text or "404" in title
     is_urban = "林舟" in req.novel_text or "投行" in title
@@ -448,7 +447,6 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": f"置顶评论搜《{title}》看下一章",
                 "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": video_duration,
                     "bgm_style": "低频悬疑钢琴 + 时钟滴答声效",
                     "pinned_comment": f"书名《{title}》，点进去直接看第二章监控时间线",
                     "search_keyword": title,
@@ -578,7 +576,6 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": f"置顶评论搜《{title}》看签约后续",
                 "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": video_duration,
                     "bgm_style": "节奏感鼓点电子音 + 服务器警报声效",
                     "pinned_comment": f"书名《{title}》，第二章总监直接追下电梯求救场",
                     "search_keyword": title,
@@ -707,7 +704,6 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": f"置顶评论搜《{title}》试读第一章",
                 "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": video_duration,
                     "bgm_style": "古风燃向鼓点 + 风雪推门音效",
                     "pinned_comment": f"书名《{title}》，第二章摄政王直接掏出银针当场验毒",
                     "search_keyword": title,
@@ -834,7 +830,6 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": f"置顶评论搜《{title}》试读第一章",
                 "video_segments": douyin_segs,
                 "extra_fields": {
-                    "estimated_duration": video_duration,
                     "bgm_style": "节奏型剧情配乐 + 转折顿挫音效",
                     "pinned_comment": f"书名《{title}》，第一章免费可读开篇反转",
                     "search_keyword": title,
