@@ -24,7 +24,7 @@
 
 - 运行 `python scripts/build_pages.py` 重新生成 `docs/` 静态分享包（含 `docs/tomato-icon.webp`）成功。
 - 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查全部通过。
-- 运行 `python -m pytest tests -v` 共 30 项测试全部通过（新增 `test_prompt_token_optimizations_and_max_tokens` 与 `tomato-icon.webp` 静态打包断言；全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
+- 运行 `python -m pytest tests -v` 共 31 项测试全部通过（新增 `test_prompt_token_optimizations_and_max_tokens`、`test_parse_and_validate_repairs_unescaped_quotes_and_trailing_commas` 与 `tomato-icon.webp` 静态打包断言；全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
 - 通过真实浏览器在 `1440×900` 分辨率下于 `http://127.0.0.1:8769/` 严格采用离线演示模式（不触发任何外部 API）完成最新布局与交互复核：确认 `01 素材` 已移除画面风格/格数选项且全页面无“视频时长 / 约30秒 / 约45秒 / 约60秒”表述；确认 `02 策划` 底部显示 `.plan-spec-bar`（自动预选 AI 推荐画风，分镜格数为 `3 格`、`4 格`、`5 格` 可正常切换）；确认 `03 私域社群` 预览直接渲染第 4 格分镜图卡片（不再显示“建议随群消息附带…”纯文字提示），点击图卡可切换至“漫画分镜”面板，零控制台报错。
 
 ## 尚未验证与后续说明

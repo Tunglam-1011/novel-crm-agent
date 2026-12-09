@@ -287,7 +287,7 @@ async def analyze_novel(req: NovelInputRequest):
     settings = _resolve_override_settings(req.llm_override)
     system_prompt, user_prompt = build_analyze_prompts(req)
     try:
-        parsed = await generate_structured(system_prompt, user_prompt, AnalyzeLLMOutput, settings, max_tokens=1800)
+        parsed = await generate_structured(system_prompt, user_prompt, AnalyzeLLMOutput, settings, max_tokens=2400)
     except LLMClientError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
@@ -340,7 +340,7 @@ async def generate_comic_track(req: GenerateComicRequest):
 
     system_prompt, user_prompt = build_comic_prompts(req)
     try:
-        parsed = await generate_structured(system_prompt, user_prompt, ComicLLMOutput, settings, max_tokens=2200)
+        parsed = await generate_structured(system_prompt, user_prompt, ComicLLMOutput, settings, max_tokens=3600)
     except LLMClientError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

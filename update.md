@@ -1,5 +1,19 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-09 修复中文引号导致的 JSON 解析失败与分镜 max_tokens 放宽
+
+### 改动原因
+- 真实调用 DeepSeek 时，剧情摘录或人物对话中的未转义双引号会触发 `Expecting ',' delimiter`，且多格分镜生成 `max_tokens=2200` 偏紧，容易引起截断报错。
+
+### 改动内容
+- 回滚基线为提交 `2ee304f`。
+- 在 `backend/llm_client.py` 的 `parse_and_validate` 增加 `_escape_inner_quotes` 与尾逗号清理容错：当 `json.loads` 失败时自动修复字符串内部未转义英文双引号与多余逗号，减少结构修复重试失败。
+- 在 `backend/main.py` 放宽解析与分镜生成的 `max_tokens` 上限（分析 `2400`、全部分镜 `3600`），避免多格长 Prompt 被提前截断。
+- 在 `tests/test_llm_client.py` 新增 `test_parse_and_validate_repairs_unescaped_quotes_and_trailing_commas` 回归测试。
+
+### 测试与检查结果
+- 运行 `python -m pytest tests -v` 共 31 项测试全部通过。
+
 ## 2026-12-09 支持在运行页面导出含已生成图片的分享 HTML
 
 ### 改动原因

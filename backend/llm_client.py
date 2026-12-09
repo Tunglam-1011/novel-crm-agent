@@ -75,10 +75,50 @@ def extract_json_text(raw_text: str) -> str:
     raise ValueError("模型返回的 JSON 大括号未闭合。")
 
 
+def _escape_inner_quotes(raw_json: str) -> str:
+    """Escape unescaped double quotes inside JSON string values while preserving valid delimiters."""
+    out: list[str] = []
+    in_string = False
+    escaped = False
+    length = len(raw_json)
+    for idx, ch in enumerate(raw_json):
+        if escaped:
+            out.append(ch)
+            escaped = False
+            continue
+        if ch == "\\" and in_string:
+            out.append(ch)
+            escaped = True
+            continue
+        if ch == '"':
+            if not in_string:
+                in_string = True
+                out.append(ch)
+            else:
+                # Look ahead to see if this quote validly closes the JSON string.
+                j = idx + 1
+                while j < length and raw_json[j] in " \t\r\n":
+                    j += 1
+                next_ch = raw_json[j] if j < length else ""
+                if next_ch in {",", "}", "]", ":", ""}:
+                    in_string = False
+                    out.append(ch)
+                else:
+                    out.append('\\"')
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def parse_and_validate(raw_text: str, response_model: Type[T]) -> T:
     """Extract JSON from raw LLM output and validate it against a Pydantic model."""
     json_str = extract_json_text(raw_text)
-    payload = json.loads(json_str)
+    try:
+        payload = json.loads(json_str)
+    except json.JSONDecodeError:
+        cleaned = re.sub(r",\s*([}\]])", r"\1", json_str)
+        cleaned = _escape_inner_quotes(cleaned)
+        payload = json.loads(cleaned)
     return response_model.model_validate(payload)
 
 
