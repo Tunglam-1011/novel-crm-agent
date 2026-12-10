@@ -461,7 +461,10 @@ h1, h2, h3 { text-wrap: balance; }
 .dock-right { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Output view ---------- */
+.plan-subbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .output-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.output-bar-title { display: inline-flex; align-items: center; gap: 8px; }
+.output-heading { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
 .output-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .out-switch { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--paper); box-shadow: var(--shadow-1); }
 .out-tab {
@@ -896,6 +899,13 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .panel-pick-btn:hover { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
 .panel-pick-btn.is-on { background: var(--indigo-soft); color: var(--indigo); box-shadow: inset 0 0 0 1.5px var(--indigo); }
+.device-visual-hint {
+  margin-top: 8px; width: 288px; padding: 7px 11px; border-radius: 10px;
+  background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-size: 11.5px; color: var(--ink-3);
+}
+.device-visual-hint .link-toggle { font-size: 11.5px; white-space: nowrap; flex-shrink: 0; }
 
 /* Copy fields */
 .copy-fields { display: flex; flex-direction: column; gap: 10px; }
@@ -1030,11 +1040,11 @@ h1, h2, h3 { text-wrap: balance; }
       </button>
       <span class="step-line" aria-hidden="true"></span>
       <button type="button" class="step" data-view="plan" disabled>
-        <span class="step-no">02</span><span class="step-name">策划</span>
+        <span class="step-no">02</span><span class="step-name">策划与视觉</span>
       </button>
       <span class="step-line" aria-hidden="true"></span>
       <button type="button" class="step" data-view="output" disabled>
-        <span class="step-no">03</span><span class="step-name">产出</span>
+        <span class="step-no">03</span><span class="step-name">渠道产出</span>
       </button>
     </nav>
 
@@ -1139,9 +1149,19 @@ h1, h2, h3 { text-wrap: balance; }
       </div>
     </section>
 
-    <!-- ============ VIEW 2 · PLAN ============ -->
+    <!-- ============ VIEW 2 · PLAN & VISUAL ============ -->
     <section id="view-plan" class="view" aria-labelledby="plan-heading">
-      <div class="plan-summary-card">
+      <div class="plan-subbar">
+        <div class="out-switch" role="tablist" aria-label="策划与视觉子页">
+          <button type="button" class="out-tab plan-tab is-on" data-plan-pane="strategy" role="tab" aria-selected="true">剧情策划</button>
+          <button type="button" class="out-tab plan-tab" data-plan-pane="comic" role="tab" aria-selected="false">
+            <span id="comic-state-dot" class="dot dot-idle"></span>视觉分镜
+          </button>
+        </div>
+      </div>
+
+      <div id="plan-pane-strategy" class="pane is-on">
+        <div class="plan-summary-card">
         <div class="plan-title-row">
           <h1 id="plan-heading" class="plan-h1"></h1>
           <label class="inline-meta">
@@ -1211,33 +1231,15 @@ h1, h2, h3 { text-wrap: balance; }
           返回素材
         </button>
         <div class="dock-right">
-          <button type="button" id="btn-run-comic-only" class="btn btn-ghost">仅生成分镜</button>
-          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">仅生成文案</button>
-          <button type="button" id="btn-run-both" class="btn btn-primary">生成分镜与文案</button>
+          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">跳过分镜，直接生成渠道内容</button>
+          <button type="button" id="btn-run-comic-only" class="btn btn-primary">生成视觉分镜</button>
         </div>
       </div>
-    </section>
-
-    <!-- ============ VIEW 3 · OUTPUT ============ -->
-    <section id="view-output" class="view" aria-label="分镜与渠道文案产出">
-      <div class="output-bar">
-        <div class="out-switch" role="tablist" aria-label="产出类型">
-          <button type="button" class="out-tab is-on" data-pane="comic" role="tab" aria-selected="true">
-            <span id="comic-state-dot" class="dot dot-idle"></span>漫画分镜
-          </button>
-          <button type="button" class="out-tab" data-pane="copy" role="tab" aria-selected="false">
-            <span id="copy-state-dot" class="dot dot-idle"></span>渠道内容
-          </button>
-        </div>
-        <div class="output-bar-actions">
-          <button type="button" id="btn-export-html" class="btn btn-ink btn-sm">导出分享 HTML</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-goto="plan">返回策划</button>
-        </div>
       </div>
 
-      <!-- Comic pane -->
-      <div id="pane-comic" class="pane is-on">
-        <div id="comic-empty" class="empty-note">尚未生成分镜，可返回策划页生成。</div>
+      <!-- Visual storyboard pane -->
+      <div id="plan-pane-comic" class="pane">
+        <div id="comic-empty" class="empty-note">尚未生成视觉分镜，可在「剧情策划」中点击生成分镜。</div>
         <div id="comic-content" class="hidden">
           <div class="pane-bar">
             <div class="pane-bar-text">
@@ -1276,11 +1278,36 @@ h1, h2, h3 { text-wrap: balance; }
 
           <div id="comic-page" class="comic-page"></div>
         </div>
+
+        <div class="dock">
+          <button type="button" id="btn-back-to-strategy" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            返回剧情策划
+          </button>
+          <div class="dock-right">
+            <button type="button" id="btn-run-copy-from-comic" class="btn btn-primary">生成渠道内容并进入产出页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW 3 · OUTPUT ============ -->
+    <section id="view-output" class="view" aria-label="渠道内容产出">
+      <div class="output-bar">
+        <div class="output-bar-title">
+          <span id="copy-state-dot" class="dot dot-idle"></span>
+          <span class="output-heading">渠道内容预览与导出</span>
+        </div>
+        <div class="output-bar-actions">
+          <button type="button" id="btn-goto-comic-from-output" class="btn btn-ghost btn-sm">管理视觉分镜</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-goto="plan">返回策划</button>
+          <button type="button" id="btn-export-html" class="btn btn-ink btn-sm">导出分享 HTML</button>
+        </div>
       </div>
 
       <!-- Copy pane -->
-      <div id="pane-copy" class="pane">
-        <div id="copy-empty" class="empty-note">尚未生成文案，可返回策划页生成。</div>
+      <div id="pane-copy" class="pane is-on">
+        <div id="copy-empty" class="empty-note">尚未生成渠道文案，可返回策划页生成。</div>
         <div id="copy-content" class="hidden">
           <div class="pane-bar">
             <div class="pane-bar-text">
@@ -1308,6 +1335,10 @@ h1, h2, h3 { text-wrap: balance; }
               <div id="device-visual-bar" class="device-visual-bar hidden">
                 <div id="device-panel-picker" class="panel-picker" aria-label="选择本渠道配图分镜"></div>
                 <button type="button" id="btn-export-channel-img" class="btn btn-ghost btn-sm">下载本渠道配图</button>
+              </div>
+              <div id="device-visual-hint" class="device-visual-hint hidden">
+                <span id="device-visual-hint-text">当前尚未生成分镜配图</span>
+                <button type="button" id="btn-hint-goto-comic" class="link-toggle">前往视觉分镜出图</button>
               </div>
             </div>
             <div id="copy-fields" class="copy-fields"></div>
@@ -5252,7 +5283,7 @@ const state = {
   renderingPanels: new Set(),
   waitingPanels: new Set(),
   renderProgressText: "",
-  activePane: "comic",
+  planPane: "strategy",
   activeCopyChannelId: null,
   activeVideoSegIndex: 0,
   activeXhsSlideIndex: 0,
@@ -5980,7 +6011,7 @@ function channelSpec(channelId) {
 function canEnter(view) {
   if (view === "source") return true;
   if (view === "plan") return Boolean(state.analysis);
-  if (view === "output") return Boolean(state.comicResult || state.copyResult || state.comicBusy || state.copyBusy);
+  if (view === "output") return Boolean(state.copyResult || state.copyBusy);
   return false;
 }
 
@@ -6210,10 +6241,10 @@ async function runAnalyze(useDemo) {
     state.hookEdits = {};
     state.expandedPanelPrompts.clear();
     $("comic-content").classList.add("hidden");
-    $("comic-empty").textContent = "尚未生成分镜，可返回策划页生成。";
+    $("comic-empty").textContent = "尚未生成视觉分镜，可在「剧情策划」中点击生成分镜。";
     $("comic-empty").classList.remove("hidden");
     $("copy-content").classList.add("hidden");
-    $("copy-empty").textContent = "尚未生成文案，可返回策划页生成。";
+    $("copy-empty").textContent = "尚未生成渠道文案，可返回策划页生成。";
     $("copy-empty").classList.remove("hidden");
     setTrackDot("comic", "idle");
     setTrackDot("copy", "idle");
@@ -6222,6 +6253,7 @@ async function runAnalyze(useDemo) {
     state.selectedHookId = data.hook_plans[0]?.id || null;
     updateModeChip(data.mode);
     renderPlan();
+    setPlanPane("strategy");
     goTo("plan");
   } catch (err) {
     showError("解析失败", err.message);
@@ -6372,15 +6404,15 @@ function setTrackDot(track, status) {
   $(`${track}-state-dot`).className = `dot ${cls}`;
 }
 
-function setPane(pane) {
-  state.activePane = pane;
-  document.querySelectorAll(".out-tab").forEach((t) => {
-    const on = t.dataset.pane === pane;
+function setPlanPane(pane) {
+  state.planPane = pane === "comic" ? "comic" : "strategy";
+  document.querySelectorAll(".plan-tab").forEach((t) => {
+    const on = t.dataset.planPane === state.planPane;
     t.classList.toggle("is-on", on);
     t.setAttribute("aria-selected", String(on));
   });
-  $("pane-comic").classList.toggle("is-on", pane === "comic");
-  $("pane-copy").classList.toggle("is-on", pane === "copy");
+  $("plan-pane-strategy")?.classList.toggle("is-on", state.planPane === "strategy");
+  $("plan-pane-comic")?.classList.toggle("is-on", state.planPane === "comic");
 }
 
 function buildComicRequest(extra = {}) {
@@ -6452,7 +6484,7 @@ async function runComic() {
     setTrackDot("comic", "ok");
   } catch (err) {
     setTrackDot("comic", "err");
-    $("comic-empty").textContent = "漫画分镜生成失败，可在上一步重试。";
+    $("comic-empty").textContent = "视觉分镜生成失败，可在「剧情策划」中重试。";
     showError("漫画分镜生成失败", err.message);
   } finally {
     state.comicBusy = false;
@@ -6489,12 +6521,17 @@ async function runTracks(doComic, doCopy, copyStage = null) {
   if (!state.analysis) return;
   hideError();
   stashHookEdits();
-  const btns = [$("btn-run-both"), $("btn-run-comic-only"), $("btn-run-copy-only")];
+  const btns = [$("btn-run-comic-only"), $("btn-run-copy-only"), $("btn-run-copy-from-comic")].filter(Boolean);
   btns.forEach((b) => (b.disabled = true));
   if (doComic) state.comicBusy = true;
   if (doCopy) state.copyBusy = true;
-  setPane(doComic ? "comic" : "copy");
-  goTo("output");
+
+  if (doCopy) {
+    goTo("output");
+  } else if (doComic) {
+    setPlanPane("comic");
+    goTo("plan");
+  }
 
   const jobs = [];
   if (doComic) jobs.push(runComic());
@@ -6987,18 +7024,35 @@ const CHANNEL_EXPORT_LABEL = {
   chapter_end_guide: "下载追更剧透卡",
 };
 
+function hasGeneratedComicImages() {
+  return Boolean((state.comicResult?.panels || []).some((p) => p?.phase2_spec?.image_url));
+}
+
 function renderDeviceVisualBar(item) {
   const bar = $("device-visual-bar");
+  const hint = $("device-visual-hint");
+  const hintText = $("device-visual-hint-text");
   const picker = $("device-panel-picker");
   const exportBtn = $("btn-export-channel-img");
   if (!item || item.channel_id === "sms") {
     bar.classList.add("hidden");
+    hint?.classList.add("hidden");
     return;
   }
   const panels = state.comicResult?.panels || [];
   const total = panels.length || state.panelCount || 4;
   const activePanel = resolveChannelPanel(item);
   bar.classList.remove("hidden");
+  if (hint) {
+    if (hasGeneratedComicImages()) {
+      hint.classList.add("hidden");
+    } else {
+      if (hintText) {
+        hintText.textContent = panels.length ? "尚未生成漫画成图" : "尚未生成视觉分镜";
+      }
+      hint.classList.remove("hidden");
+    }
+  }
   picker.innerHTML = "";
   for (let i = 1; i <= total; i += 1) {
     const btn = document.createElement("button");
@@ -7124,6 +7178,7 @@ function renderDevice(item) {
   if (!item) {
     dev.innerHTML = "";
     $("device-visual-bar").classList.add("hidden");
+    $("device-visual-hint")?.classList.add("hidden");
     return;
   }
   const t = escapeHtml(item.title);
@@ -7341,7 +7396,8 @@ function renderDevice(item) {
       if (btn.dataset.grpImg) {
         openLightbox(btn.dataset.grpTitle || "分镜配图", btn.dataset.grpImg, "group-panel.png");
       } else if (btn.dataset.gotoComic) {
-        setPane("comic");
+        setPlanPane("comic");
+        goTo("plan");
       }
     });
   });
@@ -7351,7 +7407,8 @@ function renderDevice(item) {
       if (el.dataset.visualAction === "zoom" && pickedAsset.isReal) {
         openLightbox(`${item.channel_name} · 第 ${pickedPanel.panel_index} 格配图`, pickedAsset.url, `${item.channel_id}-panel.png`);
       } else {
-        setPane("comic");
+        setPlanPane("comic");
+        goTo("plan");
       }
     });
   });
@@ -7623,7 +7680,8 @@ async function exportShareHtml() {
       copyResult: state.copyResult,
       stitchedImageUrl: stitchedDataUrl,
       imageRenderMeta: state.imageRenderMeta,
-      activePane: state.activePane,
+      planPane: state.planPane,
+      activeView: state.view,
       activeCopyChannelId: state.activeCopyChannelId,
     };
     const inlineScript = [
@@ -7835,9 +7893,12 @@ async function init() {
       renderCopy();
       setTrackDot("copy", "ok");
     }
-    if (snap.comicResult || snap.copyResult) {
-      setPane(snap.activePane || (snap.comicResult ? "comic" : "copy"));
-      goTo("output");
+    if (snap.planPane) setPlanPane(snap.planPane);
+    if (snap.copyResult) {
+      goTo(snap.activeView === "plan" ? "plan" : "output");
+    } else if (snap.comicResult) {
+      setPlanPane("comic");
+      goTo("plan");
     }
     refreshStepper();
   }
@@ -7881,7 +7942,7 @@ async function init() {
 
   document.querySelectorAll(".step").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.view)));
   document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.goto)));
-  document.querySelectorAll(".out-tab").forEach((b) => b.addEventListener("click", () => setPane(b.dataset.pane)));
+  document.querySelectorAll(".plan-tab").forEach((b) => b.addEventListener("click", () => setPlanPane(b.dataset.planPane)));
 
   $("btn-analyze-live").addEventListener("click", () => runAnalyze(false));
   $("btn-analyze-demo").addEventListener("click", () => {
@@ -7892,9 +7953,21 @@ async function init() {
   bindToggle("btn-toggle-hook-fit", "hook-fit", "收起依据", "策略依据");
   bindToggle("btn-toggle-locks", "lock-drawer", "收起设定", "展开细节与锚点");
   bindToggle("btn-toggle-strategy", "copy-strategy-drawer", "收起策略", "策略说明");
-  $("btn-run-both").addEventListener("click", () => runTracks(true, true));
   $("btn-run-comic-only").addEventListener("click", () => runTracks(true, false));
   $("btn-run-copy-only").addEventListener("click", () => runTracks(false, true));
+  $("btn-run-copy-from-comic")?.addEventListener("click", () => runTracks(false, true));
+  $("btn-back-to-strategy")?.addEventListener("click", () => {
+    setPlanPane("strategy");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("btn-goto-comic-from-output")?.addEventListener("click", () => {
+    setPlanPane("comic");
+    goTo("plan");
+  });
+  $("btn-hint-goto-comic")?.addEventListener("click", () => {
+    setPlanPane("comic");
+    goTo("plan");
+  });
   $("btn-regen-comic").addEventListener("click", () => {
     if (!state.comicBusy) runComic();
   });

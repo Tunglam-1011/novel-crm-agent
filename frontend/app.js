@@ -83,7 +83,7 @@ const state = {
   renderingPanels: new Set(),
   waitingPanels: new Set(),
   renderProgressText: "",
-  activePane: "comic",
+  planPane: "strategy",
   activeCopyChannelId: null,
   activeVideoSegIndex: 0,
   activeXhsSlideIndex: 0,
@@ -811,7 +811,7 @@ function channelSpec(channelId) {
 function canEnter(view) {
   if (view === "source") return true;
   if (view === "plan") return Boolean(state.analysis);
-  if (view === "output") return Boolean(state.comicResult || state.copyResult || state.comicBusy || state.copyBusy);
+  if (view === "output") return Boolean(state.copyResult || state.copyBusy);
   return false;
 }
 
@@ -1041,10 +1041,10 @@ async function runAnalyze(useDemo) {
     state.hookEdits = {};
     state.expandedPanelPrompts.clear();
     $("comic-content").classList.add("hidden");
-    $("comic-empty").textContent = "尚未生成分镜，可返回策划页生成。";
+    $("comic-empty").textContent = "尚未生成视觉分镜，可在「剧情策划」中点击生成分镜。";
     $("comic-empty").classList.remove("hidden");
     $("copy-content").classList.add("hidden");
-    $("copy-empty").textContent = "尚未生成文案，可返回策划页生成。";
+    $("copy-empty").textContent = "尚未生成渠道文案，可返回策划页生成。";
     $("copy-empty").classList.remove("hidden");
     setTrackDot("comic", "idle");
     setTrackDot("copy", "idle");
@@ -1053,6 +1053,7 @@ async function runAnalyze(useDemo) {
     state.selectedHookId = data.hook_plans[0]?.id || null;
     updateModeChip(data.mode);
     renderPlan();
+    setPlanPane("strategy");
     goTo("plan");
   } catch (err) {
     showError("解析失败", err.message);
@@ -1203,15 +1204,15 @@ function setTrackDot(track, status) {
   $(`${track}-state-dot`).className = `dot ${cls}`;
 }
 
-function setPane(pane) {
-  state.activePane = pane;
-  document.querySelectorAll(".out-tab").forEach((t) => {
-    const on = t.dataset.pane === pane;
+function setPlanPane(pane) {
+  state.planPane = pane === "comic" ? "comic" : "strategy";
+  document.querySelectorAll(".plan-tab").forEach((t) => {
+    const on = t.dataset.planPane === state.planPane;
     t.classList.toggle("is-on", on);
     t.setAttribute("aria-selected", String(on));
   });
-  $("pane-comic").classList.toggle("is-on", pane === "comic");
-  $("pane-copy").classList.toggle("is-on", pane === "copy");
+  $("plan-pane-strategy")?.classList.toggle("is-on", state.planPane === "strategy");
+  $("plan-pane-comic")?.classList.toggle("is-on", state.planPane === "comic");
 }
 
 function buildComicRequest(extra = {}) {
@@ -1283,7 +1284,7 @@ async function runComic() {
     setTrackDot("comic", "ok");
   } catch (err) {
     setTrackDot("comic", "err");
-    $("comic-empty").textContent = "漫画分镜生成失败，可在上一步重试。";
+    $("comic-empty").textContent = "视觉分镜生成失败，可在「剧情策划」中重试。";
     showError("漫画分镜生成失败", err.message);
   } finally {
     state.comicBusy = false;
@@ -1320,12 +1321,17 @@ async function runTracks(doComic, doCopy, copyStage = null) {
   if (!state.analysis) return;
   hideError();
   stashHookEdits();
-  const btns = [$("btn-run-both"), $("btn-run-comic-only"), $("btn-run-copy-only")];
+  const btns = [$("btn-run-comic-only"), $("btn-run-copy-only"), $("btn-run-copy-from-comic")].filter(Boolean);
   btns.forEach((b) => (b.disabled = true));
   if (doComic) state.comicBusy = true;
   if (doCopy) state.copyBusy = true;
-  setPane(doComic ? "comic" : "copy");
-  goTo("output");
+
+  if (doCopy) {
+    goTo("output");
+  } else if (doComic) {
+    setPlanPane("comic");
+    goTo("plan");
+  }
 
   const jobs = [];
   if (doComic) jobs.push(runComic());
@@ -1818,18 +1824,35 @@ const CHANNEL_EXPORT_LABEL = {
   chapter_end_guide: "下载追更剧透卡",
 };
 
+function hasGeneratedComicImages() {
+  return Boolean((state.comicResult?.panels || []).some((p) => p?.phase2_spec?.image_url));
+}
+
 function renderDeviceVisualBar(item) {
   const bar = $("device-visual-bar");
+  const hint = $("device-visual-hint");
+  const hintText = $("device-visual-hint-text");
   const picker = $("device-panel-picker");
   const exportBtn = $("btn-export-channel-img");
   if (!item || item.channel_id === "sms") {
     bar.classList.add("hidden");
+    hint?.classList.add("hidden");
     return;
   }
   const panels = state.comicResult?.panels || [];
   const total = panels.length || state.panelCount || 4;
   const activePanel = resolveChannelPanel(item);
   bar.classList.remove("hidden");
+  if (hint) {
+    if (hasGeneratedComicImages()) {
+      hint.classList.add("hidden");
+    } else {
+      if (hintText) {
+        hintText.textContent = panels.length ? "尚未生成漫画成图" : "尚未生成视觉分镜";
+      }
+      hint.classList.remove("hidden");
+    }
+  }
   picker.innerHTML = "";
   for (let i = 1; i <= total; i += 1) {
     const btn = document.createElement("button");
@@ -1955,6 +1978,7 @@ function renderDevice(item) {
   if (!item) {
     dev.innerHTML = "";
     $("device-visual-bar").classList.add("hidden");
+    $("device-visual-hint")?.classList.add("hidden");
     return;
   }
   const t = escapeHtml(item.title);
@@ -2172,7 +2196,8 @@ function renderDevice(item) {
       if (btn.dataset.grpImg) {
         openLightbox(btn.dataset.grpTitle || "分镜配图", btn.dataset.grpImg, "group-panel.png");
       } else if (btn.dataset.gotoComic) {
-        setPane("comic");
+        setPlanPane("comic");
+        goTo("plan");
       }
     });
   });
@@ -2182,7 +2207,8 @@ function renderDevice(item) {
       if (el.dataset.visualAction === "zoom" && pickedAsset.isReal) {
         openLightbox(`${item.channel_name} · 第 ${pickedPanel.panel_index} 格配图`, pickedAsset.url, `${item.channel_id}-panel.png`);
       } else {
-        setPane("comic");
+        setPlanPane("comic");
+        goTo("plan");
       }
     });
   });
@@ -2454,7 +2480,8 @@ async function exportShareHtml() {
       copyResult: state.copyResult,
       stitchedImageUrl: stitchedDataUrl,
       imageRenderMeta: state.imageRenderMeta,
-      activePane: state.activePane,
+      planPane: state.planPane,
+      activeView: state.view,
       activeCopyChannelId: state.activeCopyChannelId,
     };
     const inlineScript = [
@@ -2666,9 +2693,12 @@ async function init() {
       renderCopy();
       setTrackDot("copy", "ok");
     }
-    if (snap.comicResult || snap.copyResult) {
-      setPane(snap.activePane || (snap.comicResult ? "comic" : "copy"));
-      goTo("output");
+    if (snap.planPane) setPlanPane(snap.planPane);
+    if (snap.copyResult) {
+      goTo(snap.activeView === "plan" ? "plan" : "output");
+    } else if (snap.comicResult) {
+      setPlanPane("comic");
+      goTo("plan");
     }
     refreshStepper();
   }
@@ -2712,7 +2742,7 @@ async function init() {
 
   document.querySelectorAll(".step").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.view)));
   document.querySelectorAll("[data-goto]").forEach((b) => b.addEventListener("click", () => goTo(b.dataset.goto)));
-  document.querySelectorAll(".out-tab").forEach((b) => b.addEventListener("click", () => setPane(b.dataset.pane)));
+  document.querySelectorAll(".plan-tab").forEach((b) => b.addEventListener("click", () => setPlanPane(b.dataset.planPane)));
 
   $("btn-analyze-live").addEventListener("click", () => runAnalyze(false));
   $("btn-analyze-demo").addEventListener("click", () => {
@@ -2723,9 +2753,21 @@ async function init() {
   bindToggle("btn-toggle-hook-fit", "hook-fit", "收起依据", "策略依据");
   bindToggle("btn-toggle-locks", "lock-drawer", "收起设定", "展开细节与锚点");
   bindToggle("btn-toggle-strategy", "copy-strategy-drawer", "收起策略", "策略说明");
-  $("btn-run-both").addEventListener("click", () => runTracks(true, true));
   $("btn-run-comic-only").addEventListener("click", () => runTracks(true, false));
   $("btn-run-copy-only").addEventListener("click", () => runTracks(false, true));
+  $("btn-run-copy-from-comic")?.addEventListener("click", () => runTracks(false, true));
+  $("btn-back-to-strategy")?.addEventListener("click", () => {
+    setPlanPane("strategy");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  $("btn-goto-comic-from-output")?.addEventListener("click", () => {
+    setPlanPane("comic");
+    goTo("plan");
+  });
+  $("btn-hint-goto-comic")?.addEventListener("click", () => {
+    setPlanPane("comic");
+    goTo("plan");
+  });
   $("btn-regen-comic").addEventListener("click", () => {
     if (!state.comicBusy) runComic();
   });

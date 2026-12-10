@@ -1,5 +1,26 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-10 将漫画分镜前移至「02 策划与视觉」，第 03 步聚焦纯渠道产出
+
+### 改动原因
+- 漫画分镜属于全渠道复用的视觉素材资产，不能单独作为对外传播内容；将其与渠道内容并列放在第 03 步产出页会模糊主次关系，而塞进渠道内容里又会拉长页面影响核心文案与真机预览阅读。
+
+### 改动内容
+- 回滚基线为提交 `31e053a`。
+- **重新划分三步向导职责**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：
+  - 顶部导航第 02 步调整为 `02 策划与视觉`，第 03 步调整为 `03 渠道产出`。
+  - `#view-plan` 顶部新增 `.plan-subbar` 两段子切换（`剧情策划` 与 `视觉分镜`），由 `setPlanPane` 驱动：
+    - **剧情策划子页**（`#plan-pane-strategy`）：主按钮改为 `生成视觉分镜`（留在第 02 步并自动切到视觉分镜子页），副按钮为 `跳过分镜，直接生成渠道内容`。
+    - **视觉分镜子页**（`#plan-pane-comic`）：承接原第 03 步漫画分镜、角色设定抽屉、漫画成图与条漫拼版模块，底部主按钮为 `生成渠道内容并进入产出页`。
+  - `#view-output` 移除原并列双 Tab，默认直接展示 `#pane-copy` 渠道内容；顶栏提供 `管理视觉分镜`（`#btn-goto-comic-from-output`）、`返回策划` 与 `导出分享 HTML`。
+  - 在真机预览下方新增未出图轻提示 `#device-visual-hint`（`hasGeneratedComicImages` 判定），尚未生成分镜或尚未出图时提示并支持一键跳回 `02 策划与视觉` 的视觉分镜子页。
+  - 更新 `exportShareHtml` 与快照恢复逻辑，保留 `planPane` 与 `activeView` 状态以兼容单文件离线分享。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`（含 `docs/share.html`）。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过（全程未调用外部 API）。
+
 ## 2026-12-09 细化 CRM 触达细分场景、全触点复用漫画图与渠道成品配图导出
 
 ### 改动原因
