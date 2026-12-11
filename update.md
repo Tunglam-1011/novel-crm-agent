@@ -1,5 +1,18 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 忽略 .env 与 .env.example 并推送至 GitHub
+
+### 改动原因
+- 按要求在推送前将 `.env.example` 加入 `.gitignore` 并从 Git 跟踪索引中移除，确保本地 `.env` 与 `.env.example` 均不会被提交到远程仓库。
+
+### 改动内容
+- 回滚基线为提交 `7443311`。
+- 在 `.gitignore` 补充 `.env.example`，并执行 `git rm --cached .env.example` 取消跟踪（本地文件保留）。
+
+### 测试与检查结果
+- 运行 `python -m pytest tests -v` 共 32 项全部通过。
+- 执行 `git check-ignore -v .env .env.example` 确认两文件均命中 `.gitignore`。
+
 ## 2026-12-11 合并第 03 步场景操作单卡并将策略说明改为浅色弹窗
 
 ### 改动原因
