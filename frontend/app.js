@@ -1646,8 +1646,6 @@ function renderComic() {
   const page = $("comic-page");
   page.innerHTML = "";
   d.panels.forEach((p) => {
-    const ref =
-      p.phase2_spec?.reference_panel_index == null ? "定妆参考格" : `延续第 ${p.phase2_spec.reference_panel_index} 格角色`;
     const imgUrl = p.phase2_spec?.image_url || "";
     const isFailed = p.phase2_spec?.status === "failed";
     const isRendering = state.renderingPanels.has(p.panel_index);
@@ -1670,7 +1668,6 @@ function renderComic() {
         ${loadingHtml}
         <span class="frame-no">${String(p.panel_index).padStart(2, "0")}</span>
         <span class="frame-shot">${escapeHtml(p.shot_type)}</span>
-        <span class="frame-ref">${ref}</span>
       </div>
       <div class="frame-caption">${escapeHtml(p.dialogue_caption)}</div>
       <div class="frame-meta">

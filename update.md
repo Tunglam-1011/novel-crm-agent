@@ -1,5 +1,22 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 提速分镜生成、强化情绪防剧透并优化社群话术
+
+### 改动原因
+- 剧情策划跳转视觉分镜时，模型逐格重复抄写角色外貌锚点导致输出耗时较长；分镜卡片上「延续第 1 格角色」角标冗余；私域社群演示话术偏公告通知腔且存在剧透；解析与生成阶段缺少统一的情绪点抓取与防剧透红线。
+
+### 改动内容
+- 回滚基线为提交 `180386e`。
+- **分镜 Prompt 精简提速**（[comic_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/comic_prompt.py)）：去掉 `panels[].image_prompt` 中逐格重复的角色外貌锚点、`visual_style` 套话和 `no text` 模板重复（统一由 `backend/image_service.py` 在生图时自动拼接），同时收紧 `story_arc_summary`、`consistency_strategy` 与 `action_description` 长度要求，降低输出耗时和 JSON 截断率。
+- **全链路情绪点拆解与防剧透红线**（[analyze_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/analyze_prompt.py)、[comic_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/comic_prompt.py)、[copy_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/copy_prompt.py)）：在解析、分镜与文案三套提示词中明确先抓情绪拐点与冲突升级节点，严禁提前泄露最终结局、真凶身份、关键底牌或反杀收尾。
+- **私域社群话术自然化**（[crm_rules.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/crm_rules.py)、[copy_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/copy_prompt.py)、[sample_data.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/sample_data.py)）：`wechat_group` 改为真实书友群自发安利、情绪共鸣与悬念讨论口吻，禁用「各位书友注意」「点击下方小程序」等公告腔，并同步重写 4 组演示话术。
+- **视觉分镜界面精简**（[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：移除分镜卡片画布上的「定妆参考格」与「延续第 1 格角色」角标。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过（全程未调用外部 API）。
+
 ## 2026-12-10 将漫画分镜前移至「02 策划与视觉」，第 03 步聚焦纯渠道产出
 
 ### 改动原因

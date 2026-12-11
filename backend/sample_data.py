@@ -518,18 +518,19 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "wechat_group": {
-                "title": "第404号病历 · 监控反转后续",
+                "title": "第404号病历 · 监控那段谁动过？",
                 "body": (
-                    "群里昨晚追《第404号病历》的书友，刚才更新的片段太绕了：陈默自己就是监控里换病号服的人，护士还在门外喊他吃药。"
+                    "大半夜刷《第404号病历》差点没睡着！监控里的画面跟护士亲口说的完全对不上，"
+                    "门外脚步声正好停在404门口那一下我人直接麻了，后面到底谁在撒谎？"
                     if no_offer
-                    else f"群里追《第404号病历》的书友注意，今天开放了{offer_text}！昨晚卡在监控室反转那一段，点下面小程序卡直接接上。"
+                    else f"昨晚刷《第404号病历》卡在监控那段心痒一天，刚看到今天有{offer_text}，门外脚步声停住后面到底谁在撒谎，我先冲了。"
                 ),
-                "hashtags": ["#书友追更群", "#悬疑讨论"],
-                "cta": "点击群内小程序卡直达第 2 章",
+                "hashtags": ["#悬疑书友群", "#细思极恐"],
+                "cta": "进群卡接着看第 2 章",
                 "extra_fields": {
-                    "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
-                    "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
-                    "miniapp_desc": "番茄小说 · 直跳 404 病房后续章节",
+                    "attach_panel_tip": "配【第 3 格监控反光分镜图】发群里更有代入感",
+                    "group_prompt": "你们觉得被抹掉的那五分钟，到底是谁在刻意隐瞒？",
+                    "miniapp_desc": "番茄小说 · 404 病房后续章",
                 },
             },
             "in_app_modal": {
@@ -646,18 +647,18 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "wechat_group": {
-                "title": "实习生退场 · 投行求签字后续",
+                "title": "实习生交卡后，大屏全红了",
                 "body": (
-                    "昨天聊《实习生退场那天》的朋友，后面太痛快了：赵凯根本修不动报错，周总监追到楼下电梯口拦车求林舟回去。"
+                    "刚看《实习生退场那天》爽到拍桌子！熬三个通宵写的核心代码被抢署名，林舟一声不吭交了门禁卡转身就走，十秒后全投行大屏直接飙红蜂鸣，太解气了。"
                     if no_offer
-                    else f"昨天在群里追《实习生退场那天》的书友，今天正好开了{offer_text}！总监追下楼拦林舟那章可以直接从下面卡片点进去看。"
+                    else f"昨天聊《实习生退场那天》大屏飙红那段爽到不行，今天刚好有{offer_text}，总监慌着追下楼那章我准备一口气刷完。"
                 ),
-                "hashtags": ["#职场爽文群", "#追更打卡"],
-                "cta": "点下方小程序卡接着看第 2 章",
+                "hashtags": ["#职场爽文", "#打脸日常"],
+                "cta": "进群卡接着看第 2 章",
                 "extra_fields": {
-                    "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
-                    "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
-                    "miniapp_desc": "番茄小说 · 投行崩盘救场后续章",
+                    "attach_panel_tip": "配【第 3 格大屏飙红分镜图】发群里讨论度高",
+                    "group_prompt": "换作是你被抢署名，会当场掀桌还是像林舟一样交卡走人？",
+                    "miniapp_desc": "番茄小说 · 投行风控飙红后续章",
                 },
             },
             "in_app_modal": {
@@ -772,18 +773,18 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "wechat_group": {
-                "title": "嫡女重生 · 退婚验毒名场面",
+                "title": "这婚不退了？摄政王门外等我",
                 "body": (
-                    "追《嫡女重生》的姐妹，第二章太解气了！裴砚进门直接递了随身银针，当着顾家和侯府长辈的面把那杯茶查了个底朝天。"
+                    "姐妹们谁懂《嫡女重生》这段啊！苏锦宁刚把婚书撕成两半，庶妹还在装无辜尖叫，结果正厅大门风雪里直接被推开，摄政王站在门外那句话看得我直接屏住呼吸！"
                     if no_offer
-                    else f"群里在看《嫡女重生》的书友，今天开放了{offer_text}！昨天停在摄政王踏雪进门那段，点下面小程序直接接上验毒那章。"
+                    else f"刚刷《嫡女重生》停在摄政王踏雪进门那句心痒死了！今天正好有{offer_text}，后面侯府怎么收场我先冲了。"
                 ),
-                "hashtags": ["#古言书友群", "#追更分享"],
-                "cta": "点群内小程序卡直达验毒章节",
+                "hashtags": ["#古言重生", "#爽感拉满"],
+                "cta": "进群卡接着看后续对峙",
                 "extra_fields": {
-                    "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
-                    "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
-                    "miniapp_desc": "番茄小说 · 银针验毒清算旧账后续",
+                    "attach_panel_tip": "配【第 4 格风雪破门分镜图】发群里很吸睛",
+                    "group_prompt": "如果是你重生回拜堂前，会先撕婚书还是先当众揭穿那杯茶？",
+                    "miniapp_desc": "番茄小说 · 退婚风波后续章节",
                 },
             },
             "in_app_modal": {
@@ -897,18 +898,18 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 },
             },
             "wechat_group": {
-                "title": f"《{_short_title(title, 12)}》后续讨论",
+                "title": f"《{_short_title(title, 12)}》卡点太狠了",
                 "body": (
-                    f"群里看《{_short_title(title, 12)}》的书友注意，正好卡在“{_short_title(hook.cliffhanger, 22)}”后面这章已经更新，可以直接往下接。"
+                    f"刚刷《{_short_title(title, 10)}》正看到“{_short_title(hook.cliffhanger, 22)}”直接断在这儿，憋得我心慌，有没有同追这本的来聊聊后面要怎么破局？"
                     if no_offer
-                    else f"群里追《{_short_title(title, 10)}》的书友，今天正好开放了{offer_text}！之前卡住的后续章节可以直接从下面卡片点进去。"
+                    else f"追《{_short_title(title, 10)}》一直卡在“{_short_title(hook.cliffhanger, 16)}”那段，刚看到今天有{offer_text}，准备顺着往下刷。"
                 ),
-                "hashtags": ["#书友群", "#追更提醒"],
-                "cta": "点群内小程序卡直达续读",
+                "hashtags": ["#书友闲聊", "#悬念卡点"],
+                "cta": "进群卡接着往下看",
                 "extra_fields": {
-                    "attach_panel_tip": "建议随群消息附带【尾格悬念分镜图】",
-                    "group_prompt": "大家觉得这个局势接下来会朝哪个方向反转？",
-                    "miniapp_desc": f"番茄小说 · 《{_short_title(title, 12)}》续读入口",
+                    "attach_panel_tip": "配【尾格悬念分镜图】发群里一起猜剧情",
+                    "group_prompt": "你们猜接下来这一步主角会怎么反制？",
+                    "miniapp_desc": f"番茄小说 · 《{_short_title(title, 12)}》后续章",
                 },
             },
             "in_app_modal": {

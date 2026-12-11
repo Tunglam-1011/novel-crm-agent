@@ -37,7 +37,7 @@ def build_comic_prompts(req: GenerateComicRequest) -> tuple[str, str]:
 
     system_prompt = (
         "你是资深漫画分镜导演兼 AI 绘画提示词工程师。"
-        "你擅长将网文高能钩子改编成强悬念的多格条漫脚本，并通过严格锁定人物外貌描述来保障 Phase 2 生图一致性。"
+        "你擅长将网文高能钩子改编成强情绪与强悬念的多格条漫脚本，通过紧凑精准的分镜描述保障生图质量与速度。"
         "你必须严格输出一个合法 JSON 对象，禁止输出任何多余解释。"
     )
 
@@ -66,37 +66,37 @@ def build_comic_prompts(req: GenerateComicRequest) -> tuple[str, str]:
 【输出 JSON Schema 要求】
 {{
   "comic_title": "条漫主标题（吸睛短标题）",
-  "story_arc_summary": "35字以内概括这 {req.panel_count} 格的起承转停结构",
-  "consistency_strategy": "30字以内说明首格定妆参考图与角色锚点如何配合，及重点复核细节",
+  "story_arc_summary": "25字以内概括这 {req.panel_count} 格的情绪与悬念节奏",
+  "consistency_strategy": "20字以内说明首格定妆参考重点",
   "character_lock": [
     {{
       "character_name": "角色名",
       "role": "主角 / 反派 / 关键配角",
-      "appearance": "固定脸型、眼型、神态与肤色描述",
-      "outfit": "固定服装款式、材质与核心配饰（如大红嫁衣金线绣凤 / 黑色剪裁西装）",
+      "appearance": "固定脸型、眼型、神态与肤色",
+      "outfit": "固定服装款式、材质与核心配饰",
       "hairstyle_accessories": "固定发型、发色与发饰细节",
       "color_palette": "角色主色调（如朱红+玄黑+鎏金）",
-      "fixed_prompt_anchor": "英文或中英混合的紧凑角色外貌锚点短语，直接复用到每一格 image_prompt 中"
+      "fixed_prompt_anchor": "紧凑的角色外貌英文锚点短语（20词以内），供生图管线统一拼接"
     }}
   ],
   "panels": [
     {{
       "panel_index": 1,
-      "title": "本格标题（如：重生瞬间·建立信息差）",
-      "hook_role": "本格作用（如：开场定妆 / 虚伪试探 / 当众反杀 / 悬念留白）",
-      "shot_type": "景别与机位（如：正面略仰视 / 中景）",
+      "title": "本格标题（如：红烛醒来·冷眼看茶）",
+      "hook_role": "本格作用（如：开场破局 / 试探压迫 / 冲突爆发 / 悬念留白）",
+      "shot_type": "景别与机位（如：正面仰视 / 特写）",
       "emotion": "核心情绪词（2-4字，如：冷冽清醒）",
-      "action_description": "画面构图、人物动作、光影与道具细节的清晰描述",
-      "dialogue_caption": "后续由程序叠放在分镜底部的中文台词或旁白（限 28 字以内，精炼有张力）",
-      "image_prompt": "完整生图 Prompt（包含 {req.visual_style} 风格词 + 对应人物的 fixed_prompt_anchor + 场景光影机位 + 明确写出 no text, no speech bubbles, no watermark, 无文字）"
+      "action_description": "25-45字精准描写画面构图、人物动作、光影与关键道具",
+      "dialogue_caption": "叠放在分镜底部的中文台词或旁白（限 24 字以内，精炼有张力）",
+      "image_prompt": "仅写本格画面构图、出场角色动作表情、景别光影与环境细节（35-65字/词，不要重复抄写 fixed_prompt_anchor、画风词或 no text 等负面约束，系统会自动拼接）"
     }}
   ]
 }}
 
 要求：
 1. panels 数组长度必须严格等于 {req.panel_count}，panel_index 从 1 连续递增到 {req.panel_count}。
-2. 每一格的 image_prompt 都必须显式嵌入出场角色的 fixed_prompt_anchor，且必须包含“无文字 / no text / no speech bubbles”约束，因为台词字幕会在生图阶段由程序精准叠字；无需输出 negative_prompt，由系统自动填充默认负面词。
-3. 最后一格（第 {req.panel_count} 格）必须符合本阶段断点规则，停在最扣人心弦的悬念瞬间，把答案留给去小说里看。"""
+2. 为了兼顾出图速度与一致性，image_prompt 只需聚焦本格的镜头构图与动作神态，无需重复粘贴角色外貌锚点与无文字约束（生图阶段会自动注入）。
+3. 防剧透红线：严禁提前画穿最终结局、真凶或底牌揭晓结果；最后一格（第 {req.panel_count} 格）必须符合本阶段断点规则，定格在冲突爆发或悬念峰值前的一秒，把答案留给去小说里看。"""
 
     return system_prompt, user_prompt
 

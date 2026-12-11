@@ -191,7 +191,7 @@ window.__STATIC_SHARE_DATA__ = {
         "stage": "recall",
         "format_label": "微信群配图卡",
         "media_type": "community",
-        "description": "读者微信群内管理员口吻消息，配合单格高能漫画图与小程序直达卡",
+        "description": "读者微信群内熟人书友口吻安利，配合单格高能漫画图与小程序直达卡",
         "title_max_chars": 24,
         "body_min_chars": 40,
         "body_max_chars": 140
@@ -2345,24 +2345,24 @@ window.__STATIC_SHARE_DATA__ = {
               "channel_name": "私域社群",
               "format_label": "微信群配图卡",
               "media_type": "community",
-              "title": "嫡女重生 · 退婚验毒名场面",
-              "body": "追《嫡女重生》的姐妹，第二章太解气了！裴砚进门直接递了随身银针，当着顾家和侯府长辈的面把那杯茶查了个底朝天。",
+              "title": "这婚不退了？摄政王门外等我",
+              "body": "姐妹们谁懂《嫡女重生》这段啊！苏锦宁刚把婚书撕成两半，庶妹还在装无辜尖叫，结果正厅大门风雪里直接被推开，摄政王站在门外那句话看得我直接屏住呼吸！",
               "hashtags": [
-                "#古言书友群",
-                "#追更分享"
+                "#古言重生",
+                "#爽感拉满"
               ],
-              "cta": "点群内小程序卡直达验毒章节",
+              "cta": "进群卡接着看后续对峙",
               "extra_fields": {
-                "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
-                "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
-                "miniapp_desc": "番茄小说 · 银针验毒清算旧账后续"
+                "attach_panel_tip": "配【第 4 格风雪破门分镜图】发群里很吸睛",
+                "group_prompt": "如果是你重生回拜堂前，会先撕婚书还是先当众揭穿那杯茶？",
+                "miniapp_desc": "番茄小说 · 退婚风波后续章节"
               },
               "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 14,
-                  "body_chars": 54
+                  "title_chars": 13,
+                  "body_chars": 72
                 },
                 "warnings": []
               }
@@ -2433,24 +2433,24 @@ window.__STATIC_SHARE_DATA__ = {
               "channel_name": "私域社群",
               "format_label": "微信群配图卡",
               "media_type": "community",
-              "title": "嫡女重生 · 退婚验毒名场面",
-              "body": "群里在看《嫡女重生》的书友，今天开放了前几章限免！昨天停在摄政王踏雪进门那段，点下面小程序直接接上验毒那章。",
+              "title": "这婚不退了？摄政王门外等我",
+              "body": "刚刷《嫡女重生》停在摄政王踏雪进门那句心痒死了！今天正好有前几章限免，后面侯府怎么收场我先冲了。",
               "hashtags": [
-                "#古言书友群",
-                "#追更分享"
+                "#古言重生",
+                "#爽感拉满"
               ],
-              "cta": "点群内小程序卡直达验毒章节",
+              "cta": "进群卡接着看后续对峙",
               "extra_fields": {
-                "attach_panel_tip": "建议随群消息附带【第 4 格风雪破门分镜图】",
-                "group_prompt": "猜猜摄政王上辈子是不是也早就认得苏锦宁？",
-                "miniapp_desc": "番茄小说 · 银针验毒清算旧账后续"
+                "attach_panel_tip": "配【第 4 格风雪破门分镜图】发群里很吸睛",
+                "group_prompt": "如果是你重生回拜堂前，会先撕婚书还是先当众揭穿那杯茶？",
+                "miniapp_desc": "番茄小说 · 退婚风波后续章节"
               },
               "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 14,
-                  "body_chars": 54
+                  "title_chars": 13,
+                  "body_chars": 48
                 },
                 "warnings": []
               }
@@ -2919,24 +2919,24 @@ window.__STATIC_SHARE_DATA__ = {
               "channel_name": "私域社群",
               "format_label": "微信群配图卡",
               "media_type": "community",
-              "title": "实习生退场 · 投行求签字后续",
-              "body": "昨天聊《实习生退场那天》的朋友，后面太痛快了：赵凯根本修不动报错，周总监追到楼下电梯口拦车求林舟回去。",
+              "title": "实习生交卡后，大屏全红了",
+              "body": "刚看《实习生退场那天》爽到拍桌子！熬三个通宵写的核心代码被抢署名，林舟一声不吭交了门禁卡转身就走，十秒后全投行大屏直接飙红蜂鸣，太解气了。",
               "hashtags": [
-                "#职场爽文群",
-                "#追更打卡"
+                "#职场爽文",
+                "#打脸日常"
               ],
-              "cta": "点下方小程序卡接着看第 2 章",
+              "cta": "进群卡接着看第 2 章",
               "extra_fields": {
-                "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
-                "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
-                "miniapp_desc": "番茄小说 · 投行崩盘救场后续章"
+                "attach_panel_tip": "配【第 3 格大屏飙红分镜图】发群里讨论度高",
+                "group_prompt": "换作是你被抢署名，会当场掀桌还是像林舟一样交卡走人？",
+                "miniapp_desc": "番茄小说 · 投行风控飙红后续章"
               },
               "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 15,
-                  "body_chars": 51
+                  "title_chars": 12,
+                  "body_chars": 69
                 },
                 "warnings": []
               }
@@ -3007,24 +3007,24 @@ window.__STATIC_SHARE_DATA__ = {
               "channel_name": "私域社群",
               "format_label": "微信群配图卡",
               "media_type": "community",
-              "title": "实习生退场 · 投行求签字后续",
-              "body": "昨天在群里追《实习生退场那天》的书友，今天正好开了前几章限免！总监追下楼拦林舟那章可以直接从下面卡片点进去看。",
+              "title": "实习生交卡后，大屏全红了",
+              "body": "昨天聊《实习生退场那天》大屏飙红那段爽到不行，今天刚好有前几章限免，总监慌着追下楼那章我准备一口气刷完。",
               "hashtags": [
-                "#职场爽文群",
-                "#追更打卡"
+                "#职场爽文",
+                "#打脸日常"
               ],
-              "cta": "点下方小程序卡接着看第 2 章",
+              "cta": "进群卡接着看第 2 章",
               "extra_fields": {
-                "attach_panel_tip": "建议随群消息附带【第 3 格大屏飙红分镜图】",
-                "group_prompt": "如果对面给千万年薪还附对赌条款，你会跳槽还是加价留下来救场？",
-                "miniapp_desc": "番茄小说 · 投行崩盘救场后续章"
+                "attach_panel_tip": "配【第 3 格大屏飙红分镜图】发群里讨论度高",
+                "group_prompt": "换作是你被抢署名，会当场掀桌还是像林舟一样交卡走人？",
+                "miniapp_desc": "番茄小说 · 投行风控飙红后续章"
               },
               "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 15,
-                  "body_chars": 55
+                  "title_chars": 12,
+                  "body_chars": 52
                 },
                 "warnings": []
               }
@@ -3493,24 +3493,24 @@ window.__STATIC_SHARE_DATA__ = {
               "channel_name": "私域社群",
               "format_label": "微信群配图卡",
               "media_type": "community",
-              "title": "第404号病历 · 监控反转后续",
-              "body": "群里昨晚追《第404号病历》的书友，刚才更新的片段太绕了：陈默自己就是监控里换病号服的人，护士还在门外喊他吃药。",
+              "title": "第404号病历 · 监控那段谁动过？",
+              "body": "大半夜刷《第404号病历》差点没睡着！监控里的画面跟护士亲口说的完全对不上，门外脚步声正好停在404门口那一下我人直接麻了，后面到底谁在撒谎？",
               "hashtags": [
-                "#书友追更群",
-                "#悬疑讨论"
+                "#悬疑书友群",
+                "#细思极恐"
               ],
-              "cta": "点击群内小程序卡直达第 2 章",
+              "cta": "进群卡接着看第 2 章",
               "extra_fields": {
-                "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
-                "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
-                "miniapp_desc": "番茄小说 · 直跳 404 病房后续章节"
+                "attach_panel_tip": "配【第 3 格监控反光分镜图】发群里更有代入感",
+                "group_prompt": "你们觉得被抹掉的那五分钟，到底是谁在刻意隐瞒？",
+                "miniapp_desc": "番茄小说 · 404 病房后续章"
               },
               "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 16,
-                  "body_chars": 56
+                  "title_chars": 18,
+                  "body_chars": 71
                 },
                 "warnings": []
               }
@@ -3581,24 +3581,24 @@ window.__STATIC_SHARE_DATA__ = {
               "channel_name": "私域社群",
               "format_label": "微信群配图卡",
               "media_type": "community",
-              "title": "第404号病历 · 监控反转后续",
-              "body": "群里追《第404号病历》的书友注意，今天开放了前几章限免！昨晚卡在监控室反转那一段，点下面小程序卡直接接上。",
+              "title": "第404号病历 · 监控那段谁动过？",
+              "body": "昨晚刷《第404号病历》卡在监控那段心痒一天，刚看到今天有前几章限免，门外脚步声停住后面到底谁在撒谎，我先冲了。",
               "hashtags": [
-                "#书友追更群",
-                "#悬疑讨论"
+                "#悬疑书友群",
+                "#细思极恐"
               ],
-              "cta": "点击群内小程序卡直达第 2 章",
+              "cta": "进群卡接着看第 2 章",
               "extra_fields": {
-                "attach_panel_tip": "建议随群消息附带【第 3 格监控反光分镜图】吸引点击",
-                "group_prompt": "大家猜那五分钟是谁删的监控，院长还是陈默第二人格？",
-                "miniapp_desc": "番茄小说 · 直跳 404 病房后续章节"
+                "attach_panel_tip": "配【第 3 格监控反光分镜图】发群里更有代入感",
+                "group_prompt": "你们觉得被抹掉的那五分钟，到底是谁在刻意隐瞒？",
+                "miniapp_desc": "番茄小说 · 404 病房后续章"
               },
               "video_segments": [],
               "compliance": {
                 "passed": true,
                 "char_counts": {
-                  "title_chars": 16,
-                  "body_chars": 54
+                  "title_chars": 18,
+                  "body_chars": 56
                 },
                 "warnings": []
               }
