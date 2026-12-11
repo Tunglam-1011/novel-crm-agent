@@ -551,8 +551,11 @@ h1, h2, h3 { text-wrap: balance; }
 .copy-control-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
 .copy-stage-badge {
-  display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px;
-  background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 700; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 8px;
+  background: var(--ink); color: #ffffff; font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; flex-shrink: 0;
+}
+.copy-stage-badge::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
 }
 
 /* Comic page: manga frames */
