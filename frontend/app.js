@@ -1757,7 +1757,9 @@ function renderCopy() {
 
   const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
   const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
-  $("copy-stage-badge").textContent = `当前目标 · ${stageText}${sub ? ` · ${sub.label}` : ""}`;
+  $("copy-stage-badge").textContent = stageText;
+  const badge = $("strategy-modal-badge");
+  if (badge) badge.textContent = `${stageText}${sub ? ` · ${sub.label}` : ""}`;
   renderOutputSubScenarios(d.crm_stage);
   updateRegenCopyButton(d.crm_stage);
 
@@ -2589,6 +2591,14 @@ function setCfgTab(tab) {
   $("cfg-test-result").classList.add("hidden");
 }
 
+function openStrategyModal() {
+  $("strategy-modal")?.classList.remove("hidden");
+}
+
+function closeStrategyModal() {
+  $("strategy-modal")?.classList.add("hidden");
+}
+
 function openConfig() {
   $("cfg-base-url").value = state.llmOverride?.base_url || state.health?.default_base_url || "";
   $("cfg-model").value = state.llmOverride?.model || state.health?.default_model || "";
@@ -2794,7 +2804,11 @@ async function init() {
   bindToggle("btn-toggle-journey-detail", "journey-detail", "收起说明", "策略说明");
   bindToggle("btn-toggle-hook-fit", "hook-fit", "收起依据", "策略依据");
   bindToggle("btn-toggle-locks", "lock-drawer", "收起设定", "展开细节与锚点");
-  bindToggle("btn-toggle-strategy", "copy-strategy-drawer", "收起策略", "策略说明");
+  $("btn-open-strategy")?.addEventListener("click", openStrategyModal);
+  $("close-strategy-btn")?.addEventListener("click", closeStrategyModal);
+  $("strategy-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "strategy-modal") closeStrategyModal();
+  });
   $("btn-run-comic-only").addEventListener("click", () => runTracks(true, false));
   $("btn-run-copy-only").addEventListener("click", () => runTracks(false, true));
   $("btn-run-copy-from-comic")?.addEventListener("click", () => runTracks(false, true));
@@ -2819,7 +2833,6 @@ async function init() {
   $("btn-export-comic").addEventListener("click", exportComic);
   $("btn-export-copy").addEventListener("click", exportCopy);
   $("btn-export-html").addEventListener("click", exportShareHtml);
-  $("btn-switch-stage").addEventListener("click", () => goTo("source"));
   $("btn-render-images").addEventListener("click", () => runComicImages(null));
   $("btn-preview-strip").addEventListener("click", () => {
     if (state.stitchedImageUrl) {
@@ -2847,6 +2860,7 @@ async function init() {
     if (e.key === "Escape") {
       closeConfig();
       closeLightbox();
+      closeStrategyModal();
     }
   });
   $("error-open-config").addEventListener("click", openConfig);

@@ -1,5 +1,23 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 合并第 03 步场景操作单卡并将策略说明改为浅色弹窗
+
+### 改动原因
+- 此前第 03 步顶部「当前目标」条与下方「触发场景」条拆成两张卡片，存在状态标签冲突、多余「切换目标」入口干扰理解以及「按此场景生成文案」按钮与场景胶囊跨行割裂的问题；同时内联展开的深色策略说明抽屉会挤压页面并显突兀。
+
+### 改动内容
+- 回滚基线为提交 `efa777f`。
+- **合并为单张控制卡**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：
+  - 移除多余的「切换目标」按钮（`#btn-switch-stage`），将原 `.pane-bar` 与 `#copy-scenario-bar` 合并为 `.copy-control-card`。
+  - 第一行左侧只展示大阶段徽章（如 `追更转化`）、细分场景胶囊与紧邻其后的「按此场景生成文案 / 重生成」按钮；右侧保留「策略说明」与「导出 Markdown」；第二行展示当前选中场景的触发时机、状态与核心指标。
+- **策略说明浅色弹窗**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：
+  - 移除原深色内联展开抽屉 `#copy-strategy-drawer`，改为白底浅色弹窗 `#strategy-modal`，展示当前大阶段与细分场景、叙事断点与载体策略以及浅灰卡片形式的 4 步 CTA 转化路径，支持点击遮罩、关闭按钮与 `Esc` 退出。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过（全程未调用外部 API）。
+
 ## 2026-12-11 将细分触发场景迁至第 03 步并增加本地缓存复用
 
 ### 改动原因

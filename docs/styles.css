@@ -534,17 +534,17 @@ h1, h2, h3 { text-wrap: balance; }
 .render-bar-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .render-status { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .render-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
-.copy-stage-bar { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.copy-scenario-bar {
-  margin-bottom: 12px; padding: 10px 14px; border-radius: 12px;
-  background: var(--paper); box-shadow: var(--shadow-1);
-  display: flex; flex-direction: column; gap: 6px;
+.copy-control-card {
+  margin-bottom: 12px; padding: 12px 16px; border-radius: 14px;
+  background: var(--paper); box-shadow: var(--shadow-2);
+  display: flex; flex-direction: column; gap: 8px;
 }
-.copy-scenario-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.copy-control-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.copy-control-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
 .copy-stage-badge {
   display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px;
-  background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 700;
+  background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 700; flex-shrink: 0;
 }
 
 /* Comic page: manga frames */
@@ -638,21 +638,26 @@ h1, h2, h3 { text-wrap: balance; }
 .prompt-box.neg { color: var(--rose); }
 .frame-actions { display: flex; gap: 6px; margin-top: 8px; }
 
-/* Copy pane */
-.strategy {
-  display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start;
-  padding: 16px 20px; border-radius: 14px; background: var(--ink); color: #e6e8ee; margin-bottom: 14px;
+/* Copy pane & light strategy modal */
+.strategy-modal-card { width: min(600px, 100%); }
+.strategy-modal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.strategy-modal-body { display: flex; flex-direction: column; gap: 14px; background: var(--paper); }
+.strategy-box {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border-radius: 12px; background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-.strategy-text { margin: 0; font-size: 13px; line-height: 1.65; }
+.strategy-text { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink); }
 .cta-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; counter-reset: cta; }
 .cta-steps li {
-  counter-increment: cta; position: relative; padding: 7px 10px 7px 32px; border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.45;
+  counter-increment: cta; position: relative; padding: 8px 10px 8px 34px; border-radius: 9px;
+  background: var(--paper); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
 }
 .cta-steps li::before {
-  content: counter(cta); position: absolute; left: 9px; top: 7px;
+  content: counter(cta); position: absolute; left: 9px; top: 8px;
   width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 10.5px; font-weight: 700; background: var(--amber); color: var(--ink);
+  font-size: 10.5px; font-weight: 700; background: var(--indigo-soft); color: var(--indigo);
 }
 
 .copy-layout { display: grid; grid-template-columns: 174px 298px minmax(0, 1fr); gap: 14px; align-items: start; }

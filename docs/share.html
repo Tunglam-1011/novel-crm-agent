@@ -542,17 +542,17 @@ h1, h2, h3 { text-wrap: balance; }
 .render-bar-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .render-status { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .render-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
-.copy-stage-bar { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.copy-scenario-bar {
-  margin-bottom: 12px; padding: 10px 14px; border-radius: 12px;
-  background: var(--paper); box-shadow: var(--shadow-1);
-  display: flex; flex-direction: column; gap: 6px;
+.copy-control-card {
+  margin-bottom: 12px; padding: 12px 16px; border-radius: 14px;
+  background: var(--paper); box-shadow: var(--shadow-2);
+  display: flex; flex-direction: column; gap: 8px;
 }
-.copy-scenario-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.copy-control-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.copy-control-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
 .copy-stage-badge {
   display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px;
-  background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 700;
+  background: var(--indigo-soft); color: var(--indigo); font-size: 12.5px; font-weight: 700; flex-shrink: 0;
 }
 
 /* Comic page: manga frames */
@@ -646,21 +646,26 @@ h1, h2, h3 { text-wrap: balance; }
 .prompt-box.neg { color: var(--rose); }
 .frame-actions { display: flex; gap: 6px; margin-top: 8px; }
 
-/* Copy pane */
-.strategy {
-  display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; align-items: start;
-  padding: 16px 20px; border-radius: 14px; background: var(--ink); color: #e6e8ee; margin-bottom: 14px;
+/* Copy pane & light strategy modal */
+.strategy-modal-card { width: min(600px, 100%); }
+.strategy-modal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.strategy-modal-body { display: flex; flex-direction: column; gap: 14px; background: var(--paper); }
+.strategy-box {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px 14px; border-radius: 12px; background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
-.strategy-text { margin: 0; font-size: 13px; line-height: 1.65; }
+.strategy-text { margin: 0; font-size: 13px; line-height: 1.7; color: var(--ink); }
 .cta-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; counter-reset: cta; }
 .cta-steps li {
-  counter-increment: cta; position: relative; padding: 7px 10px 7px 32px; border-radius: 9px;
-  background: rgba(255, 255, 255, 0.06); font-size: 12px; line-height: 1.45;
+  counter-increment: cta; position: relative; padding: 8px 10px 8px 34px; border-radius: 9px;
+  background: var(--paper); box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 12.5px; line-height: 1.5; color: var(--ink-2);
 }
 .cta-steps li::before {
-  content: counter(cta); position: absolute; left: 9px; top: 7px;
+  content: counter(cta); position: absolute; left: 9px; top: 8px;
   width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
-  font-size: 10.5px; font-weight: 700; background: var(--amber); color: var(--ink);
+  font-size: 10.5px; font-weight: 700; background: var(--indigo-soft); color: var(--indigo);
 }
 
 .copy-layout { display: grid; grid-template-columns: 174px 298px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -1306,31 +1311,19 @@ h1, h2, h3 { text-wrap: balance; }
       <div id="pane-copy" class="pane is-on">
         <div id="copy-empty" class="empty-note">尚未生成渠道文案，可返回策划页生成。</div>
         <div id="copy-content" class="hidden">
-          <div class="pane-bar">
-            <div class="pane-bar-text">
-              <div class="copy-stage-bar">
-                <span class="copy-stage-badge" id="copy-stage-badge">当前目标 · 公域拉新</span>
-                <button type="button" id="btn-switch-stage" class="link-toggle">切换目标</button>
+          <div id="copy-scenario-bar" class="copy-control-card">
+            <div class="copy-control-top">
+              <div class="copy-control-left">
+                <span class="copy-stage-badge" id="copy-stage-badge">公域拉新</span>
+                <div id="output-sub-scenario-chips" class="chips"></div>
+                <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成</button>
+              </div>
+              <div class="pane-bar-actions">
+                <button type="button" id="btn-open-strategy" class="link-toggle">策略说明</button>
+                <button type="button" id="btn-export-copy" class="btn btn-ink btn-sm">导出 Markdown</button>
               </div>
             </div>
-            <div class="pane-bar-actions">
-              <button type="button" id="btn-toggle-strategy" class="link-toggle" aria-expanded="false">策略说明</button>
-              <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成</button>
-              <button type="button" id="btn-export-copy" class="btn btn-ink btn-sm">导出 Markdown</button>
-            </div>
-          </div>
-
-          <div id="copy-scenario-bar" class="copy-scenario-bar">
-            <div class="copy-scenario-row">
-              <span class="setting-label">触发场景</span>
-              <div id="output-sub-scenario-chips" class="chips"></div>
-            </div>
             <p id="output-sub-scenario-meta" class="sub-meta"></p>
-          </div>
-
-          <div id="copy-strategy-drawer" class="strategy hidden">
-            <p id="copy-rationale" class="strategy-text"></p>
-            <ol id="copy-cta" class="cta-steps"></ol>
           </div>
 
           <div class="copy-layout">
@@ -1453,6 +1446,31 @@ h1, h2, h3 { text-wrap: balance; }
       </header>
       <div class="lightbox-body">
         <img id="lightbox-img" src="" alt="漫画预览" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Strategy Modal -->
+  <div id="strategy-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="strategy-modal-title">
+    <div class="modal-card strategy-modal-card">
+      <header class="modal-head">
+        <div class="strategy-modal-head">
+          <h3 id="strategy-modal-title">策略说明</h3>
+          <span id="strategy-modal-badge" class="copy-stage-badge"></span>
+        </div>
+        <button type="button" id="close-strategy-btn" class="icon-btn" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </header>
+      <div class="modal-body strategy-modal-body">
+        <div class="strategy-box">
+          <div class="setting-label">叙事断点与载体策略</div>
+          <p id="copy-rationale" class="strategy-text"></p>
+        </div>
+        <div class="strategy-box">
+          <div class="setting-label">CTA 转化路径</div>
+          <ol id="copy-cta" class="cta-steps"></ol>
+        </div>
       </div>
     </div>
   </div>
@@ -6962,7 +6980,9 @@ function renderCopy() {
 
   const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
   const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
-  $("copy-stage-badge").textContent = `当前目标 · ${stageText}${sub ? ` · ${sub.label}` : ""}`;
+  $("copy-stage-badge").textContent = stageText;
+  const badge = $("strategy-modal-badge");
+  if (badge) badge.textContent = `${stageText}${sub ? ` · ${sub.label}` : ""}`;
   renderOutputSubScenarios(d.crm_stage);
   updateRegenCopyButton(d.crm_stage);
 
@@ -7794,6 +7814,14 @@ function setCfgTab(tab) {
   $("cfg-test-result").classList.add("hidden");
 }
 
+function openStrategyModal() {
+  $("strategy-modal")?.classList.remove("hidden");
+}
+
+function closeStrategyModal() {
+  $("strategy-modal")?.classList.add("hidden");
+}
+
 function openConfig() {
   $("cfg-base-url").value = state.llmOverride?.base_url || state.health?.default_base_url || "";
   $("cfg-model").value = state.llmOverride?.model || state.health?.default_model || "";
@@ -7999,7 +8027,11 @@ async function init() {
   bindToggle("btn-toggle-journey-detail", "journey-detail", "收起说明", "策略说明");
   bindToggle("btn-toggle-hook-fit", "hook-fit", "收起依据", "策略依据");
   bindToggle("btn-toggle-locks", "lock-drawer", "收起设定", "展开细节与锚点");
-  bindToggle("btn-toggle-strategy", "copy-strategy-drawer", "收起策略", "策略说明");
+  $("btn-open-strategy")?.addEventListener("click", openStrategyModal);
+  $("close-strategy-btn")?.addEventListener("click", closeStrategyModal);
+  $("strategy-modal")?.addEventListener("click", (e) => {
+    if (e.target.id === "strategy-modal") closeStrategyModal();
+  });
   $("btn-run-comic-only").addEventListener("click", () => runTracks(true, false));
   $("btn-run-copy-only").addEventListener("click", () => runTracks(false, true));
   $("btn-run-copy-from-comic")?.addEventListener("click", () => runTracks(false, true));
@@ -8024,7 +8056,6 @@ async function init() {
   $("btn-export-comic").addEventListener("click", exportComic);
   $("btn-export-copy").addEventListener("click", exportCopy);
   $("btn-export-html").addEventListener("click", exportShareHtml);
-  $("btn-switch-stage").addEventListener("click", () => goTo("source"));
   $("btn-render-images").addEventListener("click", () => runComicImages(null));
   $("btn-preview-strip").addEventListener("click", () => {
     if (state.stitchedImageUrl) {
@@ -8052,6 +8083,7 @@ async function init() {
     if (e.key === "Escape") {
       closeConfig();
       closeLightbox();
+      closeStrategyModal();
     }
   });
   $("error-open-config").addEventListener("click", openConfig);
