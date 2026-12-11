@@ -1213,6 +1213,8 @@ function setPlanPane(pane) {
   });
   $("plan-pane-strategy")?.classList.toggle("is-on", state.planPane === "strategy");
   $("plan-pane-comic")?.classList.toggle("is-on", state.planPane === "comic");
+  $("plan-actions-strategy")?.classList.toggle("hidden", state.planPane !== "strategy");
+  $("plan-actions-comic")?.classList.toggle("hidden", state.planPane !== "comic");
 }
 
 function buildComicRequest(extra = {}) {

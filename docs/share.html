@@ -409,7 +409,7 @@ h1, h2, h3 { text-wrap: balance; }
 .heat-score { font-family: var(--serif); font-size: 20px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); }
 .heat-score small { font-size: 11px; color: var(--ink-3); font-family: var(--sans); font-weight: 500; }
 
-.hook-block { position: sticky; top: 76px; }
+.hook-block { position: sticky; top: 110px; }
 .hook-tabs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
 .hook-tab {
   text-align: left; padding: 9px 12px; border: none; border-radius: 10px; background: var(--paper-2); cursor: pointer;
@@ -461,11 +461,18 @@ h1, h2, h3 { text-wrap: balance; }
 .dock-right { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* ---------- Output view ---------- */
-.plan-subbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
-.output-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.plan-subbar,
+.output-bar {
+  position: sticky; top: 56px; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: -6px -8px 10px; padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(236, 238, 242, 0.9);
+  backdrop-filter: saturate(1.3) blur(10px);
+}
 .output-bar-title { display: inline-flex; align-items: center; gap: 8px; }
-.output-heading { font-family: var(--serif); font-size: 16px; font-weight: 700; color: var(--ink); }
-.output-bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.output-heading { font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink); }
+.output-bar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .out-switch { display: inline-flex; padding: 3px; border-radius: 11px; background: var(--paper); box-shadow: var(--shadow-1); }
 .out-tab {
   display: inline-flex; align-items: center; gap: 7px;
@@ -650,7 +657,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 
 .copy-layout { display: grid; grid-template-columns: 174px 298px minmax(0, 1fr); gap: 14px; align-items: start; }
-.channel-nav { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-1); position: sticky; top: 76px; }
+.channel-nav { display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; background: var(--paper); box-shadow: var(--shadow-1); position: sticky; top: 110px; }
 .ch-item {
   display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 12px;
   border: none; border-radius: 9px; background: transparent; text-align: left;
@@ -667,7 +674,7 @@ h1, h2, h3 { text-wrap: balance; }
 .ch-item.is-on { background: var(--indigo-soft); color: var(--indigo); }
 .ch-item .dot { margin-left: auto; }
 
-.device-wrap { display: flex; flex-direction: column; align-items: center; position: sticky; top: 76px; }
+.device-wrap { display: flex; flex-direction: column; align-items: center; position: sticky; top: 110px; }
 .device {
   width: 288px; height: 556px; border-radius: 42px; padding: 11px;
   background: #0e0f13; box-shadow: var(--shadow-3), inset 0 0 0 2px #2a2c33;
@@ -1006,6 +1013,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 @media (max-width: 960px) {
   .appbar { grid-template-columns: 1fr auto; height: auto; padding: 10px 16px; row-gap: 8px; }
+  .plan-subbar, .output-bar { position: static; margin: 0 0 10px; padding: 0; background: transparent; backdrop-filter: none; }
   .brand-sub { display: none; }
   .stepper { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
   .source-grid, .plan-grid, .strategy, .comic-page { grid-template-columns: 1fr; }
@@ -1158,6 +1166,15 @@ h1, h2, h3 { text-wrap: balance; }
             <span id="comic-state-dot" class="dot dot-idle"></span>视觉分镜
           </button>
         </div>
+        <div id="plan-actions-strategy" class="output-bar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-goto="source">返回素材</button>
+          <button type="button" id="btn-run-copy-only" class="btn btn-ghost btn-sm">跳过分镜，直出文案</button>
+          <button type="button" id="btn-run-comic-only" class="btn btn-primary btn-sm">生成视觉分镜</button>
+        </div>
+        <div id="plan-actions-comic" class="output-bar-actions hidden">
+          <button type="button" id="btn-back-to-strategy" class="btn btn-ghost btn-sm">返回剧情策划</button>
+          <button type="button" id="btn-run-copy-from-comic" class="btn btn-primary btn-sm">生成渠道内容</button>
+        </div>
       </div>
 
       <div id="plan-pane-strategy" class="pane is-on">
@@ -1224,17 +1241,6 @@ h1, h2, h3 { text-wrap: balance; }
           <div id="panel-seg" class="seg seg-compact"></div>
         </div>
       </div>
-
-      <div class="dock">
-        <button type="button" class="btn btn-ghost" data-goto="source">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-          返回素材
-        </button>
-        <div class="dock-right">
-          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">跳过分镜，直接生成渠道内容</button>
-          <button type="button" id="btn-run-comic-only" class="btn btn-primary">生成视觉分镜</button>
-        </div>
-      </div>
       </div>
 
       <!-- Visual storyboard pane -->
@@ -1277,16 +1283,6 @@ h1, h2, h3 { text-wrap: balance; }
           </div>
 
           <div id="comic-page" class="comic-page"></div>
-        </div>
-
-        <div class="dock">
-          <button type="button" id="btn-back-to-strategy" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            返回剧情策划
-          </button>
-          <div class="dock-right">
-            <button type="button" id="btn-run-copy-from-comic" class="btn btn-primary">生成渠道内容并进入产出页</button>
-          </div>
         </div>
       </div>
     </section>
@@ -6413,6 +6409,8 @@ function setPlanPane(pane) {
   });
   $("plan-pane-strategy")?.classList.toggle("is-on", state.planPane === "strategy");
   $("plan-pane-comic")?.classList.toggle("is-on", state.planPane === "comic");
+  $("plan-actions-strategy")?.classList.toggle("hidden", state.planPane !== "strategy");
+  $("plan-actions-comic")?.classList.toggle("hidden", state.planPane !== "comic");
 }
 
 function buildComicRequest(extra = {}) {

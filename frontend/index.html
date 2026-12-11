@@ -143,6 +143,15 @@
             <span id="comic-state-dot" class="dot dot-idle"></span>视觉分镜
           </button>
         </div>
+        <div id="plan-actions-strategy" class="output-bar-actions">
+          <button type="button" class="btn btn-ghost btn-sm" data-goto="source">返回素材</button>
+          <button type="button" id="btn-run-copy-only" class="btn btn-ghost btn-sm">跳过分镜，直出文案</button>
+          <button type="button" id="btn-run-comic-only" class="btn btn-primary btn-sm">生成视觉分镜</button>
+        </div>
+        <div id="plan-actions-comic" class="output-bar-actions hidden">
+          <button type="button" id="btn-back-to-strategy" class="btn btn-ghost btn-sm">返回剧情策划</button>
+          <button type="button" id="btn-run-copy-from-comic" class="btn btn-primary btn-sm">生成渠道内容</button>
+        </div>
       </div>
 
       <div id="plan-pane-strategy" class="pane is-on">
@@ -209,17 +218,6 @@
           <div id="panel-seg" class="seg seg-compact"></div>
         </div>
       </div>
-
-      <div class="dock">
-        <button type="button" class="btn btn-ghost" data-goto="source">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-          返回素材
-        </button>
-        <div class="dock-right">
-          <button type="button" id="btn-run-copy-only" class="btn btn-ghost">跳过分镜，直接生成渠道内容</button>
-          <button type="button" id="btn-run-comic-only" class="btn btn-primary">生成视觉分镜</button>
-        </div>
-      </div>
       </div>
 
       <!-- Visual storyboard pane -->
@@ -262,16 +260,6 @@
           </div>
 
           <div id="comic-page" class="comic-page"></div>
-        </div>
-
-        <div class="dock">
-          <button type="button" id="btn-back-to-strategy" class="btn btn-ghost">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
-            返回剧情策划
-          </button>
-          <div class="dock-right">
-            <button type="button" id="btn-run-copy-from-comic" class="btn btn-primary">生成渠道内容并进入产出页</button>
-          </div>
         </div>
       </div>
     </section>

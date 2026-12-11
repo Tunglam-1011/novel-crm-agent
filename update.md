@@ -1,5 +1,22 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 将第 02 步下一步按钮上移至紧凑吸顶操作栏
+
+### 改动原因
+- 第 02 步「剧情策划」与「视觉分镜」的生成及跳转按钮此前压在整页最底部，长分镜或长策划页下需要反复滚到底部才能点击下一步。
+
+### 改动内容
+- 回滚基线为提交 `9aabb6c`。
+- **操作栏上移与紧凑吸顶**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：
+  - 移除 `#view-plan` 两个子页底部的 `.dock`，将「返回素材 / 跳过分镜，直出文案 / 生成视觉分镜」和「返回剧情策划 / 生成渠道内容」收进顶部 `.plan-subbar` 右侧，随 `setPlanPane` 自动切换。
+  - `.plan-subbar` 与 `.output-bar` 设为紧凑吸顶栏（紧贴 56px 顶部导航，单行紧凑 `btn-sm` 样式，不额外增加页面高度），同步将内部粘性列（`.hook-block`、`.channel-nav`、`.device-wrap`）的 `top` 从 `76px` 调整为 `110px`，防止滚动时内容被顶部栏遮挡；在 `<= 960px` 小屏下自动取消吸顶，避免挤占视口。
+  - 第 01 步素材页保持现状。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过（全程未调用外部 API）。
+
 ## 2026-12-11 提速分镜生成、强化情绪防剧透并优化社群话术
 
 ### 改动原因
