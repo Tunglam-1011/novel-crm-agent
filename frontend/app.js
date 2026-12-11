@@ -478,7 +478,7 @@ function buildCustomStaticCopy(body) {
     wechat_oa: {
       channel_id: "wechat_oa",
       channel_name: "微信公众号",
-      format_label: "条漫长图文",
+      format_label: "图文推文",
       media_type: "article",
       title: `开篇即摊牌：《${title.slice(0, 14)}》这段对峙后劲太足`,
       body: `${body.core_conflict || hook.opening_hook || title}\n\n[插入分镜 1-2]\n\n${hook.opening_hook || ""}，局势一触即发，随后${hook.escalation || ""}。\n\n[插入分镜 3-4]\n\n就在所有人都以为收不了场时，故事停在“${hook.cliffhanger || "关键转折"}”。点击左下角阅读原文接着看。`,
@@ -2116,12 +2116,17 @@ function renderDevice(item) {
           ${frameBtnsHtml ? `<div class="v-frames">${frameBtnsHtml}</div>` : ""}
         </div>
         <div class="v-sub">${escapeHtml(seg.voiceover)}</div>
-        <div class="v-side"><i></i>12.4w<i></i>8392<i></i>分享</div>
+        <div class="v-side">
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>12.4w</span></span>
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-11 9H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z"/></svg><span>8392</span></span>
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><span>3240</span></span>
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg><span>分享</span></span>
+        </div>
         <div class="v-bottom">
           <div class="v-user">@番茄漫剧社</div>
           <div class="v-text">${t}</div>
           <div class="v-tags">${tags}</div>
-          ${pinText ? `<div class="v-pin">置顶搜索：${escapeHtml(pinText)}</div>` : ""}
+          ${pinText ? `<div class="v-pin">相关搜索：${escapeHtml(pinText)}</div>` : ""}
         </div>
       </div>`;
       break;
@@ -2166,7 +2171,7 @@ function renderDevice(item) {
         return `<div class="oa-insert">${m}</div>`;
       });
       html = `<div class="screen scr-article">
-        <div class="oa-bar"><span>番茄小说精选</span><span>条漫长图文</span></div>
+        <div class="oa-bar"><span>番茄小说精选</span><span>今日推文</span></div>
         <div class="oa-scroll">
           <div class="oa-title">${t}</div>
           ${ex.digest ? `<div class="oa-digest">摘要：${escapeHtml(ex.digest)}</div>` : ""}

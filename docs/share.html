@@ -722,16 +722,16 @@ h1, h2, h3 { text-wrap: balance; }
 .v-progress span.is-done { background: rgba(255, 255, 255, 0.72); }
 .v-progress span.is-active { background: var(--amber); }
 .v-stage {
-  margin-top: 10px; padding: 12px; border-radius: 12px;
+  margin-top: 6px; padding: 9px 10px; border-radius: 12px;
   background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12);
-  display: flex; flex-direction: column; gap: 8px;
+  display: flex; flex-direction: column; gap: 6px;
 }
 .v-stage-meta { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 10.5px; color: #d6d9e4; }
-.v-badge { padding: 2px 7px; border-radius: 999px; background: rgba(242, 168, 29, 0.2); color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; }
+.v-badge { padding: 2px 7px; border-radius: 999px; background: rgba(242, 168, 29, 0.2); color: var(--amber); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
 .v-cam { font-size: 10.5px; color: #b7bccb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v-screen-txt {
-  font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.35;
-  color: #fff; text-align: center; padding: 10px 4px;
+  font-family: var(--serif); font-size: 16.5px; font-weight: 700; line-height: 1.32;
+  color: #fff; text-align: center; padding: 4px 4px;
 }
 .v-frames { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; }
 .v-frame-btn {
@@ -741,13 +741,14 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .v-frame-btn.is-on { background: var(--amber); color: var(--ink); }
 .v-sub {
-  margin-top: 8px; margin-right: 42px; padding: 8px 10px; border-radius: 8px;
-  background: rgba(0, 0, 0, 0.55); font-size: 11.5px; line-height: 1.5; color: #f6f7f9;
-  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 6px; margin-right: 44px; padding: 7px 10px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.58); font-size: 11px; line-height: 1.48; color: #f6f7f9;
+  max-height: 138px; overflow-y: auto; scrollbar-width: none;
 }
-.scr-video .v-bottom { margin-top: auto; padding-right: 40px; }
-.scr-video .v-side { position: absolute; right: 10px; bottom: 94px; display: flex; flex-direction: column; gap: 12px; align-items: center; font-size: 10px; opacity: 0.9; }
-.scr-video .v-side i { width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: block; }
+.v-sub::-webkit-scrollbar { display: none; }
+.scr-video .v-bottom { margin-top: auto; padding-right: 44px; }
+.scr-video .v-side { position: absolute; right: 9px; bottom: 102px; display: flex; flex-direction: column; gap: 10px; align-items: center; font-size: 10px; color: #fff; }
+.v-act { display: flex; flex-direction: column; align-items: center; gap: 2px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5)); }
 .scr-video .v-user { font-weight: 700; font-size: 11.5px; margin-bottom: 3px; }
 .scr-video .v-text { font-size: 11.5px; line-height: 1.45; opacity: 0.95; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .scr-video .v-tags { margin-top: 3px; color: #ffd27a; font-size: 10.5px; }
@@ -1641,7 +1642,7 @@ window.__STATIC_SHARE_DATA__ = {
         "channel_id": "wechat_oa",
         "channel_name": "微信公众号",
         "stage": "acquisition",
-        "format_label": "条漫长图文",
+        "format_label": "图文推文",
         "media_type": "article",
         "description": "条漫长图文推送，穿插分镜插图与原著关键对白，文末留悬念导流阅读原文",
         "title_max_chars": 36,
@@ -3637,7 +3638,7 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "wechat_oa",
               "channel_name": "微信公众号",
-              "format_label": "条漫长图文",
+              "format_label": "图文推文",
               "media_type": "article",
               "title": "拜堂前一刻她当众扯碎婚书，门外摄政王踏雪开口了",
               "body": "红烛燃到第三寸，苏锦宁醒了。上一世她穿着这件金线绣凤的嫁衣，被庶妹苏锦月亲手递来的一盏合卺茶毒哑了嗓子，连累侯府满门。\n\n[插入分镜 1-2]\n\n珠帘轻响，苏锦月照旧端着白瓷茶盏走来，眼眶微红劝她喝了安神茶再去正厅。苏锦宁低头看见茶汤浮沫上那一丝淡得几乎察觉不到的碧色，唇角缓缓勾起冷笑。她没接茶，反手将桌面签了名字的婚书直接扯成两半：“这茶我喝不下，这门婚事，侯府也高攀不起。”\n\n[插入分镜 3-4]\n\n苏锦月失声尖叫，质问她退了顾家的亲全京城谁还敢要。话音未落，朱漆大门被风雪推开，那位权倾朝野的摄政王裴砚立在门廊逆光里，摘下沾雪狐裘，低沉嗓音落进死寂的大堂：“顾家不要的，本王来娶。”\n\n那杯还在苏锦月手里的毒茶怎么当众验明？点击左下角阅读原文，看下一章银针验毒算清旧账。",
@@ -3767,7 +3768,7 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "wechat_oa",
               "channel_name": "微信公众号",
-              "format_label": "条漫长图文",
+              "format_label": "图文推文",
               "media_type": "article",
               "title": "拜堂前一刻她当众扯碎婚书，门外摄政王踏雪开口了",
               "body": "红烛燃到第三寸，苏锦宁醒了。上一世她穿着这件金线绣凤的嫁衣，被庶妹苏锦月亲手递来的一盏合卺茶毒哑了嗓子，连累侯府满门。\n\n[插入分镜 1-2]\n\n珠帘轻响，苏锦月照旧端着白瓷茶盏走来，眼眶微红劝她喝了安神茶再去正厅。苏锦宁低头看见茶汤浮沫上那一丝淡得几乎察觉不到的碧色，唇角缓缓勾起冷笑。她没接茶，反手将桌面签了名字的婚书直接扯成两半：“这茶我喝不下，这门婚事，侯府也高攀不起。”\n\n[插入分镜 3-4]\n\n苏锦月失声尖叫，质问她退了顾家的亲全京城谁还敢要。话音未落，朱漆大门被风雪推开，那位权倾朝野的摄政王裴砚立在门廊逆光里，摘下沾雪狐裘，低沉嗓音落进死寂的大堂：“顾家不要的，本王来娶。”\n\n那杯还在苏锦月手里的毒茶怎么当众验明？点击左下角阅读原文，看下一章银针验毒算清旧账。",
@@ -4211,7 +4212,7 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "wechat_oa",
               "channel_name": "微信公众号",
-              "format_label": "条漫长图文",
+              "format_label": "图文推文",
               "media_type": "article",
               "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀，没吵一句赢到底",
               "body": "【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
@@ -4341,7 +4342,7 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "wechat_oa",
               "channel_name": "微信公众号",
-              "format_label": "条漫长图文",
+              "format_label": "图文推文",
               "media_type": "article",
               "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀，没吵一句赢到底",
               "body": "【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
@@ -4785,7 +4786,7 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "wechat_oa",
               "channel_name": "微信公众号",
-              "format_label": "条漫长图文",
+              "format_label": "图文推文",
               "media_type": "article",
               "title": "凌晨两点查完监控，我发现404号病人是我自己",
               "body": "【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
@@ -4915,7 +4916,7 @@ window.__STATIC_SHARE_DATA__ = {
             {
               "channel_id": "wechat_oa",
               "channel_name": "微信公众号",
-              "format_label": "条漫长图文",
+              "format_label": "图文推文",
               "media_type": "article",
               "title": "凌晨两点查完监控，我发现404号病人是我自己",
               "body": "【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
@@ -5736,7 +5737,7 @@ function buildCustomStaticCopy(body) {
     wechat_oa: {
       channel_id: "wechat_oa",
       channel_name: "微信公众号",
-      format_label: "条漫长图文",
+      format_label: "图文推文",
       media_type: "article",
       title: `开篇即摊牌：《${title.slice(0, 14)}》这段对峙后劲太足`,
       body: `${body.core_conflict || hook.opening_hook || title}\n\n[插入分镜 1-2]\n\n${hook.opening_hook || ""}，局势一触即发，随后${hook.escalation || ""}。\n\n[插入分镜 3-4]\n\n就在所有人都以为收不了场时，故事停在“${hook.cliffhanger || "关键转折"}”。点击左下角阅读原文接着看。`,
@@ -7374,12 +7375,17 @@ function renderDevice(item) {
           ${frameBtnsHtml ? `<div class="v-frames">${frameBtnsHtml}</div>` : ""}
         </div>
         <div class="v-sub">${escapeHtml(seg.voiceover)}</div>
-        <div class="v-side"><i></i>12.4w<i></i>8392<i></i>分享</div>
+        <div class="v-side">
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>12.4w</span></span>
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M20 2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14l4 4V4c0-1.1-.9-2-2-2zm-11 9H7V9h2v2zm4 0h-2V9h2v2zm4 0h-2V9h2v2z"/></svg><span>8392</span></span>
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg><span>3240</span></span>
+          <span class="v-act"><svg viewBox="0 0 24 24" width="20" height="20" fill="#fff"><path d="M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z"/></svg><span>分享</span></span>
+        </div>
         <div class="v-bottom">
           <div class="v-user">@番茄漫剧社</div>
           <div class="v-text">${t}</div>
           <div class="v-tags">${tags}</div>
-          ${pinText ? `<div class="v-pin">置顶搜索：${escapeHtml(pinText)}</div>` : ""}
+          ${pinText ? `<div class="v-pin">相关搜索：${escapeHtml(pinText)}</div>` : ""}
         </div>
       </div>`;
       break;
@@ -7424,7 +7430,7 @@ function renderDevice(item) {
         return `<div class="oa-insert">${m}</div>`;
       });
       html = `<div class="screen scr-article">
-        <div class="oa-bar"><span>番茄小说精选</span><span>条漫长图文</span></div>
+        <div class="oa-bar"><span>番茄小说精选</span><span>今日推文</span></div>
         <div class="oa-scroll">
           <div class="oa-title">${t}</div>
           ${ex.digest ? `<div class="oa-digest">摘要：${escapeHtml(ex.digest)}</div>` : ""}

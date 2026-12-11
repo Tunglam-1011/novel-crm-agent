@@ -1,5 +1,19 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 修复抖音与公众号真机预览样式与文案细节
+
+### 改动原因
+- 抖音预览存在镜号时间胶囊换行、口播框 4 行截断显示不全、右侧互动按钮缺少点赞/评论/收藏/分享图标及底部「置顶搜索」用词不自然的问题；公众号顶栏「条漫长图文」表述生硬。
+
+### 改动内容
+- [styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)：`.v-badge` 增加 `white-space: nowrap; flex-shrink: 0` 防止时间换行；收紧 `.v-stage` 间距并移除 `.v-sub` 4 行截断，确保口播正文完整展示；新增 `.v-act` 纵向图标样式。
+- [app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js) 与 [crm_rules.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/crm_rules.py)：补齐抖音右侧点赞、评论、收藏、分享四项白色 SVG 图标，将「置顶搜索」改为「相关搜索」，将公众号预览顶栏「条漫长图文」改为「今日推文」（渠道副标签同步调整为「图文推文」）。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 33 项测试全部通过。
+
 ## 2026-12-11 增强人群差异化投放并将客群切换迁至第 03 步
 
 ### 改动原因
