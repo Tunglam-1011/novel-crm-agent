@@ -1,5 +1,20 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 优化公众号与章末引导预览细节
+
+### 改动原因
+- 公众号渠道副标签「条漫长图文」生硬，预览顶部多出一栏且带摘要框；章末引导已是阅读页内触发，底部按钮文案不需要再写「加书架」。
+
+### 改动内容
+- [crm_rules.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/crm_rules.py) 与 [app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)：微信公众号副标签统一为 `图文长文`；`renderCopy` 优先读取最新渠道规格标签。
+- [app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js) 与 [styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)：移除公众号预览顶部 `.oa-bar` 和摘要框 `.oa-digest`，在文章标题下方新增蓝色作者小字行 `.oa-author`（`番茄小说精选 今天`）。
+- [crm_rules.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/crm_rules.py)、[sample_data.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/sample_data.py) 与 [app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)：章末引导引导动作统一改为 `继续看下一章`，去掉「加书架」。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 33 项测试全部通过。
+
 ## 2026-12-11 修复抖音与公众号真机预览样式与文案细节
 
 ### 改动原因

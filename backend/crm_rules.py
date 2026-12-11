@@ -140,7 +140,7 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         channel_id="wechat_oa",
         channel_name="微信公众号",
         stage="acquisition",
-        format_label="图文推文",
+        format_label="图文长文",
         media_type="article",
         description="条漫长图文推送，穿插分镜插图与原著关键对白，文末留悬念导流阅读原文",
         title_max_chars=36,
@@ -212,7 +212,7 @@ CHANNEL_SPECS: Dict[str, ChannelSpec] = {
         body_min_chars=35,
         body_max_chars=120,
         extra_keys=("next_chapter_preview", "action_prompt"),
-        writing_rules="承接最后一幕的悬念提问，剧透半句下一章反转方向但不剧透结果，自然引导点击“加书架追更”或“继续阅读下一章”。",
+        writing_rules="承接最后一幕的悬念提问，剧透半句下一章反转方向但不剧透结果，自然引导点击“继续阅读下一章”。",
     ),
 }
 

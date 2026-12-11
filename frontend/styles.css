@@ -778,11 +778,11 @@ h1, h2, h3 { text-wrap: balance; }
 .note-body { font-size: 11.5px; color: #333; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-wrap; }
 .note-tags { margin-top: 4px; font-size: 11px; color: #2d5ea8; }
 
-.scr-article { background: #fff; display: flex; flex-direction: column; padding-top: 42px; }
-.oa-bar { padding: 6px 14px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; font-size: 11px; color: #666; font-weight: 600; }
-.oa-scroll { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.scr-article { background: #fff; display: flex; flex-direction: column; padding-top: 44px; }
+.oa-scroll { flex: 1; overflow-y: auto; padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 7px; }
 .oa-title { font-family: var(--serif); font-size: 15.5px; font-weight: 700; line-height: 1.35; color: #111; }
-.oa-digest { padding: 7px 9px; border-radius: 6px; background: #f6f7f9; font-size: 11px; color: #555; }
+.oa-author { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #576b95; font-weight: 500; }
+.oa-author span { color: #8c8c8c; font-weight: 400; }
 .oa-body { font-size: 11.5px; line-height: 1.65; color: #222; white-space: pre-wrap; }
 .oa-insert {
   margin: 6px 0; padding: 8px 10px; border-radius: 7px; text-align: center;

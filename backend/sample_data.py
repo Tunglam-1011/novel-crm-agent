@@ -608,7 +608,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "点击继续阅读下一章",
                 "extra_fields": {
                     "next_chapter_preview": "病房暗格里的旧病历 + 院长白天的真实身份",
-                    "action_prompt": "加书架继续看下一章",
+                    "action_prompt": "继续看下一章",
                 },
             },
         }
@@ -736,7 +736,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "点击继续阅读下一章",
                 "extra_fields": {
                     "next_chapter_preview": "楼下拦车求救场 + 林舟反手提出三条硬条件",
-                    "action_prompt": "加书架追更下一章",
+                    "action_prompt": "继续看下一章",
                 },
             },
         }
@@ -862,7 +862,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "点击继续进入下一章",
                 "extra_fields": {
                     "next_chapter_preview": "银针验毒抓现行 + 裴砚私下留给苏锦宁的真正条件",
-                    "action_prompt": "加书架继续看下一章",
+                    "action_prompt": "继续看下一章",
                 },
             },
         }
@@ -987,7 +987,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
                 "cta": "点击进入下一章",
                 "extra_fields": {
                     "next_chapter_preview": "承接本章末转折的正面回应",
-                    "action_prompt": "加书架继续看下一章",
+                    "action_prompt": "继续看下一章",
                 },
             },
         }

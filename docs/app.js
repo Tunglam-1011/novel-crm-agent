@@ -478,7 +478,7 @@ function buildCustomStaticCopy(body) {
     wechat_oa: {
       channel_id: "wechat_oa",
       channel_name: "微信公众号",
-      format_label: "图文推文",
+      format_label: "图文长文",
       media_type: "article",
       title: `开篇即摊牌：《${title.slice(0, 14)}》这段对峙后劲太足`,
       body: `${body.core_conflict || hook.opening_hook || title}\n\n[插入分镜 1-2]\n\n${hook.opening_hook || ""}，局势一触即发，随后${hook.escalation || ""}。\n\n[插入分镜 3-4]\n\n就在所有人都以为收不了场时，故事停在“${hook.cliffhanger || "关键转折"}”。点击左下角阅读原文接着看。`,
@@ -559,7 +559,7 @@ function buildCustomStaticCopy(body) {
       hashtags: ["#继续阅读"],
       cta: "点击进入下一章",
       video_segments: [],
-      extra_fields: { next_chapter_preview: "承接本章末的正面交锋", action_prompt: "加书架继续看下一章" },
+      extra_fields: { next_chapter_preview: "承接本章末的正面交锋", action_prompt: "继续看下一章" },
     },
   };
   const stageChannels = spec?.default_channels || ["douyin"];
@@ -1825,8 +1825,9 @@ function renderCopy() {
     b.type = "button";
     b.dataset.channelId = c.channel_id;
     b.className = "ch-item" + (c.channel_id === state.activeCopyChannelId ? " is-on" : "");
+    const fmtLabel = channelSpec(c.channel_id)?.format_label || c.format_label;
     b.innerHTML = `<div class="ch-text"><span class="ch-name">${escapeHtml(c.channel_name)}</span>${
-      c.format_label ? `<span class="ch-fmt">${escapeHtml(c.format_label)}</span>` : ""
+      fmtLabel ? `<span class="ch-fmt">${escapeHtml(fmtLabel)}</span>` : ""
     }</div><span class="dot ${ok ? "dot-ok" : "dot-warn"}" title="${ok ? "校验通过" : "有提醒"}"></span>`;
     b.addEventListener("click", () => {
       state.activeCopyChannelId = c.channel_id;
@@ -2171,10 +2172,9 @@ function renderDevice(item) {
         return `<div class="oa-insert">${m}</div>`;
       });
       html = `<div class="screen scr-article">
-        <div class="oa-bar"><span>番茄小说精选</span><span>今日推文</span></div>
         <div class="oa-scroll">
           <div class="oa-title">${t}</div>
-          ${ex.digest ? `<div class="oa-digest">摘要：${escapeHtml(ex.digest)}</div>` : ""}
+          <div class="oa-author">番茄小说精选 <span>今天</span></div>
           <div class="oa-body">${renderedBody}</div>
         </div>
         <div class="oa-foot"><span>${escapeHtml(ex.read_more_cta || item.cta)}</span><span>&gt;</span></div>
