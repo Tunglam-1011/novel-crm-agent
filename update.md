@@ -1,5 +1,23 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 将细分触发场景迁至第 03 步并增加本地缓存复用
+
+### 改动原因
+- 此前细分触发场景放在第 01 步，切换小触发场景需要退回首页并重跑小说拆解与漫画分镜；实际上小说拆解和漫画分镜跨场景通用，只需要按触发场景局部生成第 03 步渠道文案。
+
+### 改动内容
+- 回滚基线为提交 `7ad0763`。
+- **第 01 步做减法**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：移除第 01 步右侧参数栏的 `#sub-scenario-chips` 与 `#sub-scenario-meta`，只保留 3 个 CRM 大阶段、渠道、客群与福利设置；第 02 步 `#hook-stage-tag` 同步精简为大阶段标签。
+- **第 03 步触发场景切换与本地缓存**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：
+  - 在 `#pane-copy` 新增 `#copy-scenario-bar` 展示当前大阶段下的全部小触发场景及触发时机/状态/指标，已生成场景带绿色圆点 `.chip-dot`。
+  - 新增 `state.copyCache`（按 `stageId:scenarioId` 缓存）：点击已生成场景直接秒切，不发请求；点击未生成场景先展示该场景信息并将右侧按钮高亮为「按此场景生成文案」，确认点击后只重跑 `runCopy`，复用已有拆解与漫画成图。
+  - `exportShareHtml` 与快照恢复逻辑同步支持 `copyCache`。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过（全程未调用外部 API）。
+
 ## 2026-12-11 将第 02 步下一步按钮上移至紧凑吸顶操作栏
 
 ### 改动原因

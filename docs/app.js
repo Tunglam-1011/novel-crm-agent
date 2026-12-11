@@ -74,6 +74,7 @@ const state = {
   hookEdits: {},
   comicResult: null,
   copyResult: null,
+  copyCache: {},
   comicBusy: false,
   copyBusy: false,
   imageBusy: false,
@@ -912,32 +913,67 @@ function selectStage(stageId) {
   const currentSub = (spec?.sub_scenarios || []).find((s) => s.scenario_id === state.crmSubScenario);
   state.crmSubScenario = currentSub ? currentSub.scenario_id : spec?.sub_scenarios?.[0]?.scenario_id || null;
   renderJourney();
-  renderSubScenarios();
   renderChannelChips();
 }
 
-function renderSubScenarios() {
-  const box = $("sub-scenario-chips");
-  const metaEl = $("sub-scenario-meta");
-  const subs = stageSpec(state.crmStage)?.sub_scenarios || [];
+function copyCacheKey(stageId, scenarioId) {
+  return `${stageId}:${scenarioId || "default"}`;
+}
+
+function updateRegenCopyButton(stageId) {
+  const btn = $("btn-regen-copy");
+  if (!btn) return;
+  const cached = state.copyCache[copyCacheKey(stageId, state.crmSubScenario)];
+  if (cached) {
+    btn.className = "btn btn-ghost btn-sm";
+    btn.textContent = "重生成";
+  } else {
+    btn.className = "btn btn-primary btn-sm";
+    btn.textContent = "按此场景生成文案";
+  }
+}
+
+function renderOutputSubScenarios(stageId) {
+  const bar = $("copy-scenario-bar");
+  const box = $("output-sub-scenario-chips");
+  const metaEl = $("output-sub-scenario-meta");
+  if (!bar || !box || !metaEl) return;
+  const subs = stageSpec(stageId)?.sub_scenarios || [];
+  bar.classList.toggle("hidden", !subs.length);
+  if (!subs.length) return;
+
   box.innerHTML = "";
-  const active = subScenarioSpec(state.crmStage, state.crmSubScenario);
+  const active = subScenarioSpec(stageId, state.crmSubScenario);
   if (active) state.crmSubScenario = active.scenario_id;
+
   subs.forEach((sub) => {
     const on = sub.scenario_id === state.crmSubScenario;
+    const isCached = Boolean(state.copyCache[copyCacheKey(stageId, sub.scenario_id)]);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (on ? " is-on" : "");
-    b.title = sub.strategy_hint || sub.trigger;
+    b.title = isCached ? `${sub.strategy_hint || sub.trigger}（已生成，可直接切换）` : `${sub.strategy_hint || sub.trigger}（点击查看并生成）`;
     b.setAttribute("aria-pressed", String(on));
-    b.innerHTML = `${on ? `<span class="tick">${ICON_CHECK}</span>` : ""}<span>${escapeHtml(sub.label)}</span>`;
+    b.innerHTML = `${isCached ? '<span class="chip-dot" title="已生成"></span>' : ""}<span>${escapeHtml(sub.label)}</span>`;
     b.addEventListener("click", () => {
       state.crmSubScenario = sub.scenario_id;
-      renderSubScenarios();
+      const cached = state.copyCache[copyCacheKey(stageId, sub.scenario_id)];
+      if (cached) {
+        state.copyResult = cached;
+        const keepChannel = cached.channel_copies?.some((c) => c.channel_id === state.activeCopyChannelId);
+        if (!keepChannel) state.activeCopyChannelId = cached.channel_copies?.[0]?.channel_id || null;
+        renderCopy();
+        showToast(`已切换至「${sub.label}」`);
+      } else {
+        renderOutputSubScenarios(stageId);
+        updateRegenCopyButton(stageId);
+      }
     });
     box.appendChild(b);
   });
-  metaEl.textContent = active ? `触发：${active.trigger} · 核心指标：${active.kpi}` : "";
+  metaEl.textContent = active
+    ? `触发：${active.trigger} · 状态：${active.user_state} · 指标：${active.kpi}`
+    : "";
 }
 
 function renderChannelChips() {
@@ -1032,6 +1068,7 @@ async function runAnalyze(useDemo) {
     state.analysis = data;
     state.comicResult = null;
     state.copyResult = null;
+    state.copyCache = {};
     state.imageBatchId = null;
     state.stitchedImageUrl = null;
     state.imageRenderMeta = null;
@@ -1082,10 +1119,7 @@ function renderPlan() {
   $("plan-summary").textContent = d.chapter_summary;
   $("plan-conflict").textContent = d.core_conflict;
   const spec = stageSpec(d.crm_stage);
-  const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
-  $("hook-stage-tag").textContent = spec
-    ? `面向 ${spec.stage_label}${sub ? ` · ${sub.label}` : ""}`
-    : d.crm_stage;
+  $("hook-stage-tag").textContent = spec ? `面向 ${spec.stage_label}` : d.crm_stage;
 
   $("cast-list").innerHTML = d.characters
     .map(
@@ -1301,8 +1335,11 @@ async function runCopy(stageId) {
   if (!state.copyResult) $("copy-empty").classList.remove("hidden");
   $("copy-content").classList.toggle("is-loading", true);
   try {
+    const targetScenario = state.crmSubScenario || stageSpec(stageId)?.sub_scenarios?.[0]?.scenario_id || null;
+    state.crmSubScenario = targetScenario;
     const res = await apiPost(state.isDemoMode ? "/api/demo/copy" : "/api/generate/copy", buildCopyRequest(stageId));
     state.copyResult = res;
+    state.copyCache[copyCacheKey(stageId, targetScenario)] = res;
     state.activeCopyChannelId = res.channel_copies[0]?.channel_id || null;
     state.activeVideoSegIndex = 0;
     state.activeXhsSlideIndex = 0;
@@ -1721,6 +1758,8 @@ function renderCopy() {
   const sub = subScenarioSpec(d.crm_stage, state.crmSubScenario);
   const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
   $("copy-stage-badge").textContent = `当前目标 · ${stageText}${sub ? ` · ${sub.label}` : ""}`;
+  renderOutputSubScenarios(d.crm_stage);
+  updateRegenCopyButton(d.crm_stage);
 
   $("copy-rationale").textContent = d.strategy_rationale;
   $("copy-cta").innerHTML = (d.cta_framework || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
@@ -2477,6 +2516,7 @@ async function exportShareHtml() {
       analysis: state.analysis,
       comicResult: comicClone,
       copyResult: state.copyResult,
+      copyCache: state.copyCache,
       stitchedImageUrl: stitchedDataUrl,
       imageRenderMeta: state.imageRenderMeta,
       planPane: state.planPane,
@@ -2686,8 +2726,11 @@ async function init() {
       renderComic();
       setTrackDot("comic", "ok");
     }
+    if (snap.copyCache) state.copyCache = snap.copyCache;
     if (snap.copyResult) {
       state.copyResult = snap.copyResult;
+      const key = copyCacheKey(snap.copyResult.crm_stage, state.crmSubScenario || stageSpec(snap.copyResult.crm_stage)?.sub_scenarios?.[0]?.scenario_id);
+      if (!state.copyCache[key]) state.copyCache[key] = snap.copyResult;
       state.activeCopyChannelId = snap.activeCopyChannelId || snap.copyResult.channel_copies?.[0]?.channel_id || null;
       renderCopy();
       setTrackDot("copy", "ok");

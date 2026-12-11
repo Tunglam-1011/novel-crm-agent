@@ -90,12 +90,6 @@
             <div id="journey-detail" class="journey-detail hidden"></div>
 
             <div class="setting-block">
-              <div class="setting-label">细分人群与触发场景</div>
-              <div id="sub-scenario-chips" class="chips"></div>
-              <p id="sub-scenario-meta" class="sub-meta"></p>
-            </div>
-
-            <div class="setting-block">
               <div class="setting-label">投放渠道</div>
               <div id="channel-chips" class="chips"></div>
             </div>
@@ -294,6 +288,14 @@
               <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成</button>
               <button type="button" id="btn-export-copy" class="btn btn-ink btn-sm">导出 Markdown</button>
             </div>
+          </div>
+
+          <div id="copy-scenario-bar" class="copy-scenario-bar">
+            <div class="copy-scenario-row">
+              <span class="setting-label">触发场景</span>
+              <div id="output-sub-scenario-chips" class="chips"></div>
+            </div>
+            <p id="output-sub-scenario-meta" class="sub-meta"></p>
           </div>
 
           <div id="copy-strategy-drawer" class="strategy hidden">

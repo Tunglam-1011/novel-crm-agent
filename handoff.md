@@ -25,7 +25,7 @@
 - 运行 `python scripts/build_pages.py` 重新生成 `docs/` 静态分享包（含 `docs/tomato-icon.webp`）成功。
 - 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查全部通过。
 - 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过（全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
-- 已完成分镜 Prompt 精简（由 `image_service.py` 统一拼接角色锚点）、全链路情绪点与防剧透红线、私域社群书友安利口吻优化、分镜卡片冗余角标清理，以及第 02/03 步紧凑吸顶操作栏重构（消除底部 `.dock` 与滚动遮挡）。
+- 已完成分镜 Prompt 精简（由 `image_service.py` 统一拼接角色锚点）、全链路情绪点与防剧透红线、私域社群书友安利口吻优化、分镜卡片冗余角标清理、第 02/03 步紧凑吸顶操作栏重构，以及将细分触发场景迁至第 03 步（支持 `copyCache` 本地缓存秒切与单步局部重跑）。
 
 ## 尚未验证与后续说明
 
