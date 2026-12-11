@@ -57,7 +57,7 @@ def build_comic_prompts(req: GenerateComicRequest) -> tuple[str, str]:
 
 【项目与 CRM 策略】
 - 书名：{req.novel_title}
-- 题材 / 客群：{req.genre} / {req.target_audience}
+- 题材：{req.genre}
 - 画面风格：{req.visual_style}
 - 目标格数：{req.panel_count} 格
 - CRM 触达阶段：{stage_spec.stage_label} · {sub_scenario.label}（触发：{sub_scenario.trigger}；视觉节奏侧重：{sub_scenario.strategy_hint}）

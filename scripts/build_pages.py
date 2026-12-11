@@ -13,6 +13,7 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from backend.crm_rules import (  # noqa: E402
+    AUDIENCE_PROFILES,
     CHANNEL_SPECS,
     CRM_STAGES,
     FORBIDDEN_AD_WORDS,
@@ -79,6 +80,16 @@ def build_static_payload() -> dict:
             for ch in CHANNEL_SPECS.values()
         ],
         "sample_novels": SAMPLE_NOVELS,
+        "audience_profiles": [
+            {
+                "audience_id": aud.audience_id,
+                "label": aud.label,
+                "focus": aud.focus,
+                "tone": aud.tone,
+                "avoid": aud.avoid,
+            }
+            for aud in AUDIENCE_PROFILES.values()
+        ],
         "visual_styles": list(VISUAL_STYLES),
         "offer_presets": list(OFFER_PRESETS),
         "forbidden_ad_words": list(FORBIDDEN_AD_WORDS),

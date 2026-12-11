@@ -127,3 +127,56 @@ def test_validate_sms_length_and_extra_texts_guardrail():
     )
     assert seg_blocked is False
     assert any("未配置福利" in w for w in seg_warns)
+
+
+def test_audience_profile_injection_and_mock_differentiation():
+    from backend.crm_rules import AUDIENCE_PROFILES, get_audience_profile, resolve_channels
+    from backend.prompts.copy_prompt import build_copy_prompts
+    from backend.sample_data import SAMPLE_NOVELS, build_mock_analysis, build_mock_copy
+    from backend.schemas import GenerateCopyRequest, NovelInputRequest
+
+    assert len(AUDIENCE_PROFILES) == 4
+    male_young = get_audience_profile("18-30 男性")
+    assert "兄弟" in male_young.tone
+    assert "姐妹" in male_young.avoid
+
+    sample = SAMPLE_NOVELS[0]
+    analysis = build_mock_analysis(
+        NovelInputRequest(
+            novel_text=sample["text"],
+            novel_title=sample["title"],
+            crm_stage="recall",
+            panel_count=4,
+            offer_incentive="无福利",
+        )
+    )
+    channels = resolve_channels("recall", ["wechat_group", "app_push"])
+    req_male = GenerateCopyRequest(
+        novel_text=sample["text"],
+        novel_title=analysis.inferred_title,
+        genre=analysis.inferred_genre,
+        target_audience="18-30 男性",
+        crm_stage="recall",
+        crm_sub_scenario="light_dormant",
+        channels=["wechat_group", "app_push"],
+        panel_count=4,
+        core_conflict=analysis.core_conflict,
+        selected_hook=analysis.hook_plans[0],
+        selected_climaxes=analysis.climaxes[:2],
+        offer_incentive="无福利",
+    )
+    _, copy_prompt = build_copy_prompts(req_male, channels)
+    assert "18-30 男性" in copy_prompt
+    assert male_young.avoid in copy_prompt
+
+    res_male = build_mock_copy(req_male)
+    req_female = req_male.model_copy(update={"target_audience": "18-30 女性"})
+    res_female = build_mock_copy(req_female)
+
+    male_group = next(c for c in res_male.channel_copies if c.channel_id == "wechat_group")
+    female_group = next(c for c in res_female.channel_copies if c.channel_id == "wechat_group")
+    assert "兄弟" in male_group.body
+    assert "姐妹" in female_group.body
+    assert "姐妹" not in male_group.body
+    assert male_group.compliance.passed is True
+    assert female_group.compliance.passed is True

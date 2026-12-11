@@ -98,6 +98,17 @@ class CRMSubScenario:
     kpi: str
 
 
+@dataclass(frozen=True)
+class AudienceProfile:
+    """Demographic & psychographic copywriting profile for target audience."""
+
+    audience_id: str
+    label: str
+    focus: str
+    tone: str
+    avoid: str
+
+
 CHANNEL_SPECS: Dict[str, ChannelSpec] = {
     "douyin": ChannelSpec(
         channel_id="douyin",
@@ -357,6 +368,46 @@ def get_sub_scenario(stage: CRMStage, scenario_id: str | None) -> CRMSubScenario
             return matched
     candidates = list_sub_scenarios_for_stage(stage)
     return candidates[0]
+
+
+AUDIENCE_PROFILES: Dict[str, AudienceProfile] = {
+    "18-30 女性": AudienceProfile(
+        audience_id="18-30 女性",
+        label="18-30 女性",
+        focus="强情绪代入、人物关系张力、当众打脸与反差爽感",
+        tone="自然有网感的口语表达，社群可用「姐妹们」「谁懂啊」等真实追书口吻",
+        avoid="严禁生硬说教、官话套话或油腻男性向称呼",
+    ),
+    "25-40 女性": AudienceProfile(
+        audience_id="25-40 女性",
+        label="25-40 女性",
+        focus="主角智商在线、清醒反击、现实困境破局与利落节奏",
+        tone="克制干练、有生活洞察与情绪分寸，句式利落少堆砌感叹号",
+        avoid="严禁幼稚卖萌、过度悬浮喊口号或油腻说教",
+    ),
+    "18-30 男性": AudienceProfile(
+        audience_id="18-30 男性",
+        label="18-30 男性",
+        focus="快节奏、硬核信息差、直球压制与痛快反杀底牌",
+        tone="干脆直接、带爽感与节奏冲击，社群可用「兄弟们」「老铁」等自然口吻",
+        avoid="严禁出现「姐妹们」「闺蜜」等女性向称呼或拖沓抒情",
+    ),
+    "25-40 男性": AudienceProfile(
+        audience_id="25-40 男性",
+        label="25-40 男性",
+        focus="格局博弈、现实利益纠葛、细节伏笔与隐忍后的精准反制",
+        tone="沉稳老练、有现实质感与压迫感，短句克制",
+        avoid="严禁中二喊口号、幼稚网络烂梗以及女性向称呼",
+    ),
+}
+
+
+def get_audience_profile(audience: str | None) -> AudienceProfile:
+    """Return matching audience profile, falling back to 18-30 女性."""
+    key = (audience or "").strip()
+    if key in AUDIENCE_PROFILES:
+        return AUDIENCE_PROFILES[key]
+    return AUDIENCE_PROFILES["18-30 女性"]
 
 
 def resolve_channels(stage: CRMStage, requested_channels: List[str] | None) -> List[ChannelSpec]:

@@ -62,6 +62,8 @@ def test_root_and_metadata_endpoints(monkeypatch, tmp_path: Path):
     )
     assert len(meta["channels"]) == 8
     assert all(ch.get("format_label") and ch.get("media_type") for ch in meta["channels"])
+    assert len(meta["audience_profiles"]) == 4
+    assert all(a.get("audience_id") and a.get("focus") and a.get("tone") for a in meta["audience_profiles"])
     assert len(meta["sample_novels"]) == 3
     assert len(meta["visual_styles"]) == 5
     assert len(meta["offer_presets"]) == 4

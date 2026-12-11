@@ -549,6 +549,7 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .copy-control-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .copy-control-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.select-compact { width: auto; height: 30px; padding: 0 24px 0 10px; font-size: 12.5px; border-radius: 999px; }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
 .copy-stage-anchor {
   display: inline-flex; align-items: baseline; gap: 7px;
@@ -1133,16 +1134,7 @@ h1, h2, h3 { text-wrap: balance; }
               <div id="channel-chips" class="chips"></div>
             </div>
 
-            <div class="setting-row">
-              <label class="field">
-                <span class="setting-label">目标客群</span>
-                <select id="audience-select" class="select">
-                  <option value="18-30 女性">18-30 女性</option>
-                  <option value="25-40 女性">25-40 女性</option>
-                  <option value="18-30 男性">18-30 男性</option>
-                  <option value="25-40 男性">25-40 男性</option>
-                </select>
-              </label>
+            <div class="setting-block">
               <label class="field">
                 <span class="setting-label">福利权益</span>
                 <select id="offer-select" class="select">
@@ -1323,6 +1315,12 @@ h1, h2, h3 { text-wrap: balance; }
                   <span class="copy-stage-title" id="copy-stage-badge">公域拉新</span>
                 </div>
                 <div id="output-sub-scenario-chips" class="chips"></div>
+                <select id="audience-select" class="select select-compact" aria-label="目标客群">
+                  <option value="18-30 女性">18-30 女性</option>
+                  <option value="25-40 女性">25-40 女性</option>
+                  <option value="18-30 男性">18-30 男性</option>
+                  <option value="25-40 男性">25-40 男性</option>
+                </select>
                 <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成</button>
               </div>
               <div class="pane-bar-actions">
@@ -1730,6 +1728,36 @@ window.__STATIC_SHARE_DATA__ = {
         "target_audience": "25-40 女性",
         "visual_style": "自动匹配",
         "text": "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n心理医生陈默翻开今晚刚收治的失忆患者档案——编号 404，送来时全身湿透，手里死死攥着半张烧焦的拍立得照片。\n让他脊背发凉的是，病人在评估表背面用红笔画满了一串扭曲的钟表符号，每一个指针都停在 3 点 15 分。\n\n这个标记，陈默绝不会认错。三年前妹妹陈溪在暴雨夜失踪前，最后一本日记的扉页上画着一模一样的钟表。\n\n陈默猛地抓起手电冲向 404 号单人病房。隔着观察窗往里看，病床上的被褥叠得整整齐齐，里面空无一人，只有白色瓷砖墙上用指甲刻着一行新鲜的字：\n“别信白天的院长，他在抹掉你的记忆。”\n\n陈默心脏骤停，转身冲进监控室调取走廊凌晨一点到两点半的录像。画面里根本没有别人推门进来。\n屏幕角落的时间跳到 02:18，镜头清清楚楚拍到——穿着白大褂的陈默自己走进了 404 病房，并在五分钟后，换上蓝白病号服走出来，把那张烧焦的照片塞进了值班室门缝。\n\n监控室门外突然响起轻缓的脚步声，值班护士站在门外，隔着玻璃用一种悲悯又陌生的眼神看着他，轻声问：\n“404 号，你怎么又跑到医生值班室来了？该吃今晚的镇静剂了。”"
+      }
+    ],
+    "audience_profiles": [
+      {
+        "audience_id": "18-30 女性",
+        "label": "18-30 女性",
+        "focus": "强情绪代入、人物关系张力、当众打脸与反差爽感",
+        "tone": "自然有网感的口语表达，社群可用「姐妹们」「谁懂啊」等真实追书口吻",
+        "avoid": "严禁生硬说教、官话套话或油腻男性向称呼"
+      },
+      {
+        "audience_id": "25-40 女性",
+        "label": "25-40 女性",
+        "focus": "主角智商在线、清醒反击、现实困境破局与利落节奏",
+        "tone": "克制干练、有生活洞察与情绪分寸，句式利落少堆砌感叹号",
+        "avoid": "严禁幼稚卖萌、过度悬浮喊口号或油腻说教"
+      },
+      {
+        "audience_id": "18-30 男性",
+        "label": "18-30 男性",
+        "focus": "快节奏、硬核信息差、直球压制与痛快反杀底牌",
+        "tone": "干脆直接、带爽感与节奏冲击，社群可用「兄弟们」「老铁」等自然口吻",
+        "avoid": "严禁出现「姐妹们」「闺蜜」等女性向称呼或拖沓抒情"
+      },
+      {
+        "audience_id": "25-40 男性",
+        "label": "25-40 男性",
+        "focus": "格局博弈、现实利益纠葛、细节伏笔与隐忍后的精准反制",
+        "tone": "沉稳老练、有现实质感与压迫感，短句克制",
+        "avoid": "严禁中二喊口号、幼稚网络烂梗以及女性向称呼"
       }
     ],
     "visual_styles": [
@@ -3511,7 +3539,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量 · 18-30 女性】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作；人群侧重「强情绪代入、人物关系张力、当众打脸与反差爽感」，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -3583,7 +3611,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "滑动图文笔记",
               "media_type": "carousel",
               "title": "刚重刷完这章，退婚那段真不憋屈",
-              "body": "开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n想看女主接下来怎么收拾侯府那几位的，可以搜《嫡女重生：退婚那日，摄政王在门外等我》第一章试试。",
+              "body": "情绪拉扯和反差感拉满的一段：\n开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n想看女主接下来怎么收拾侯府那几位的，可以搜《嫡女重生：退婚那日，摄政王在门外等我》第一章试试。",
               "hashtags": [
                 "#古言安利",
                 "#推文",
@@ -3601,7 +3629,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 15,
-                  "body_chars": 205
+                  "body_chars": 220
                 },
                 "warnings": []
               }
@@ -3641,7 +3669,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量 · 18-30 女性】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作；人群侧重「强情绪代入、人物关系张力、当众打脸与反差爽感」，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -3713,7 +3741,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "滑动图文笔记",
               "media_type": "carousel",
               "title": "刚重刷完这章，退婚那段真不憋屈",
-              "body": "开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n想看女主接下来怎么收拾侯府那几位的，可以搜《嫡女重生：退婚那日，摄政王在门外等我》第一章试试。",
+              "body": "情绪拉扯和反差感拉满的一段：\n开头就是大红嫁衣和喜烛，庶妹笑吟吟端来安神茶的时候，我还以为女主又要顾全大局忍过去。\n结果苏锦宁低头看清茶汤里那点碧色，一句废话没跟她绕，直接把桌上的婚书撕成两半，告诉满厅宾客这门亲事侯府高攀不起。\n最干脆的是后面，庶妹还在阴阳怪气说退了婚没人敢要，大门外风雪卷进来，摄政王摘下狐裘直接接话：顾家不要的，本王来娶。\n想看女主接下来怎么收拾侯府那几位的，可以搜《嫡女重生：退婚那日，摄政王在门外等我》第一章试试。",
               "hashtags": [
                 "#古言安利",
                 "#推文",
@@ -3731,7 +3759,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 15,
-                  "body_chars": 205
+                  "body_chars": 220
                 },
                 "warnings": []
               }
@@ -3773,7 +3801,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天 · 18-30 女性】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回；人群侧重「强情绪代入、人物关系张力、当众打脸与反差爽感」，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -3861,7 +3889,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天 · 18-30 女性】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回；人群侧重「强情绪代入、人物关系张力、当众打脸与反差爽感」，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -3921,7 +3949,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "微信群配图卡",
               "media_type": "community",
               "title": "这婚不退了？摄政王门外等我",
-              "body": "刚刷《嫡女重生》停在摄政王踏雪进门那句心痒死了！今天正好有前几章限免，后面侯府怎么收场我先冲了。",
+              "body": "姐妹们，刚刷《嫡女重生》停在摄政王踏雪进门那句心痒死了！今天正好有前几章限免，后面侯府怎么收场我先冲了。",
               "hashtags": [
                 "#古言重生",
                 "#爽感拉满"
@@ -3937,7 +3965,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 13,
-                  "body_chars": 48
+                  "body_chars": 52
                 },
                 "warnings": []
               }
@@ -3951,7 +3979,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架 · 18-30 女性】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作；人群侧重「强情绪代入、人物关系张力、当众打脸与反差爽感」，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4016,7 +4044,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架 · 18-30 女性】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作；人群侧重「强情绪代入、人物关系张力、当众打脸与反差爽感」，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4085,7 +4113,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量 · 18-30 男性】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作；人群侧重「快节奏、硬核信息差、直球压制与痛快反杀底牌」，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4157,7 +4185,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "滑动图文笔记",
               "media_type": "carousel",
               "title": "实习生刚交工牌，投行大屏就红了",
-              "body": "这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《实习生退场那天，整个投行跪求我签字》，喜欢冷静技术流主角的可以看看。",
+              "body": "硬核信息差直球反杀，节奏直接拉满：\n这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《实习生退场那天，整个投行跪求我签字》，喜欢冷静技术流主角的可以看看。",
               "hashtags": [
                 "#推文",
                 "#职场小说",
@@ -4175,7 +4203,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 15,
-                  "body_chars": 217
+                  "body_chars": 235
                 },
                 "warnings": []
               }
@@ -4186,7 +4214,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "条漫长图文",
               "media_type": "article",
               "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀，没吵一句赢到底",
-              "body": "周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
+              "body": "【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
               "hashtags": [
                 "#职场小说",
                 "#条漫推书",
@@ -4203,7 +4231,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 35,
-                  "body_chars": 341
+                  "body_chars": 366
                 },
                 "warnings": []
               }
@@ -4215,7 +4243,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量 · 18-30 男性】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作；人群侧重「快节奏、硬核信息差、直球压制与痛快反杀底牌」，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4287,7 +4315,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "滑动图文笔记",
               "media_type": "carousel",
               "title": "实习生刚交工牌，投行大屏就红了",
-              "body": "这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《实习生退场那天，整个投行跪求我签字》，喜欢冷静技术流主角的可以看看。",
+              "body": "硬核信息差直球反杀，节奏直接拉满：\n这本都市职场文的开头很解气，主角从头到尾没跟人吵过一句嘴。\n熬了三个通宵做出来的风控模型，署名被总监改给了关系户，还在全员会上被当众劝退。\n林舟没辩解，把工牌放在桌上签完离职单，临出门提醒了一句测试密钥十秒后解绑。\n总监当时还笑他装腔作势，结果十秒一到监控墙全线报错，接盘的同事手忙脚乱半天查不出问题。\n偏偏这时候，死对头私募老板带着千万年薪合同站在门口等人。书名《实习生退场那天，整个投行跪求我签字》，喜欢冷静技术流主角的可以看看。",
               "hashtags": [
                 "#推文",
                 "#职场小说",
@@ -4305,7 +4333,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 15,
-                  "body_chars": 217
+                  "body_chars": 235
                 },
                 "warnings": []
               }
@@ -4316,7 +4344,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "条漫长图文",
               "media_type": "article",
               "title": "《实习生退场那天，整个投行跪求我签字》开篇这段职场反杀，没吵一句赢到底",
-              "body": "周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
+              "body": "【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n周五晚上十点半，陆氏投行三十八楼会议室灯火通明。\n\n[插入分镜 1-2]\n\n部门总监周明远把量化风控模型拍在桌上，明明是实习生林舟熬三个通宵写出来的核心回测代码，署名却在昨晚被改成了关系户赵凯。当着二十多位合伙人被宣布淘汰，林舟一句多余的争辩都没有，掏出工牌签完离职交接单，只留下一句：“授权校验密钥是我个人向交易所申请的凭证，离职生效后十秒自动解绑。”\n\n[插入分镜 3-4]\n\n总监还在嗤笑，十秒一过，大屏骤然飙红，三台核心撮合服务器齐鸣报警，赵凯双手发抖一行报错都定位不到。就在周明远想拦人时，死对头私募掌门人沈知行拿着千万年薪合同推门而入：“林工，车在楼下，我们的风控台等你签字。”\n\n整段不靠口舌之争，全凭技术壁垒完成反杀。点击左下角阅读原文，看他离开后投行怎么收拾残局。",
               "hashtags": [
                 "#职场小说",
                 "#条漫推书",
@@ -4333,7 +4361,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 35,
-                  "body_chars": 341
+                  "body_chars": 366
                 },
                 "warnings": []
               }
@@ -4347,7 +4375,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天 · 18-30 男性】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回；人群侧重「快节奏、硬核信息差、直球压制与痛快反杀底牌」，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4407,7 +4435,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "微信群配图卡",
               "media_type": "community",
               "title": "实习生交卡后，大屏全红了",
-              "body": "刚看《实习生退场那天》爽到拍桌子！熬三个通宵写的核心代码被抢署名，林舟一声不吭交了门禁卡转身就走，十秒后全投行大屏直接飙红蜂鸣，太解气了。",
+              "body": "兄弟们，刚看《实习生退场那天》爽到拍桌子！熬三个通宵写的核心代码被抢署名，林舟一声不吭交了门禁卡转身就走，十秒后全投行大屏直接飙红蜂鸣，太解气了。",
               "hashtags": [
                 "#职场爽文",
                 "#打脸日常"
@@ -4423,7 +4451,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 12,
-                  "body_chars": 69
+                  "body_chars": 73
                 },
                 "warnings": []
               }
@@ -4435,7 +4463,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天 · 18-30 男性】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回；人群侧重「快节奏、硬核信息差、直球压制与痛快反杀底牌」，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4495,7 +4523,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "微信群配图卡",
               "media_type": "community",
               "title": "实习生交卡后，大屏全红了",
-              "body": "昨天聊《实习生退场那天》大屏飙红那段爽到不行，今天刚好有前几章限免，总监慌着追下楼那章我准备一口气刷完。",
+              "body": "兄弟们，昨天聊《实习生退场那天》大屏飙红那段爽到不行，今天刚好有前几章限免，总监慌着追下楼那章我准备一口气刷完。",
               "hashtags": [
                 "#职场爽文",
                 "#打脸日常"
@@ -4511,7 +4539,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 12,
-                  "body_chars": 52
+                  "body_chars": 56
                 },
                 "warnings": []
               }
@@ -4525,7 +4553,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架 · 18-30 男性】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作；人群侧重「快节奏、硬核信息差、直球压制与痛快反杀底牌」，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4590,7 +4618,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架 · 18-30 男性】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作；人群侧重「快节奏、硬核信息差、直球压制与痛快反杀底牌」，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -4659,7 +4687,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量 · 25-40 女性】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作；人群侧重「主角智商在线、清醒反击、现实困境破局与利落节奏」，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4731,7 +4759,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "滑动图文笔记",
               "media_type": "carousel",
               "title": "翻完监控那一刻，后背真凉了一下",
-              "body": "昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《第404号病历：医生，昨天那个病人是你自己》。",
+              "body": "不拖泥带水、主角全程清醒反击的一段：\n昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《第404号病历：医生，昨天那个病人是你自己》。",
               "hashtags": [
                 "#推文",
                 "#悬疑小说",
@@ -4749,7 +4777,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 15,
-                  "body_chars": 231
+                  "body_chars": 250
                 },
                 "warnings": []
               }
@@ -4760,7 +4788,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "条漫长图文",
               "media_type": "article",
               "title": "凌晨两点查完监控，我发现404号病人是我自己",
-              "body": "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
+              "body": "【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
               "hashtags": [
                 "#悬疑小说",
                 "#长图文推书",
@@ -4777,7 +4805,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 22,
-                  "body_chars": 359
+                  "body_chars": 385
                 },
                 "warnings": []
               }
@@ -4789,7 +4817,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "acquisition",
           "stage_label": "公域拉新",
-          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作，核心关注「点击进端率 / 3秒完播」。",
+          "strategy_rationale": "面向【公域拉新 · 冷启动泛流量 · 25-40 女性】（触发：公域信息流随机刷到）：弱化复杂背景铺垫，首句直接抛最极端的冲突画面或反常识动作；人群侧重「主角智商在线、清醒反击、现实困境破局与利落节奏」，核心关注「点击进端率 / 3秒完播」。",
           "cta_framework": [
             "开篇第一句抛入具体场景或反差处境",
             "中段用短句对话或动作推进冲突",
@@ -4861,7 +4889,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "滑动图文笔记",
               "media_type": "carousel",
               "title": "翻完监控那一刻，后背真凉了一下",
-              "body": "昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《第404号病历：医生，昨天那个病人是你自己》。",
+              "body": "不拖泥带水、主角全程清醒反击的一段：\n昨晚睡前翻到这本心理医院题材的开头，后劲有点大。\n值班医生陈默半夜收了个叫 404 的失忆病人，在病历背面看见一串停在 3 点 15 分的钟表标记，跟他三年前失踪妹妹最后留下的涂鸦完全重合。\n他冲过去查房，屋里空荡荡的，瓷砖墙上只有一行新鲜刻字让他别信院长。\n结果等他调出走廊监控，画面里压根没有外人——半小时前穿白大褂走进 404 换上病号服的，就是他自己。\n你们觉得是记忆被篡改了，还是医生本来就是病人？书名叫《第404号病历：医生，昨天那个病人是你自己》。",
               "hashtags": [
                 "#推文",
                 "#悬疑小说",
@@ -4879,7 +4907,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 15,
-                  "body_chars": 231
+                  "body_chars": 250
                 },
                 "warnings": []
               }
@@ -4890,7 +4918,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "条漫长图文",
               "media_type": "article",
               "title": "凌晨两点查完监控，我发现404号病人是我自己",
-              "body": "凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
+              "body": "【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n凌晨两点四十分，安宁心理医院三楼值班室只亮着一盏冷白台灯。\n\n[插入分镜 1-2]\n\n心理医生陈默在失忆患者 404 的评估表背面，看见一串指针停在三点十五分的红色钟表——三年前妹妹陈溪失踪前，最后一本日记的扉页画着一模一样的记号。等他抓起手电冲去单人病房，被褥叠得整齐，人却不见了，只有瓷砖墙上留着新鲜的指甲刻字：“别信白天的院长，他在抹掉你的记忆。”\n\n[插入分镜 3-4]\n\n监控画面跳到 02:18，根本没有外人进来过。穿着白大褂走进病房、五分钟后换上蓝白病号服走出来的，正是陈默自己。就在这时，值班护士站在门外，隔着玻璃用怜悯又陌生的眼神看过来：“404 号，你怎么又跑到医生值班室来了？”\n\n《第404号病历：医生，昨天那个病人是你自己》开篇时间线埋得很密，究竟谁删掉了那五分钟？点击左下角阅读原文接着看。",
               "hashtags": [
                 "#悬疑小说",
                 "#长图文推书",
@@ -4907,7 +4935,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 22,
-                  "body_chars": 359
+                  "body_chars": 385
                 },
                 "warnings": []
               }
@@ -4921,7 +4949,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天 · 25-40 女性】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回；人群侧重「主角智商在线、清醒反击、现实困境破局与利落节奏」，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -4981,7 +5009,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "微信群配图卡",
               "media_type": "community",
               "title": "第404号病历 · 监控那段谁动过？",
-              "body": "大半夜刷《第404号病历》差点没睡着！监控里的画面跟护士亲口说的完全对不上，门外脚步声正好停在404门口那一下我人直接麻了，后面到底谁在撒谎？",
+              "body": "单看这一段，大半夜刷《第404号病历》差点没睡着！监控里的画面跟护士亲口说的完全对不上，门外脚步声正好停在404门口那一下我人直接麻了，后面到底谁在撒谎？",
               "hashtags": [
                 "#悬疑书友群",
                 "#细思极恐"
@@ -4997,7 +5025,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 18,
-                  "body_chars": 71
+                  "body_chars": 77
                 },
                 "warnings": []
               }
@@ -5009,7 +5037,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "recall",
           "stage_label": "沉睡召回",
-          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回，核心关注「次日回流点击率」。",
+          "strategy_rationale": "面向【沉睡召回 · 轻度断更 3-7天 · 25-40 女性】（触发：连续 3 到 7 天未打开本书）：不啰嗦前情，直接抛出一句最新未完悬念或反派挑衅台词唤回；人群侧重「主角智商在线、清醒反击、现实困境破局与利落节奏」，核心关注「次日回流点击率」。",
           "cta_framework": [
             "1句话唤醒人物关系与当时卡点",
             "点明反击即将开始制造好奇缺口",
@@ -5069,7 +5097,7 @@ window.__STATIC_SHARE_DATA__ = {
               "format_label": "微信群配图卡",
               "media_type": "community",
               "title": "第404号病历 · 监控那段谁动过？",
-              "body": "昨晚刷《第404号病历》卡在监控那段心痒一天，刚看到今天有前几章限免，门外脚步声停住后面到底谁在撒谎，我先冲了。",
+              "body": "单看这一段，昨晚刷《第404号病历》卡在监控那段心痒一天，刚看到今天有前几章限免，门外脚步声停住后面到底谁在撒谎，我先冲了。",
               "hashtags": [
                 "#悬疑书友群",
                 "#细思极恐"
@@ -5085,7 +5113,7 @@ window.__STATIC_SHARE_DATA__ = {
                 "passed": true,
                 "char_counts": {
                   "title_chars": 18,
-                  "body_chars": 56
+                  "body_chars": 62
                 },
                 "warnings": []
               }
@@ -5099,7 +5127,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架 · 25-40 女性】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作；人群侧重「主角智商在线、清醒反击、现实困境破局与利落节奏」，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -5164,7 +5192,7 @@ window.__STATIC_SHARE_DATA__ = {
           "model_used": "offline-preview-fixture",
           "crm_stage": "conversion",
           "stage_label": "追更转化",
-          "strategy_rationale": "面向【追更转化 · 试读未加书架】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作，核心关注「加书架转化率」。",
+          "strategy_rationale": "面向【追更转化 · 试读未加书架 · 25-40 女性】（触发：读完试读开篇准备退出）：卡在最焦灼悬念瞬间拦截，强化加书架追后续的低门槛动作；人群侧重「主角智商在线、清醒反击、现实困境破局与利落节奏」，核心关注「加书架转化率」。",
           "cta_framework": [
             "紧扣当前页面刚发生的情绪峰值",
             "暗示下一章立刻揭晓关键真相或爽感兑现",
@@ -5962,10 +5990,50 @@ function staticApiPost(url, body) {
       const filtered = cloned.channel_copies.filter((c) => allowed.has(c.channel_id));
       if (filtered.length) cloned.channel_copies = filtered;
     }
+    applyStaticAudienceTone(cloned, body.target_audience, body.crm_sub_scenario);
     return cloned;
   }
 
   throw new Error(`静态分享页不支持该接口：${url}`);
+}
+
+function applyStaticAudienceTone(copyRes, targetAudience, subScenarioId) {
+  const aud = audienceProfileSpec(targetAudience);
+  const aid = aud?.audience_id || targetAudience || "18-30 女性";
+  const sub = subScenarioSpec(copyRes.crm_stage, subScenarioId);
+  if (aud && sub) {
+    copyRes.strategy_rationale = `面向【${copyRes.stage_label} · ${sub.label} · ${aud.label}】（触发：${sub.trigger}）：${sub.strategy_hint}；人群侧重「${aud.focus}」，核心关注「${sub.kpi}」。`;
+  }
+  (copyRes.channel_copies || []).forEach((item) => {
+    if (item.channel_id === "wechat_group" && typeof item.body === "string") {
+      let body = item.body;
+      if (aid === "18-30 女性") {
+        body = body.replaceAll("兄弟们", "姐妹们");
+        if (!body.includes("姐妹")) body = `姐妹们，${body}`;
+      } else if (aid === "25-40 女性") {
+        body = body.replaceAll("姐妹们谁懂", "说实话").replaceAll("姐妹们，", "").replaceAll("姐妹们", "大家");
+        if (!body.startsWith("单看")) body = `单看这一段，${body}`;
+      } else if (aid === "18-30 男性") {
+        body = body.replaceAll("姐妹们谁懂", "兄弟们谁顶得住").replaceAll("姐妹们", "兄弟们").replaceAll("姐妹", "兄弟");
+        if (!body.includes("兄弟")) body = `兄弟们，${body}`;
+      } else if (aid === "25-40 男性") {
+        body = body.replaceAll("姐妹们谁懂", "这段").replaceAll("姐妹们", "各位").replaceAll("姐妹", "书友");
+        if (!body.startsWith("从博弈")) body = `从博弈细节看，${body}`;
+      }
+      item.body = body.slice(0, 138);
+    } else if (item.channel_id === "xiaohongshu" && typeof item.body === "string") {
+      let xbody = item.body.replaceAll("姐妹", aid.includes("男性") ? "兄弟" : "姐妹");
+      if (aid === "18-30 女性" && !xbody.startsWith("情绪拉扯")) xbody = `情绪拉扯和反差感拉满的一段：\n${xbody}`;
+      if (aid === "25-40 女性" && !xbody.startsWith("不拖泥带水")) xbody = `不拖泥带水、主角全程清醒反击的一段：\n${xbody}`;
+      if (aid === "18-30 男性" && !xbody.startsWith("硬核信息差")) xbody = `硬核信息差直球反杀，节奏直接拉满：\n${xbody}`;
+      if (aid === "25-40 男性" && !xbody.startsWith("没有多余废话")) xbody = `没有多余废话，胜在细节伏笔和筹码博弈：\n${xbody}`;
+      item.body = xbody;
+    } else if (item.channel_id === "wechat_oa" && typeof item.body === "string") {
+      if (aid === "25-40 女性" && !item.body.startsWith("【清醒破局线】")) item.body = `【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n${item.body}`;
+      if (aid === "18-30 男性" && !item.body.startsWith("【高燃反杀线】")) item.body = `【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n${item.body}`;
+      if (aid === "25-40 男性" && !item.body.startsWith("【博弈拆解线】")) item.body = `【博弈拆解线】表面是言语交锋，底下全是筹码与退路：\n\n${item.body}`;
+    }
+  });
 }
 
 async function apiPost(url, body) {
@@ -6032,6 +6100,11 @@ function stageSpec(stageId) {
 function subScenarioSpec(stageId, scenarioId) {
   const subs = stageSpec(stageId)?.sub_scenarios || [];
   return subs.find((sub) => sub.scenario_id === scenarioId) || subs[0] || null;
+}
+
+function audienceProfileSpec(audienceId) {
+  const list = state.metadata?.audience_profiles || [];
+  return list.find((a) => a.audience_id === audienceId) || list[0] || null;
 }
 
 function channelSpec(channelId) {
@@ -6146,8 +6219,12 @@ function selectStage(stageId) {
   renderChannelChips();
 }
 
-function copyCacheKey(stageId, scenarioId) {
-  return `${stageId}:${scenarioId || "default"}`;
+function currentAudience() {
+  return $("audience-select")?.value || "18-30 女性";
+}
+
+function copyCacheKey(stageId, scenarioId, audience = currentAudience()) {
+  return `${stageId}:${scenarioId || "default"}:${audience || "18-30 女性"}`;
 }
 
 function updateRegenCopyButton(stageId) {
@@ -6159,7 +6236,7 @@ function updateRegenCopyButton(stageId) {
     btn.textContent = "重生成";
   } else {
     btn.className = "btn btn-primary btn-sm";
-    btn.textContent = "按此场景生成文案";
+    btn.textContent = "按此组合生成文案";
   }
 }
 
@@ -6175,10 +6252,12 @@ function renderOutputSubScenarios(stageId) {
   box.innerHTML = "";
   const active = subScenarioSpec(stageId, state.crmSubScenario);
   if (active) state.crmSubScenario = active.scenario_id;
+  const aud = currentAudience();
+  const audSpec = audienceProfileSpec(aud);
 
   subs.forEach((sub) => {
     const on = sub.scenario_id === state.crmSubScenario;
-    const isCached = Boolean(state.copyCache[copyCacheKey(stageId, sub.scenario_id)]);
+    const isCached = Boolean(state.copyCache[copyCacheKey(stageId, sub.scenario_id, aud)]);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (on ? " is-on" : "");
@@ -6187,13 +6266,13 @@ function renderOutputSubScenarios(stageId) {
     b.innerHTML = `${isCached ? '<span class="chip-dot" title="已生成"></span>' : ""}<span>${escapeHtml(sub.label)}</span>`;
     b.addEventListener("click", () => {
       state.crmSubScenario = sub.scenario_id;
-      const cached = state.copyCache[copyCacheKey(stageId, sub.scenario_id)];
+      const cached = state.copyCache[copyCacheKey(stageId, sub.scenario_id, aud)];
       if (cached) {
         state.copyResult = cached;
         const keepChannel = cached.channel_copies?.some((c) => c.channel_id === state.activeCopyChannelId);
         if (!keepChannel) state.activeCopyChannelId = cached.channel_copies?.[0]?.channel_id || null;
         renderCopy();
-        showToast(`已切换至「${sub.label}」`);
+        showToast(`已切换至「${sub.label} · ${aud}」`);
       } else {
         renderOutputSubScenarios(stageId);
         updateRegenCopyButton(stageId);
@@ -6202,7 +6281,7 @@ function renderOutputSubScenarios(stageId) {
     box.appendChild(b);
   });
   metaEl.textContent = active
-    ? `触发：${active.trigger} · 状态：${active.user_state} · 指标：${active.kpi}`
+    ? `触发：${active.trigger}${audSpec ? ` · 人群侧重：${audSpec.focus}` : ""} · 指标：${active.kpi}`
     : "";
 }
 
@@ -6569,7 +6648,7 @@ async function runCopy(stageId) {
     state.crmSubScenario = targetScenario;
     const res = await apiPost(state.isDemoMode ? "/api/demo/copy" : "/api/generate/copy", buildCopyRequest(stageId));
     state.copyResult = res;
-    state.copyCache[copyCacheKey(stageId, targetScenario)] = res;
+    state.copyCache[copyCacheKey(stageId, targetScenario, currentAudience())] = res;
     state.activeCopyChannelId = res.channel_copies[0]?.channel_id || null;
     state.activeVideoSegIndex = 0;
     state.activeXhsSlideIndex = 0;
@@ -6989,7 +7068,7 @@ function renderCopy() {
   const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
   $("copy-stage-badge").textContent = stageText;
   const badge = $("strategy-modal-badge");
-  if (badge) badge.textContent = `${stageText}${sub ? ` · ${sub.label}` : ""}`;
+  if (badge) badge.textContent = `${stageText}${sub ? ` · ${sub.label}` : ""} · ${currentAudience()}`;
   renderOutputSubScenarios(d.crm_stage);
   updateRegenCopyButton(d.crm_stage);
 
@@ -7969,7 +8048,7 @@ async function init() {
     if (snap.copyCache) state.copyCache = snap.copyCache;
     if (snap.copyResult) {
       state.copyResult = snap.copyResult;
-      const key = copyCacheKey(snap.copyResult.crm_stage, state.crmSubScenario || stageSpec(snap.copyResult.crm_stage)?.sub_scenarios?.[0]?.scenario_id);
+      const key = copyCacheKey(snap.copyResult.crm_stage, state.crmSubScenario || stageSpec(snap.copyResult.crm_stage)?.sub_scenarios?.[0]?.scenario_id, currentAudience());
       if (!state.copyCache[key]) state.copyCache[key] = snap.copyResult;
       state.activeCopyChannelId = snap.activeCopyChannelId || snap.copyResult.channel_copies?.[0]?.channel_id || null;
       renderCopy();
@@ -8005,6 +8084,21 @@ async function init() {
     const isCustom = e.target.value === "custom";
     customBox.classList.toggle("hidden", !isCustom);
     if (isCustom) customBox.focus();
+  });
+  $("audience-select")?.addEventListener("change", () => {
+    const stageId = state.copyResult?.crm_stage || state.crmStage;
+    const aud = currentAudience();
+    const cached = state.copyCache[copyCacheKey(stageId, state.crmSubScenario, aud)];
+    if (cached) {
+      state.copyResult = cached;
+      const keepChannel = cached.channel_copies?.some((c) => c.channel_id === state.activeCopyChannelId);
+      if (!keepChannel) state.activeCopyChannelId = cached.channel_copies?.[0]?.channel_id || null;
+      renderCopy();
+      showToast(`已切换至「${aud}」`);
+    } else if (state.copyResult) {
+      renderOutputSubScenarios(stageId);
+      updateRegenCopyButton(stageId);
+    }
   });
   $("txt-upload").addEventListener("change", (e) => {
     const file = e.target.files?.[0];

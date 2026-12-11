@@ -5,8 +5,10 @@ from __future__ import annotations
 from typing import Any, Dict, List
 
 from backend.crm_rules import (
+    AudienceProfile,
     CHANNEL_SPECS,
     estimate_video_duration,
+    get_audience_profile,
     get_stage_spec,
     get_sub_scenario,
     is_no_offer,
@@ -415,10 +417,59 @@ def _build_video_segments(
     return segments
 
 
+def _apply_audience_tone(templates: Dict[str, Dict[str, Any]], aud: AudienceProfile) -> None:
+    """Adapt offline preview channel copy tone & framing by target audience."""
+    aid = aud.audience_id
+    wg = templates.get("wechat_group")
+    if wg and isinstance(wg.get("body"), str):
+        body = wg["body"]
+        if aid == "18-30 女性":
+            body = body.replace("兄弟们", "姐妹们")
+            if "姐妹" not in body:
+                body = f"姐妹们，{body}"
+        elif aid == "25-40 女性":
+            body = body.replace("姐妹们谁懂", "说实话").replace("姐妹们，", "").replace("姐妹们", "大家")
+            if not body.startswith("单看"):
+                body = f"单看这一段，{body}"
+        elif aid == "18-30 男性":
+            body = body.replace("姐妹们谁懂", "兄弟们谁顶得住").replace("姐妹们", "兄弟们").replace("姐妹", "兄弟")
+            if "兄弟" not in body:
+                body = f"兄弟们，{body}"
+        elif aid == "25-40 男性":
+            body = body.replace("姐妹们谁懂", "这段").replace("姐妹们", "各位").replace("姐妹", "书友")
+            if not body.startswith("从博弈"):
+                body = f"从博弈细节看，{body}"
+        wg["body"] = body[:138]
+
+    xhs = templates.get("xiaohongshu")
+    if xhs and isinstance(xhs.get("body"), str):
+        xbody = xhs["body"].replace("姐妹", "兄弟" if "男性" in aid else "姐妹")
+        if aid == "18-30 女性":
+            xbody = "情绪拉扯和反差感拉满的一段：\n" + xbody
+        elif aid == "25-40 女性":
+            xbody = "不拖泥带水、主角全程清醒反击的一段：\n" + xbody
+        elif aid == "18-30 男性":
+            xbody = "硬核信息差直球反杀，节奏直接拉满：\n" + xbody
+        elif aid == "25-40 男性":
+            xbody = "没有多余废话，胜在细节伏笔和筹码博弈：\n" + xbody
+        xhs["body"] = xbody
+
+    oa = templates.get("wechat_oa")
+    if oa and isinstance(oa.get("body"), str):
+        obody = oa["body"]
+        if aid == "25-40 女性":
+            oa["body"] = "【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n" + obody
+        elif aid == "18-30 男性":
+            oa["body"] = "【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n" + obody
+        elif aid == "25-40 男性":
+            oa["body"] = "【博弈拆解线】表面是言语交锋，底下全是筹码与退路：\n\n" + obody
+
+
 def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
     """Return stage-differentiated, platform-native offline preview copy with compliance validation."""
     stage_spec = get_stage_spec(req.crm_stage)
     sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
+    aud = get_audience_profile(req.target_audience)
     channels = resolve_channels(req.crm_stage, req.channels)
     title = req.novel_title
     hook = req.selected_hook
@@ -941,6 +992,8 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
             },
         }
 
+    _apply_audience_tone(templates, aud)
+
     items: List[ChannelCopyItem] = []
     for spec in channels:
         tpl = templates.get(spec.channel_id)
@@ -981,7 +1034,7 @@ def build_mock_copy(req: GenerateCopyRequest) -> GenerateCopyResponse:
         model_used="offline-preview-fixture",
         crm_stage=req.crm_stage,
         stage_label=stage_spec.stage_label,
-        strategy_rationale=f"面向【{stage_spec.stage_label} · {sub_scenario.label}】（触发：{sub_scenario.trigger}）：{sub_scenario.strategy_hint}，核心关注「{sub_scenario.kpi}」。",
+        strategy_rationale=f"面向【{stage_spec.stage_label} · {sub_scenario.label} · {aud.label}】（触发：{sub_scenario.trigger}）：{sub_scenario.strategy_hint}；人群侧重「{aud.focus}」，核心关注「{sub_scenario.kpi}」。",
         cta_framework=list(stage_spec.cta_framework),
         channel_copies=items,
     )

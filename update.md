@@ -1,5 +1,21 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 增强人群差异化投放并将客群切换迁至第 03 步
+
+### 改动原因
+- 此前 `target_audience` 仅作为一行背景字符串透传，且离线演示模式完全忽略客群差异；同时客群选框放在第 01 步，切换性别或年龄需要退回重跑前两步。
+
+### 改动内容
+- **人群画像规则与文案 Prompt 注入**（[crm_rules.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/crm_rules.py)、[copy_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/copy_prompt.py)）：新增 `AudienceProfile` 与 4 类人群画像（关注爽点、口吻称呼、表达禁忌），显式注入渠道文案 Prompt 并通过 `/api/metadata` 与 `scripts/build_pages.py` 暴露；[analyze_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/analyze_prompt.py) 与 [comic_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/comic_prompt.py) 保持人群中性。
+- **离线演示模式人群差异化**（[sample_data.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/sample_data.py)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：新增 `_apply_audience_tone` 与静态端 `applyStaticAudienceTone`，按所选人群动态区分私域社群、小红书、公众号与策略说明语气和称呼。
+- **客群选择迁至第 03 步并升级缓存**（[index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html)、[styles.css](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/styles.css)、[app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)）：从第 01 步移除客群下拉框，迁入第 03 步 `.copy-control-card` 与触发场景并列；`state.copyCache` 缓存键升级为 `stageId:scenarioId:audience`，已生成组合秒切，未生成组合确认后局部重跑 `runCopy`。
+- **补充测试**（[test_schemas_and_rules.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/tests/test_schemas_and_rules.py)、[test_api.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/tests/test_api.py)）：新增 `test_audience_profile_injection_and_mock_differentiation` 与 `/api/metadata` `audience_profiles` 断言。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 33 项测试全部通过（全程未调用外部 API）。
+
 ## 2026-12-11 更新模型设置页默认预设模型
 
 ### 改动原因

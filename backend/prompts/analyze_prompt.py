@@ -32,7 +32,6 @@ def build_analyze_prompts(req: NovelInputRequest) -> tuple[str, str]:
 【配置参数】
 - 小说标题（若未指定请根据正文拟定吸睛书名）：{req.novel_title or "待模型拟定"}
 {genre_line}
-- 目标客群：{req.target_audience}
 - 当前 CRM 触达阶段：{stage_spec.stage_label}（{stage_spec.stage_id}）
 - 细分人群与触发场景：{sub_scenario.label}（触发时机：{sub_scenario.trigger}；用户状态：{sub_scenario.user_state}；选点侧重：{sub_scenario.strategy_hint}；核心指标：{sub_scenario.kpi}）
 - 阶段目标人群特征：{stage_spec.target_segment} — {stage_spec.user_mindset}

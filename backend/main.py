@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.config import BASE_DIR, load_image_settings, load_llm_settings
 from backend.crm_rules import (
+    AUDIENCE_PROFILES,
     CHANNEL_SPECS,
     CRM_STAGES,
     FORBIDDEN_AD_WORDS,
@@ -182,6 +183,16 @@ async def get_metadata():
             for ch in CHANNEL_SPECS.values()
         ],
         "sample_novels": SAMPLE_NOVELS,
+        "audience_profiles": [
+            {
+                "audience_id": aud.audience_id,
+                "label": aud.label,
+                "focus": aud.focus,
+                "tone": aud.tone,
+                "avoid": aud.avoid,
+            }
+            for aud in AUDIENCE_PROFILES.values()
+        ],
         "visual_styles": list(VISUAL_STYLES),
         "offer_presets": list(OFFER_PRESETS),
         "forbidden_ad_words": list(FORBIDDEN_AD_WORDS),

@@ -732,10 +732,50 @@ function staticApiPost(url, body) {
       const filtered = cloned.channel_copies.filter((c) => allowed.has(c.channel_id));
       if (filtered.length) cloned.channel_copies = filtered;
     }
+    applyStaticAudienceTone(cloned, body.target_audience, body.crm_sub_scenario);
     return cloned;
   }
 
   throw new Error(`静态分享页不支持该接口：${url}`);
+}
+
+function applyStaticAudienceTone(copyRes, targetAudience, subScenarioId) {
+  const aud = audienceProfileSpec(targetAudience);
+  const aid = aud?.audience_id || targetAudience || "18-30 女性";
+  const sub = subScenarioSpec(copyRes.crm_stage, subScenarioId);
+  if (aud && sub) {
+    copyRes.strategy_rationale = `面向【${copyRes.stage_label} · ${sub.label} · ${aud.label}】（触发：${sub.trigger}）：${sub.strategy_hint}；人群侧重「${aud.focus}」，核心关注「${sub.kpi}」。`;
+  }
+  (copyRes.channel_copies || []).forEach((item) => {
+    if (item.channel_id === "wechat_group" && typeof item.body === "string") {
+      let body = item.body;
+      if (aid === "18-30 女性") {
+        body = body.replaceAll("兄弟们", "姐妹们");
+        if (!body.includes("姐妹")) body = `姐妹们，${body}`;
+      } else if (aid === "25-40 女性") {
+        body = body.replaceAll("姐妹们谁懂", "说实话").replaceAll("姐妹们，", "").replaceAll("姐妹们", "大家");
+        if (!body.startsWith("单看")) body = `单看这一段，${body}`;
+      } else if (aid === "18-30 男性") {
+        body = body.replaceAll("姐妹们谁懂", "兄弟们谁顶得住").replaceAll("姐妹们", "兄弟们").replaceAll("姐妹", "兄弟");
+        if (!body.includes("兄弟")) body = `兄弟们，${body}`;
+      } else if (aid === "25-40 男性") {
+        body = body.replaceAll("姐妹们谁懂", "这段").replaceAll("姐妹们", "各位").replaceAll("姐妹", "书友");
+        if (!body.startsWith("从博弈")) body = `从博弈细节看，${body}`;
+      }
+      item.body = body.slice(0, 138);
+    } else if (item.channel_id === "xiaohongshu" && typeof item.body === "string") {
+      let xbody = item.body.replaceAll("姐妹", aid.includes("男性") ? "兄弟" : "姐妹");
+      if (aid === "18-30 女性" && !xbody.startsWith("情绪拉扯")) xbody = `情绪拉扯和反差感拉满的一段：\n${xbody}`;
+      if (aid === "25-40 女性" && !xbody.startsWith("不拖泥带水")) xbody = `不拖泥带水、主角全程清醒反击的一段：\n${xbody}`;
+      if (aid === "18-30 男性" && !xbody.startsWith("硬核信息差")) xbody = `硬核信息差直球反杀，节奏直接拉满：\n${xbody}`;
+      if (aid === "25-40 男性" && !xbody.startsWith("没有多余废话")) xbody = `没有多余废话，胜在细节伏笔和筹码博弈：\n${xbody}`;
+      item.body = xbody;
+    } else if (item.channel_id === "wechat_oa" && typeof item.body === "string") {
+      if (aid === "25-40 女性" && !item.body.startsWith("【清醒破局线】")) item.body = `【清醒破局线】不洒狗血，直接拆这一幕的正面反制：\n\n${item.body}`;
+      if (aid === "18-30 男性" && !item.body.startsWith("【高燃反杀线】")) item.body = `【高燃反杀线】信息差拉满，看主角如何一步掀桌：\n\n${item.body}`;
+      if (aid === "25-40 男性" && !item.body.startsWith("【博弈拆解线】")) item.body = `【博弈拆解线】表面是言语交锋，底下全是筹码与退路：\n\n${item.body}`;
+    }
+  });
 }
 
 async function apiPost(url, body) {
@@ -802,6 +842,11 @@ function stageSpec(stageId) {
 function subScenarioSpec(stageId, scenarioId) {
   const subs = stageSpec(stageId)?.sub_scenarios || [];
   return subs.find((sub) => sub.scenario_id === scenarioId) || subs[0] || null;
+}
+
+function audienceProfileSpec(audienceId) {
+  const list = state.metadata?.audience_profiles || [];
+  return list.find((a) => a.audience_id === audienceId) || list[0] || null;
 }
 
 function channelSpec(channelId) {
@@ -916,8 +961,12 @@ function selectStage(stageId) {
   renderChannelChips();
 }
 
-function copyCacheKey(stageId, scenarioId) {
-  return `${stageId}:${scenarioId || "default"}`;
+function currentAudience() {
+  return $("audience-select")?.value || "18-30 女性";
+}
+
+function copyCacheKey(stageId, scenarioId, audience = currentAudience()) {
+  return `${stageId}:${scenarioId || "default"}:${audience || "18-30 女性"}`;
 }
 
 function updateRegenCopyButton(stageId) {
@@ -929,7 +978,7 @@ function updateRegenCopyButton(stageId) {
     btn.textContent = "重生成";
   } else {
     btn.className = "btn btn-primary btn-sm";
-    btn.textContent = "按此场景生成文案";
+    btn.textContent = "按此组合生成文案";
   }
 }
 
@@ -945,10 +994,12 @@ function renderOutputSubScenarios(stageId) {
   box.innerHTML = "";
   const active = subScenarioSpec(stageId, state.crmSubScenario);
   if (active) state.crmSubScenario = active.scenario_id;
+  const aud = currentAudience();
+  const audSpec = audienceProfileSpec(aud);
 
   subs.forEach((sub) => {
     const on = sub.scenario_id === state.crmSubScenario;
-    const isCached = Boolean(state.copyCache[copyCacheKey(stageId, sub.scenario_id)]);
+    const isCached = Boolean(state.copyCache[copyCacheKey(stageId, sub.scenario_id, aud)]);
     const b = document.createElement("button");
     b.type = "button";
     b.className = "chip" + (on ? " is-on" : "");
@@ -957,13 +1008,13 @@ function renderOutputSubScenarios(stageId) {
     b.innerHTML = `${isCached ? '<span class="chip-dot" title="已生成"></span>' : ""}<span>${escapeHtml(sub.label)}</span>`;
     b.addEventListener("click", () => {
       state.crmSubScenario = sub.scenario_id;
-      const cached = state.copyCache[copyCacheKey(stageId, sub.scenario_id)];
+      const cached = state.copyCache[copyCacheKey(stageId, sub.scenario_id, aud)];
       if (cached) {
         state.copyResult = cached;
         const keepChannel = cached.channel_copies?.some((c) => c.channel_id === state.activeCopyChannelId);
         if (!keepChannel) state.activeCopyChannelId = cached.channel_copies?.[0]?.channel_id || null;
         renderCopy();
-        showToast(`已切换至「${sub.label}」`);
+        showToast(`已切换至「${sub.label} · ${aud}」`);
       } else {
         renderOutputSubScenarios(stageId);
         updateRegenCopyButton(stageId);
@@ -972,7 +1023,7 @@ function renderOutputSubScenarios(stageId) {
     box.appendChild(b);
   });
   metaEl.textContent = active
-    ? `触发：${active.trigger} · 状态：${active.user_state} · 指标：${active.kpi}`
+    ? `触发：${active.trigger}${audSpec ? ` · 人群侧重：${audSpec.focus}` : ""} · 指标：${active.kpi}`
     : "";
 }
 
@@ -1339,7 +1390,7 @@ async function runCopy(stageId) {
     state.crmSubScenario = targetScenario;
     const res = await apiPost(state.isDemoMode ? "/api/demo/copy" : "/api/generate/copy", buildCopyRequest(stageId));
     state.copyResult = res;
-    state.copyCache[copyCacheKey(stageId, targetScenario)] = res;
+    state.copyCache[copyCacheKey(stageId, targetScenario, currentAudience())] = res;
     state.activeCopyChannelId = res.channel_copies[0]?.channel_id || null;
     state.activeVideoSegIndex = 0;
     state.activeXhsSlideIndex = 0;
@@ -1759,7 +1810,7 @@ function renderCopy() {
   const stageText = d.stage_label || stageSpec(d.crm_stage)?.stage_label || d.crm_stage;
   $("copy-stage-badge").textContent = stageText;
   const badge = $("strategy-modal-badge");
-  if (badge) badge.textContent = `${stageText}${sub ? ` · ${sub.label}` : ""}`;
+  if (badge) badge.textContent = `${stageText}${sub ? ` · ${sub.label}` : ""} · ${currentAudience()}`;
   renderOutputSubScenarios(d.crm_stage);
   updateRegenCopyButton(d.crm_stage);
 
@@ -2739,7 +2790,7 @@ async function init() {
     if (snap.copyCache) state.copyCache = snap.copyCache;
     if (snap.copyResult) {
       state.copyResult = snap.copyResult;
-      const key = copyCacheKey(snap.copyResult.crm_stage, state.crmSubScenario || stageSpec(snap.copyResult.crm_stage)?.sub_scenarios?.[0]?.scenario_id);
+      const key = copyCacheKey(snap.copyResult.crm_stage, state.crmSubScenario || stageSpec(snap.copyResult.crm_stage)?.sub_scenarios?.[0]?.scenario_id, currentAudience());
       if (!state.copyCache[key]) state.copyCache[key] = snap.copyResult;
       state.activeCopyChannelId = snap.activeCopyChannelId || snap.copyResult.channel_copies?.[0]?.channel_id || null;
       renderCopy();
@@ -2775,6 +2826,21 @@ async function init() {
     const isCustom = e.target.value === "custom";
     customBox.classList.toggle("hidden", !isCustom);
     if (isCustom) customBox.focus();
+  });
+  $("audience-select")?.addEventListener("change", () => {
+    const stageId = state.copyResult?.crm_stage || state.crmStage;
+    const aud = currentAudience();
+    const cached = state.copyCache[copyCacheKey(stageId, state.crmSubScenario, aud)];
+    if (cached) {
+      state.copyResult = cached;
+      const keepChannel = cached.channel_copies?.some((c) => c.channel_id === state.activeCopyChannelId);
+      if (!keepChannel) state.activeCopyChannelId = cached.channel_copies?.[0]?.channel_id || null;
+      renderCopy();
+      showToast(`已切换至「${aud}」`);
+    } else if (state.copyResult) {
+      renderOutputSubScenarios(stageId);
+      updateRegenCopyButton(stageId);
+    }
   });
   $("txt-upload").addEventListener("change", (e) => {
     const file = e.target.files?.[0];

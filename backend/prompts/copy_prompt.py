@@ -5,7 +5,14 @@ from __future__ import annotations
 import json
 from typing import List
 
-from backend.crm_rules import ChannelSpec, estimate_video_duration, get_stage_spec, get_sub_scenario, is_no_offer
+from backend.crm_rules import (
+    ChannelSpec,
+    estimate_video_duration,
+    get_audience_profile,
+    get_stage_spec,
+    get_sub_scenario,
+    is_no_offer,
+)
 from backend.schemas import GenerateCopyRequest
 
 
@@ -16,6 +23,7 @@ def build_copy_prompts(
     """Return (system_prompt, user_prompt) for Track B CRM native-format generation."""
     stage_spec = get_stage_spec(req.crm_stage)
     sub_scenario = get_sub_scenario(req.crm_stage, req.crm_sub_scenario)
+    audience_profile = get_audience_profile(req.target_audience)
     hook_compact = {
         "name": req.selected_hook.name,
         "angle": req.selected_hook.angle,
@@ -79,8 +87,14 @@ def build_copy_prompts(
 
 【书目与剧情素材】
 - 书名：{req.novel_title}
-- 识别题材 / 客群：{req.genre} / {req.target_audience}
+- 识别题材：{req.genre}
 - 核心矛盾：{req.core_conflict}
+
+【目标人群画像与表达规范】
+- 目标客群：{audience_profile.label}
+- 关注爽点：{audience_profile.focus}
+- 口吻与称呼：{audience_profile.tone}
+- 表达禁忌：{audience_profile.avoid}
 
 【已确认切入方案】
 {hook_json}
@@ -143,6 +157,7 @@ def build_copy_prompts(
 7. 正文写作必须自然像真人编辑或口播博主：直接从故事情境、人物动作或原话切入，严禁输出“前3秒：”“开场钩子：”“痛点：”“接着更绝的是”“换作别人早就”“鸡皮疙瘩起来了”等机械结构词或套话。
 8. 若包含 wechat_group（私域社群），必须用真实书友在群里自发安利或随手吐槽的口吻（短句口语、有情绪共鸣、留白悬念、自然抛站队或猜测话题），严禁使用“各位书友注意”“点击下方小程序”“群主提醒”等客服公告腔。
 9. 防剧透红线：所有渠道标题与正文均严禁剧透最终结局、真凶身份、关键底牌或反杀收尾，只展示情绪引爆点、冲突对峙与悬念断章。
-10. 严禁出现“全网第一、史上最强、100%必看、稳赚不赔、绝对唯一、永久免费”等广告法高风险绝对化用词。"""
+10. 人群差异化要求：必须严格贴合【目标人群画像与表达规范】中的关注爽点与口吻称呼（如男性向严禁出现「姐妹」等女性向称呼，熟龄人群避免幼稚卖萌），触犯表达禁忌视为不合格。
+11. 严禁出现“全网第一、史上最强、100%必看、稳赚不赔、绝对唯一、永久免费”等广告法高风险绝对化用词。"""
 
     return system_prompt, user_prompt
