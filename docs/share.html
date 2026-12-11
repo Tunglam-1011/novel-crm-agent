@@ -550,13 +550,14 @@ h1, h2, h3 { text-wrap: balance; }
 .copy-control-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .copy-control-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
 .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-.copy-stage-badge {
-  display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 8px;
-  background: var(--ink); color: #ffffff; font-size: 12.5px; font-weight: 700; letter-spacing: 0.01em; flex-shrink: 0;
+.copy-stage-anchor {
+  display: inline-flex; align-items: baseline; gap: 7px;
+  padding-right: 12px; margin-right: 2px;
+  border-right: 1px solid var(--line-2); flex-shrink: 0;
 }
-.copy-stage-badge::before {
-  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
-}
+.copy-stage-kicker { font-size: 11.5px; font-weight: 600; color: var(--ink-3); }
+.copy-stage-title { font-family: var(--serif); font-size: 15.5px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.strategy-modal-stage { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 
 /* Comic page: manga frames */
 .comic-page {
@@ -1317,7 +1318,10 @@ h1, h2, h3 { text-wrap: balance; }
           <div id="copy-scenario-bar" class="copy-control-card">
             <div class="copy-control-top">
               <div class="copy-control-left">
-                <span class="copy-stage-badge" id="copy-stage-badge">公域拉新</span>
+                <div class="copy-stage-anchor">
+                  <span class="copy-stage-kicker">当前阶段</span>
+                  <span class="copy-stage-title" id="copy-stage-badge">公域拉新</span>
+                </div>
                 <div id="output-sub-scenario-chips" class="chips"></div>
                 <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成</button>
               </div>
@@ -1459,7 +1463,7 @@ h1, h2, h3 { text-wrap: balance; }
       <header class="modal-head">
         <div class="strategy-modal-head">
           <h3 id="strategy-modal-title">策略说明</h3>
-          <span id="strategy-modal-badge" class="copy-stage-badge"></span>
+          <span id="strategy-modal-badge" class="strategy-modal-stage"></span>
         </div>
         <button type="button" id="close-strategy-btn" class="icon-btn" aria-label="关闭">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>

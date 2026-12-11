@@ -279,7 +279,10 @@
           <div id="copy-scenario-bar" class="copy-control-card">
             <div class="copy-control-top">
               <div class="copy-control-left">
-                <span class="copy-stage-badge" id="copy-stage-badge">公域拉新</span>
+                <div class="copy-stage-anchor">
+                  <span class="copy-stage-kicker">当前阶段</span>
+                  <span class="copy-stage-title" id="copy-stage-badge">公域拉新</span>
+                </div>
                 <div id="output-sub-scenario-chips" class="chips"></div>
                 <button type="button" id="btn-regen-copy" class="btn btn-ghost btn-sm">重生成</button>
               </div>
@@ -421,7 +424,7 @@
       <header class="modal-head">
         <div class="strategy-modal-head">
           <h3 id="strategy-modal-title">策略说明</h3>
-          <span id="strategy-modal-badge" class="copy-stage-badge"></span>
+          <span id="strategy-modal-badge" class="strategy-modal-stage"></span>
         </div>
         <button type="button" id="close-strategy-btn" class="icon-btn" aria-label="关闭">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
