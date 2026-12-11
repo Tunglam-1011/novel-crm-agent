@@ -36,7 +36,8 @@ def test_root_and_metadata_endpoints(monkeypatch, tmp_path: Path):
     assert "古言 · 重生复仇" not in root_res.text
     assert "福利权益" in root_res.text
     assert "https://api.openai.com/v1" in root_res.text
-    assert "gpt-6-terra" in root_res.text
+    assert "gpt-6.1-terra" in root_res.text
+    assert "deepseek-flash" in root_res.text
     assert "生图模型" in root_res.text
 
     health_res = client.get("/api/health")

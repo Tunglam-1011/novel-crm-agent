@@ -1379,15 +1379,15 @@ h1, h2, h3 { text-wrap: balance; }
         <div id="cfg-pane-llm" class="cfg-pane">
           <p class="modal-note" id="cfg-llm-note">兼容 OpenAI 协议服务；留空则使用服务端 <code>.env</code> 配置。</p>
           <div class="presets">
-            <button type="button" class="preset" data-target="llm" data-url="https://api.openai.com/v1" data-model="gpt-6-terra">OpenAI</button>
-            <button type="button" class="preset" data-target="llm" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">DeepSeek</button>
+            <button type="button" class="preset" data-target="llm" data-url="https://api.openai.com/v1" data-model="gpt-6.1-terra">OpenAI</button>
+            <button type="button" class="preset" data-target="llm" data-url="https://api.deepseek.com/v1" data-model="deepseek-flash">DeepSeek</button>
             <button type="button" class="preset" data-target="llm" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">通义千问</button>
             <button type="button" class="preset" data-target="llm" data-url="https://ark.cn-beijing.volces.com/api/v3" data-model="doubao-1-5-pro-32k">豆包方舟</button>
             <button type="button" class="preset" data-target="llm" data-url="https://api.moonshot.cn/v1" data-model="moonshot-v1-8k">Kimi</button>
             <button type="button" class="preset" data-target="llm" data-url="http://127.0.0.1:11434/v1" data-model="qwen2.5:7b">本地 Ollama</button>
           </div>
           <label class="field"><span class="setting-label">Base URL</span><input type="text" id="cfg-base-url" class="input" placeholder="https://api.deepseek.com/v1" /></label>
-          <label class="field"><span class="setting-label">Model</span><input type="text" id="cfg-model" class="input" placeholder="deepseek-chat" /></label>
+          <label class="field"><span class="setting-label">Model</span><input type="text" id="cfg-model" class="input" placeholder="deepseek-flash" /></label>
           <label class="field"><span class="setting-label">API Key</span><input type="password" id="cfg-api-key" class="input" placeholder="sk-..." autocomplete="off" /></label>
         </div>
 

@@ -1,5 +1,18 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-11 更新模型设置页默认预设模型
+
+### 改动原因
+- 更新模型配置弹窗中的常用默认模型名称。
+
+### 改动内容
+- 将 [index.html](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/index.html) 中 OpenAI 预设模型更新为 `gpt-6.1-terra`，DeepSeek 预设模型与输入框占位符更新为 `deepseek-flash`。
+- 将 [config.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/config.py) 的默认 `LLM_MODEL` 回退值更新为 `deepseek-flash`，并同步更新 [test_api.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/tests/test_api.py) 断言与 `docs/` 静态包。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 32 项测试全部通过。
+
 ## 2026-12-11 忽略 .env 与 .env.example 并推送至 GitHub
 
 ### 改动原因

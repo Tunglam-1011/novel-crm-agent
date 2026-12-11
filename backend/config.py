@@ -92,7 +92,7 @@ def load_llm_settings(
     )
     model = (
         (override_model or "").strip()
-        or os.getenv("LLM_MODEL", "deepseek-chat").strip()
+        or os.getenv("LLM_MODEL", "deepseek-flash").strip()
     )
     temperature = _safe_float(os.getenv("LLM_TEMPERATURE"), 0.6)
     timeout_seconds = _safe_float(os.getenv("LLM_TIMEOUT_SECONDS"), 90.0)
