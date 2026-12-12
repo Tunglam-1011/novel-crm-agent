@@ -393,7 +393,7 @@ async def generate_copy_track(req: GenerateCopyRequest):
     system_prompt, user_prompt = build_copy_prompts(req, channel_specs)
 
     try:
-        parsed = await generate_structured(system_prompt, user_prompt, CopyLLMOutput, settings, max_tokens=2000)
+        parsed = await generate_structured(system_prompt, user_prompt, CopyLLMOutput, settings, max_tokens=3600)
     except LLMClientError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

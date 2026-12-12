@@ -76,10 +76,12 @@ def extract_json_text(raw_text: str) -> str:
 
 
 def _escape_inner_quotes(raw_json: str) -> str:
-    """Escape unescaped double quotes inside JSON string values while preserving valid delimiters."""
+    """Escape unescaped double quotes and raw newlines inside JSON string values while preserving valid delimiters."""
     out: list[str] = []
     in_string = False
     escaped = False
+    string_prev_non_ws = ""
+    last_non_ws = ""
     length = len(raw_json)
     for idx, ch in enumerate(raw_json):
         if escaped:
@@ -90,9 +92,15 @@ def _escape_inner_quotes(raw_json: str) -> str:
             out.append(ch)
             escaped = True
             continue
+        if in_string and ch == "\n":
+            out.append("\\n")
+            continue
+        if in_string and ch == "\r":
+            continue
         if ch == '"':
             if not in_string:
                 in_string = True
+                string_prev_non_ws = last_non_ws
                 out.append(ch)
             else:
                 # Look ahead to see if this quote validly closes the JSON string.
@@ -100,12 +108,26 @@ def _escape_inner_quotes(raw_json: str) -> str:
                 while j < length and raw_json[j] in " \t\r\n":
                     j += 1
                 next_ch = raw_json[j] if j < length else ""
-                if next_ch in {",", "}", "]", ":", ""}:
+                is_closing = False
+                if next_ch in {"}", "]", ""}:
+                    is_closing = True
+                elif next_ch == ":":
+                    is_closing = string_prev_non_ws in {"{", ","}
+                elif next_ch == ",":
+                    k = j + 1
+                    while k < length and raw_json[k] in " \t\r\n":
+                        k += 1
+                    after_comma = raw_json[k] if k < length else ""
+                    is_closing = after_comma in {'"', "{", "[", "-", "t", "f", "n", "}", "]"} or after_comma.isdigit()
+                if is_closing:
                     in_string = False
+                    last_non_ws = '"'
                     out.append(ch)
                 else:
                     out.append('\\"')
             continue
+        if not in_string and ch not in " \t\r\n":
+            last_non_ws = ch
         out.append(ch)
     return "".join(out)
 

@@ -1,5 +1,19 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-12 修复渠道文案 JSON 解析失败（放宽 max_tokens 并增强引号与换行容错）
+
+### 改动原因
+- 多渠道文案生成时 `max_tokens=2000` 偏紧易触发截断，且 `_escape_inner_quotes` 遇到字符串内未转义英文双引号紧接 `,` 或 `:` 时会误判为 JSON 字段结束，触发 `Expecting ',' delimiter`。
+
+### 改动内容
+- [main.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/main.py)：将 `/api/generate/copy` 的 `max_tokens` 从 `2000` 放宽至 `3600`。
+- [llm_client.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/llm_client.py)：增强 `_escape_inner_quotes`，校验 `:` 仅闭合对象键名、`,` 后需为合法 JSON 后续字符才闭合，并自动转义字符串内部裸换行符。
+- [copy_prompt.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/prompts/copy_prompt.py)：补充要求正文对白统一使用中文弯引号 `“”`、避免未转义英文双引号。
+- [test_llm_client.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/tests/test_llm_client.py)：扩充回归测试覆盖 `",`、`":` 与裸换行修复。
+
+### 测试与检查结果
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 33 项测试全部通过。
+
 ## 2026-12-11 优化公众号与章末引导预览细节
 
 ### 改动原因

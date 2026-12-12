@@ -331,11 +331,12 @@ def test_parse_and_validate_repairs_unescaped_quotes_and_trailing_commas():
     broken = (
         '{"panel_index": 1, "title": "反杀", "hook_role": "开场", '
         '"shot_type": "中景", "emotion": "冷冽", '
-        '"action_description": "他冷笑说："这茶我不喝"，随后起身。", '
+        '"action_description": "他冷笑说："这茶我不喝",随后起身。\n她喊了句"别走":门已关上。", '
         '"dialogue_caption": "她说："滚出去"", '
         '"image_prompt": "chibi, no text",}'
     )
     parsed = llm_client.parse_and_validate(broken, PanelLLMOutput)
     assert parsed.panel_index == 1
     assert '这茶我不喝' in parsed.action_description
+    assert '别走' in parsed.action_description
     assert '滚出去' in parsed.dialogue_caption
