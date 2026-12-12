@@ -26,6 +26,7 @@ from backend.schemas import (
 )
 
 OUTPUTS_DIR = BASE_DIR / "outputs" / "comics"
+AI_WATERMARK_TEXT = "AI辅助生成"
 
 _BATCH_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{4,64}$")
 _FILENAME_RE = re.compile(r"^[a-zA-Z0-9_.-]+\.png$")
@@ -321,6 +322,49 @@ def _wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.ImageFont, 
     return lines
 
 
+def apply_ai_watermark(png_bytes: bytes, label: str = AI_WATERMARK_TEXT) -> bytes:
+    """Stamp an explicit semi-transparent AI disclosure pill in the top-right corner."""
+    text = (label or AI_WATERMARK_TEXT).strip()
+    if not text:
+        return png_bytes
+    with Image.open(BytesIO(png_bytes)) as src:
+        base = src.convert("RGBA")
+    width, height = base.size
+    overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    font_size = max(12, min(22, round(width * 0.021)))
+    font = _load_cjk_font(font_size)
+    bbox = draw.textbbox((0, 0), text, font=font)
+    text_w = max(1, bbox[2] - bbox[0])
+    text_h = max(1, bbox[3] - bbox[1])
+
+    pad_x = max(6, round(font_size * 0.55))
+    pad_y = max(3, round(font_size * 0.3))
+    box_w = text_w + pad_x * 2
+    box_h = text_h + pad_y * 2
+    margin = max(6, round(width * 0.016))
+
+    x1 = max(box_w + 2, width - margin)
+    x0 = max(2, x1 - box_w)
+    y0 = max(2, margin)
+    y1 = min(height - 2, y0 + box_h)
+
+    draw.rounded_rectangle(
+        [x0, y0, x1, y1],
+        radius=max(4, (y1 - y0) // 2),
+        fill=(20, 22, 28, 168),
+    )
+    text_x = x0 + max(1, (x1 - x0 - text_w) // 2) - bbox[0]
+    text_y = y0 + max(1, (y1 - y0 - text_h) // 2) - bbox[1]
+    draw.text((text_x, text_y), text, font=font, fill=(255, 255, 255, 236))
+
+    composited = Image.alpha_composite(base, overlay).convert("RGB")
+    buf = BytesIO()
+    composited.save(buf, format="PNG")
+    return buf.getvalue()
+
+
 def stitch_comic_strip(
     panel_entries: list[tuple[StoryboardPanel, Path]],
     comic_title: str,
@@ -377,7 +421,7 @@ def stitch_comic_strip(
     # Header banner
     title_text = (comic_title or "漫画分镜长图").strip()
     draw.text((outer_pad, outer_pad + 6), title_text, font=title_font, fill="#14161c")
-    subtitle_text = f"共 {len(prepared)} 格 · 番茄小说 CRM 分镜成图拼版"
+    subtitle_text = f"共 {len(prepared)} 格 · 番茄小说 CRM 分镜成图拼版 · {AI_WATERMARK_TEXT}"
     draw.text((outer_pad, outer_pad + 52), subtitle_text, font=badge_font, fill="#636877")
 
     cursor_y = outer_pad + header_h
@@ -497,7 +541,7 @@ def _render_demo_panel_png(
 
     buf = BytesIO()
     img.save(buf, format="PNG")
-    return buf.getvalue()
+    return apply_ai_watermark(buf.getvalue())
 
 
 def _render_and_save_demo_panel(
@@ -786,7 +830,7 @@ async def iter_generate_comic_images(
                     panel_index=clone.panel_index,
                 )
                 out_path = resolve_output_file(batch_id, f"panel_{clone.panel_index}.png")
-                out_path.write_bytes(png_bytes)
+                out_path.write_bytes(apply_ai_watermark(png_bytes))
                 clone.phase2_spec = Phase2ImageSlot(
                     status="generated",
                     reference_panel_index=None if clone.panel_index == 1 else 1,

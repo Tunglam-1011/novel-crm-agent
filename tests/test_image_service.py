@@ -67,6 +67,17 @@ def _sample_locks() -> list[CharacterVisualLock]:
     ]
 
 
+def test_apply_ai_watermark_preserves_dimensions_and_marks_top_right():
+    raw = _make_png_bytes((220, 220, 220), size=(512, 512))
+    marked = image_service.apply_ai_watermark(raw)
+    assert marked != raw
+    with Image.open(BytesIO(marked)) as img:
+        assert img.size == (512, 512)
+        # Top-right corner region should contain darkened pill pixels
+        crop = img.crop((360, 0, 512, 64))
+        assert min(px[0] for px in crop.getdata()) < 160
+
+
 def test_normalize_image_params_per_model_family():
     assert image_service.normalize_image_params("gpt-image-1", "1024x1536", "high") == ("1024x1536", "high")
     assert image_service.normalize_image_params("gpt-image-1.5", "invalid", "hd") == ("1024x1024", "medium")

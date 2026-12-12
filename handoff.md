@@ -12,7 +12,7 @@
 - `backend/crm_rules.py` 定义三类 CRM 阶段规则（`acquisition`、`recall`、`conversion`）、八个细分人群与触发场景（`CRMSubScenario`，含触发时机、用户状态、策略提示与核心指标）、八个原生渠道约束（含 `format_label`、`media_type` 与时长估算 `estimate_video_duration`）、通用画风与福利权益常量，以及 `validate_channel_copy` 校验器（含无福利模式优惠词拦截与多文本池检测）
 - `backend/schemas.py` 定义前后端接口与大模型结构化输出的 Pydantic 模型（包含 `crm_sub_scenario` 细分场景字段、`Phase2ImageSlot` 成图状态/URL/一致性模式字段、`GenerateComicRequest` 新增 `chapter_summary` 字段、`GenerateComicImagesRequest` 与 `GenerateComicImagesResponse` 等）
 - `backend/llm_client.py` 封装 OpenAI 兼容异步调用（支持按环节传入 `max_tokens` 上限）、JSON 抽取、格式降级、失败自动修复重试以及生图接口连通性校验 `test_image_connection`
-- `backend/image_service.py` Phase 2 生图核心模块：负责模型参数规范化（区分 `gpt-image-*` 与 `dall-e-3`）、角色锚点与参考图提示词拼装、流式逐格进度生成 `iter_generate_comic_images` 与 `iter_demo_comic_images`（开启首格参考时第 1 格定妆完成后立即回传展示，随后其余格 `Semaphore(5)` 并发出图并通过 `asyncio.as_completed` 出一张推一张）、单格重绘、Pillow 竖版条漫拼版与中文台词叠字（输出至 `outputs/comics/{batch_id}/`）
+- `backend/image_service.py` Phase 2 生图核心模块：负责模型参数规范化（区分 `gpt-image-*` 与 `dall-e-3`）、角色锚点与参考图提示词拼装、流式逐格进度生成 `iter_generate_comic_images` 与 `iter_demo_comic_images`（开启首格参考时第 1 格定妆完成后立即回传展示，随后其余格 `Semaphore(5)` 并发出图并通过 `asyncio.as_completed` 出一张推一张）、单格重绘、自动右上角显式 `AI辅助生成` 水印（`apply_ai_watermark`，参考图联绘仍透传无水印原图避免污染后续格）、Pillow 竖版条漫拼版与中文台词叠字（输出至 `outputs/comics/{batch_id}/`）
 - `backend/prompts/` 存放第一步分析（`analyze_prompt.py`，正文前置利好前缀缓存、精简解释长度）、漫画分镜与单格精修（`comic_prompt.py`，去掉逐格重复 `negative_prompt` 输出、改用 `chapter_summary` 与爽点原文摘录替代 6000 字全量重传、单格精修仅带剧情衔接字段）、三阶段八渠道原生内容（`copy_prompt.py`，精简上下文并将抖音 `body` 留空由后端按时间轴自动拼接）提示词模板
 - `backend/sample_data.py` 提供三篇中性标签演示样章（样章一、样章二、样章三）及显式标明 `mock_preview` 的离线演示数据（含 `【番茄小说】` 短信与小程序引导文案）
 - `backend/main.py` FastAPI 路由与静态页托管（包含 `max_tokens` 分环节预算控制、`POST /api/image/config/test`、`POST /api/generate/comic-images`、`POST /api/generate/comic-images/stream`、`POST /api/demo/comic-images`、`POST /api/demo/comic-images/stream` 与安全校验的 `GET /outputs/comics/{batch_id}/{filename}`，`GET /api/health` 返回 `phase: "phase2"` 及非敏感默认配置）
@@ -24,7 +24,8 @@
 
 - 运行 `python scripts/build_pages.py` 重新生成 `docs/` 静态分享包（含 `docs/tomato-icon.webp`）成功。
 - 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查全部通过。
-- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 33 项测试全部通过（全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 34 项测试全部通过（全量在本地 Mock 和离线环境下运行，未调用任何外部实时 API）。
+- 已为后端实图/离线分镜图、条漫拼版长图、前端 Canvas 渠道成品图导出与静态分享 SVG 预览统一加上「AI辅助生成」自动显式水印，并输出组员 B、C 的 PPT 对齐修改清单 [MKT6013_BC组员PPT修改清单.md](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/MKT6013_BC组员PPT修改清单.md)。
 - 已完成分镜 Prompt 精简（由 `image_service.py` 统一拼接角色锚点）、全链路情绪点与防剧透红线、私域社群书友安利口吻优化、分镜卡片冗余角标清理、第 02/03 步紧凑吸顶操作栏重构、细分触发场景与目标客群迁至第 03 步（支持 `stage:scenario:audience` 本地缓存秒切与人群差异化投放），以及第 03 步场景操作单卡合并与浅色策略弹窗改造。
 
 ## 尚未验证与后续说明

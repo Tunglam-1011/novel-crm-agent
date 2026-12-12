@@ -1,5 +1,21 @@
 # 项目更新记录（Update Log）
 
+## 2026-12-12 新增「AI辅助生成」自动显式水印并输出组员 B、C 的 PPT 修改清单
+
+### 改动原因
+- 对齐组员 B、C 部分 PPT 中关于 AI 内容依法显式标识的合规要求，让后端生成分镜图、条漫拼版、前端渠道配图导出及静态分享预览图自动带有「AI辅助生成」水印；同时沉淀 B、C 部分与产品现状的差异，供组员修改 PPT。
+
+### 改动内容
+- [image_service.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/backend/image_service.py)：新增 `AI_WATERMARK_TEXT = "AI辅助生成"` 与 `apply_ai_watermark`，在实图落盘与离线演示分镜图右上角自动加半透明胶囊水印（`images.edit` 参考图仍传无水印原始字节，防止污染后续格），并在 `stitch_comic_strip` 顶部副标题同步标注 `AI辅助生成`。
+- [app.js](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/frontend/app.js)：在 `exportChannelAssetPng` Canvas 导出图右上角及 `buildStaticPanelSvgDataUrl`、`buildStaticStripSvgDataUrl` 静态预览图中同步添加「AI辅助生成」水印。
+- [test_image_service.py](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/tests/test_image_service.py)：新增 `test_apply_ai_watermark_preserves_dimensions_and_marks_top_right` 单元测试。
+- [MKT6013_BC组员PPT修改清单.md](file:///G:/AAA%20Studying%20Material/硕士/MKT6013/Project2/MKT6013_BC组员PPT修改清单.md)：新增给组员 B、C 的分页 PPT 修改清单与核对点。
+
+### 测试与检查结果
+- 运行 `python scripts/build_pages.py` 成功重建 `docs/`。
+- 运行 `node --check frontend/app.js` 与 `node --check docs/app.js` 语法检查通过。
+- 运行 `python -m pytest tests -v --basetemp=.pytest_tmp` 共 34 项测试全部通过。
+
 ## 2026-12-12 修复渠道文案 JSON 解析失败（放宽 max_tokens 并增强引号与换行容错）
 
 ### 改动原因
